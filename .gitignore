@@ -65,3 +65,5 @@ GSWAdaptors/Apache2/autom4te.cache
 GSWAdaptors/Apache2/config.status
 config.status
 GSWAdaptors/Apache2/GNUmakefile
+GSWDatabase/GSWDatabase.framework
+GSWeb/GSWeb.framework
