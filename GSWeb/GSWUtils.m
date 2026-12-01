@@ -1424,6 +1424,12 @@ NSString* GSWGetDefaultDocRoot()
 }
 
 //--------------------------------------------------------------------
+// Compatibility shim for bases that lack rangeOfData:options:range:
+// on NSData. Newer gnustep-base implements it natively, so this
+// category method shadows the primary class method — suppress the
+// -Wobjc-protocol-method-implementation warning.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wobjc-protocol-method-implementation"
 -(NSRange)rangeOfData:(NSData *)aData
               options:(NSUInteger)mask
                 range:(NSRange)aRange
@@ -1518,6 +1524,7 @@ NSString* GSWGetDefaultDocRoot()
                  format: @"range of nil"];  
   return range;
 }
+#pragma GCC diagnostic pop
 
 //--------------------------------------------------------------------
 -(NSArray*)componentsSeparatedByData:(NSData*)aSeparator
@@ -1759,7 +1766,12 @@ NSString* GSWGetDefaultDocRoot()
 //--------------------------------------------------------------------
 - (NSString*) base64Representation
 {
-  return [[[nsStringClass alloc]initWithData:[GSMimeDocument encodeBase64:self]
+  /* Use the cached class if GSWInitializeAllMisc() has run (it is called
+     from +[GSWApplication initialize]); otherwise fall back to [NSString
+     class] directly, since without an application object -- e.g. in unit
+     tests -- the cache would be nil and this would return nil. */
+  Class stringClass = (nsStringClass != Nil) ? nsStringClass : [NSString class];
+  return [[[stringClass alloc] initWithData:[GSMimeDocument encodeBase64:self]
                                 encoding:NSASCIIStringEncoding] autorelease];
 };
 
