@@ -1,3 +1,12 @@
+2026-12-03  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWComponentRequestHandler.m
+      append charset to Content-Type header for page responses
+    * GSWeb/GSWComponent.m
+      append charset to Content-Type header in _appendPageToResponse:
+    * GSWeb/GSWResponse.m
+      append charset to Content-Type header for error and redirect responses
+    * Testing/DynamicElements/TextField1Page.wo/TextField1Page.html
+      add <meta charset="utf-8"> to test page
 2017-12-28  David Wetzel <dave@turbocat.de>
     * gsweb.make.in
     * GNUmakefile

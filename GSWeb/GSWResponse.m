@@ -32,6 +32,7 @@
 
 #include "GSWeb.h"
 #include "NSData+Compress.h"
+#include <GNUstepBase/GSMime.h>
 #include "GSWPrivate.h"
 #include <GNUstepBase/NSObject+GNUstepBase.h>
 
@@ -443,8 +444,11 @@ escapingHTMLAttributeValue:(BOOL)escape
       httpVersion=[aRequest httpVersion];
       if (httpVersion)
 	[aResponse setHTTPVersion:httpVersion];
-      [aResponse setHeader:@"text/html"
-                forKey:GSWHTTPHeader_ContentType];
+      {
+        NSString *charset = [GSMimeDocument charsetFromEncoding:[aResponse contentEncoding]];
+        [aResponse setHeader:[NSString stringWithFormat:@"text/html; charset=%@", charset]
+                      forKey:GSWHTTPHeader_ContentType];
+      }
       [aContext _setResponse:aResponse];
       responseString=[NSString stringWithFormat:@"<HTML>\n<TITLE>GNUstepWeb Error</TITLE>\n</HEAD>\n<BODY bgcolor=\"white\">\n<CENTER>\n%@\n</CENTER>\n</BODY>\n</HTML>\n",
                                [GSWMessage stringByEscapingHTMLString:aMessage]];
@@ -521,8 +525,11 @@ escapingHTMLAttributeValue:(BOOL)escape
     [self setStatus:302]; // redirect temporary !
   [self setHeader:location
         forKey:GSWHTTPHeader_Location];
-  [self setHeader:@"text/html" 
-        forKey:GSWHTTPHeader_ContentType];
+  {
+    NSString *charset = [GSMimeDocument charsetFromEncoding:[self contentEncoding]];
+    [self setHeader:[NSString stringWithFormat:@"text/html; charset=%@", charset]
+             forKey:GSWHTTPHeader_ContentType];
+  }
   [self setHeader:@"YES"
         forKey:GSWHTTPHeader_RefusingRedirection[0]];
 }

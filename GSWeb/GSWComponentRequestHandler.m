@@ -29,6 +29,7 @@
 
 #include "config.h"
 
+#include <GNUstepBase/GSMime.h>
 #include "GSWeb.h"
 #include "GSWPrivate.h"
 
@@ -157,8 +158,11 @@ GSWResponse * _dispatchWithPreparedPage(GSWComponent * aPage, GSWSession * aSess
   BOOL              didPageChange = NO;
 
   [aResponse setHTTPVersion:[aRequest httpVersion]];
-  [aResponse setHeader:@"text/html"
-                forKey:GSWHTTPHeader_ContentType];
+  {
+    NSString *charset = [GSMimeDocument charsetFromEncoding:[aResponse contentEncoding]];
+    [aResponse setHeader:[NSString stringWithFormat:@"text/html; charset=%@", charset]
+                  forKey:GSWHTTPHeader_ContentType];
+  }
   [aContext _setResponse:aResponse];
   
   if (oldContextID == nil) {

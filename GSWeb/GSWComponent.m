@@ -36,6 +36,7 @@
 
 #include "GSWPrivate.h"
 #include "WOKeyValueUnarchiver.h"
+#include <GNUstepBase/GSMime.h>
 #include <GNUstepBase/NSObject+GNUstepBase.h>
 #include <GNUstepBase/NSString+GNUstepBase.h>
 
@@ -1182,8 +1183,11 @@ Call this method before using a component which was cached in a variable.
         httpVersion = [request httpVersion];
       
       [response setHTTPVersion:httpVersion];
-      [response setHeader:@"text/html"
-                forKey:GSWHTTPHeader_ContentType];
+      {
+        NSString *charset = [GSMimeDocument charsetFromEncoding:[response contentEncoding]];
+        [response setHeader:[NSString stringWithFormat:@"text/html; charset=%@", charset]
+                     forKey:GSWHTTPHeader_ContentType];
+      }
       [aContext _setResponse:response];
 
       pageElement=[aContext _pageElement];
