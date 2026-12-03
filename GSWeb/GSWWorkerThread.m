@@ -44,6 +44,8 @@
 #include "GSWDefaultAdaptor.h"
 #include "GSWResponse.h"
 #include "GSWHTTPIO.h"
+#include "GSWUpgradeRequestHandler.h"
+#include "GSWWebSocketManager.h"
 
 static NSString *REQUEST_ID = @"x-webobjects-request-id";
 
@@ -179,7 +181,29 @@ static NSString *REQUEST_ID = @"x-webobjects-request-id";
       }
   _processingRequest = YES;
   _dispatchError = NO;
-  
+
+  // WebSocket upgrade: hand the socket to the manager and skip
+  // dispatch + response + close.
+  {
+    GSWRequestHandler* handler = [_app handlerForRequest:request];
+    if ([handler conformsToProtocol:@protocol(GSWUpgradeRequestHandler)])
+      {
+        BOOL upgraded = [(id<GSWUpgradeRequestHandler>)handler
+                         upgradeRequest:request
+                               onHandle:_serverSocket];
+        if (upgraded)
+          {
+            // The manager owns the socket now. Release our reference to the
+            // handle so that DESTROY(_serverSocket) below is a no-op.
+            // The connection retains the handle, keeping the fd open.
+            DESTROY(_serverSocket);
+            _processingRequest = NO;
+            _runFlag = NO;
+            return;
+          };
+      };
+  };
+
   NS_DURING {
     response = [_app dispatchRequest:request];
   } NS_HANDLER {

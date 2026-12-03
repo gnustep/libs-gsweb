@@ -256,6 +256,16 @@
 #include "GSWGeometricRegion.h"
 #include "GSWFileUpload.h"
 #include "GSWResourceURL.h"
+#include "GSWWebSocketFrameCodec.h"
+#include "GSWWebSocketConnection.h"
+#include "GSWWebSocketManager.h"
+#include "GSWWebSocketRequestHandler.h"
+#include "GSWWebSocketEndpoint.h"
+#include "GSWUpgradeRequestHandler.h"
+#include "GSWWebSocketBus.h"
+#include "NSData+SHA1.h"
+#include "NSObject+XML.h"
+#include "WOKeyValueUnarchiver.h"
 
 #endif //_GSWeb_h__
 

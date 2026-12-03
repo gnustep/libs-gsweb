@@ -7,6 +7,72 @@
       append charset to Content-Type header for error and redirect responses
     * Testing/DynamicElements/TextField1Page.wo/TextField1Page.html
       add <meta charset="utf-8"> to test page
+    * GSWeb/GSWWebSocketFrameCodec.h, GSWWebSocketFrameCodec.m
+      new files, RFC 6455 frame codec
+    * GSWeb/GSWWebSocketConnection.h, GSWWebSocketConnection.m
+      new files, per-connection state, send queue, frame processing
+    * GSWeb/GSWWebSocketManager.h, GSWWebSocketManager.m
+      new files, central I/O thread, connection registry, safety timers
+    * GSWeb/GSWWebSocketRequestHandler.h, GSWWebSocketRequestHandler.m
+      new files, HTTP upgrade to WebSocket handshake
+    * GSWeb/GSWWebSocketEndpoint.h
+      new file, protocol for endpoint classes
+    * GSWeb/GSWWebSocketBus.h
+      new file, protocol for multi-instance message bus
+    * GSWeb/GSWUpgradeRequestHandler.h
+      new file, protocol for upgrade-capable request handlers
+    * GSWeb/NSData+SHA1.h, NSData+SHA1.m
+      new files, portable SHA-1 for handshake (multi-backend)
+    * GSWeb/GSWConstants.h, GSWConstants.m
+      6 new HTTP header constants, 11 new option names, 1 new option value
+    * GSWeb/GSWApplication+Defaults.h, GSWApplication+Defaults.m
+      11 new WebSocket options with defaults
+    * GSWeb/GSWApplication.h, GSWApplication.m
+      webSocketManager ivar + accessor, register ws request handler
+    * GSWeb/GSWRequest.h, GSWRequest.m
+      origin, publicHost accessors
+    * GSWeb/GSWWorkerThread.m
+      upgrade request handler support, release _serverSocket after upgrade
+    * GSWeb/GSWHTTPIO.h, GSWHTTPIO.m
+      sendUpgradeResponseToHandle:request:acceptKey:subprotocol:
+    * GSWeb/GSWDynamicURLString.m
+      handle direct-connect mode with omitted application number
+    * GSWeb/GNUmakefile
+      add WebSocket sources and headers
+    * GSWeb/GSWeb.h
+      include new WebSocket headers
+    * GSWeb/Makefile.preamble.in
+      SHA-1 link flags moved to configure.ac
+    * configure.ac, config.h.in, configure
+      SHA-1 backend probe (libmd, GnuTLS, OpenSSL, BSD libc, CommonCrypto)
+    * GSWAdaptors/Apache2/gsw_private.h, gsw_config.c, gsw_cmds.c, mod_gsw.c, gsw_handler.c
+      WebSocket support: ws_enabled, ws_max_connections, proxy:ws:// rewrite
+    * GSWAdaptors/README.txt
+      WebSocket section
+    * Testing/DynamicElements/Chat.h, Chat.m
+      new WebSocket endpoint (echo + broadcast)
+    * Testing/DynamicElements/WebSockets.h, WebSockets.m, WebSockets.wo/
+      new test page with JavaScript WebSocket client
+    * Testing/DynamicElements/Main.wo/Main.html, Main.wod
+      added WebSocketsLink
+    * Testing/DynamicElements/GNUmakefile
+      add WebSockets.m, Chat.m, WebSockets.wo
+    * Testing/DynamicElements/Resources/Info-DynamicElements.plist
+      GSWWebSocket* keys
+    * Testing/DynamicElements/INSTALL
+      WebSocket demo section
+    * Tests/gsweb/GNUmakefile, Tests/gsweb/WebSocketFrameCodec/GNUmakefile, general.m
+      new test files
+    * GNUmakefile
+      add Tests to SUBPROJECTS
+    * README
+      URL scheme with WO Names, WebSocket reference
+    * WebSocketAuthoringGuide.md
+      endpoint authoring documentation
+    * WebSocketPlan.md
+      design plan
+    * CHANGES_WS.md
+      implementation summary
 2017-12-28  David Wetzel <dave@turbocat.de>
     * gsweb.make.in
     * GNUmakefile

@@ -1,0 +1,28 @@
+
+
+MainPageLink: WOHyperlink
+{
+        pageName = "Main";
+        string = "Main Page";
+};
+multiThreadStatus: WOString
+{
+        value = multiThreadStatus;
+};
+isWebSocketEnabled: WOString
+{
+        value = isWebSocketEnabled;
+};
+wsBasePath: WOString
+{
+        value = webSocketBasePath;
+};
+timeoutForm: WOForm
+{
+        action = reduceIdleTimeout;
+};
+reduceTimeoutButton: WOSubmitButton
+{
+        name = reduceIdleTimeout;
+        value = "Reduce timeout to 10s";
+};

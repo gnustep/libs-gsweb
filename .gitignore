@@ -59,6 +59,7 @@ playground.xcworkspace
 *.lo
 
 config.log
+config.h
 
 GSWAdaptors/Apache2/.libs
 GSWAdaptors/Apache2/autom4te.cache
@@ -67,3 +68,19 @@ config.status
 GSWAdaptors/Apache2/GNUmakefile
 GSWDatabase/GSWDatabase.framework
 GSWeb/GSWeb.framework
+autom4te.cache
+GSWeb/derived_src
+GSWeb/Makefile.preamble
+GSWeb/obj
+GSWDatabase/derived_src
+*/obj/
+config.mak
+gsweb.make
+GSWeb/config.h
+GSWeb/WebObjects.framework/
+GSWExtensions/derived_src/
+Examples/hello/Hello.gswa/
+Testing/DynamicElements/DynamicElements.gswa/
+obj/
+*.core
+*.framework

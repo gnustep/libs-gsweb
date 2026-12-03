@@ -194,6 +194,11 @@ GSWRecording.m \
 GSWInputStreamData.m \
 GSWActionURL.m \
 GSWWorkerThread.m \
+GSWWebSocketFrameCodec.m \
+GSWWebSocketConnection.m \
+GSWWebSocketManager.m \
+GSWWebSocketRequestHandler.m \
+NSData+SHA1.m \
 NSObject+XML.m \
 WOKeyValueUnarchiver.m
 
@@ -327,6 +332,14 @@ GSWActionURL.h \
 GSWDefines.h \
 GSWHTTPIO.h \
 GSWPrivate.h \
+GSWWebSocketFrameCodec.h \
+GSWWebSocketConnection.h \
+GSWWebSocketManager.h \
+GSWWebSocketRequestHandler.h \
+GSWWebSocketEndpoint.h \
+GSWUpgradeRequestHandler.h \
+GSWWebSocketBus.h \
+NSData+SHA1.h \
 NSObject+XML.h \
 WOKeyValueUnarchiver.h
 

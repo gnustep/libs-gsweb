@@ -828,9 +828,12 @@ static Class NSStringClass = Nil;
           [removeFrom removeObjectForKey:key];
         }
     }
-  newAssociation=[NSDictionary dictionaryWithDictionary:newAssociation];
-
-  return newAssociation;
+  /* Immutable snapshot; separate typed local to avoid
+     -Wincompatible-pointer-types on the NSMutableDictionary* slot. */
+  {
+    NSDictionary* frozen=[NSDictionary dictionaryWithDictionary:newAssociation];
+    return frozen;
+  }
 }
 
 //--------------------------------------------------------------------

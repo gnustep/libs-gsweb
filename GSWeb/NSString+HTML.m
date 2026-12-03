@@ -728,7 +728,15 @@ NSString* baseStringByConvertingFromHTML(NSString* string,GSWHTMLConvertingStruc
                 };
             };
         };
-      pDico=[NSDictionary dictionaryWithDictionary:pDico];
+      /* Return an immutable snapshot so a caller cannot mutate what we
+         built. Held in a separately-typed local because assigning the
+         NSDictionary* result back into the NSMutableDictionary* slot is
+         what triggered -Wincompatible-pointer-types. Both objects are
+         autoreleased, so no release bookkeeping changes here. */
+      {
+        NSDictionary* frozen=[NSDictionary dictionaryWithDictionary:pDico];
+        return frozen;
+      }
     };
   return pDico;
 };

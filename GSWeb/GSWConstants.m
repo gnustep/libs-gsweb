@@ -159,6 +159,12 @@ NSString* GSWHTTPHeader_MultipartFormData=@"multipart/form-data";
 NSString* GSWHTTPHeader_MimeType_TextPlain=@"text/plain";
 NSString* GSWHTTPHeader_UserAgent=@"user-agent";
 NSString* GSWHTTPHeader_Referer=@"referer";
+NSString* GSWHTTPHeader_Origin=@"origin";
+NSString* GSWHTTPHeader_Host=@"host";
+NSString* GSWHTTPHeader_Upgrade=@"upgrade";
+NSString* GSWHTTPHeader_WebSocketKey=@"sec-websocket-key";
+NSString* GSWHTTPHeader_WebSocketVersion=@"sec-websocket-version";
+NSString* GSWHTTPHeader_WebSocketProtocol=@"sec-websocket-protocol";
 
 NSString* GSWHTTPHeader_ContentLength=@"content-length";
 
@@ -206,6 +212,7 @@ NSString* GSWOPT_DirectActionRequestHandlerKey[2]={ @"GSWDirectActionRequestHand
 NSString* GSWOPT_AjaxRequestHandlerKey[2]={ @"AjaxRequestHandlerKey", @"AjaxRequestHandlerKey" };
 NSString* GSWOPT_PingActionRequestHandlerKey[2]={ @"GSWPingActionRequestHandlerKey", @"WOPingActionRequestHandlerKey" };
 NSString* GSWOPT_StaticResourceRequestHandlerKey[2]={ @"GSWStaticResourceRequestHandlerKey", @"WOStaticResourceRequestHandlerKey" };
+NSString* GSWOPT_WebSocketRequestHandlerKey[2]={ @"GSWWebSocketRequestHandlerKey", @"WOWebSocketRequestHandlerKey" };
 NSString* GSWOPT_DirectConnectEnabled[2]={ @"GSWDirectConnectEnabled", @"WODirectConnectEnabled" };
 NSString* GSWOPT_FrameworksBaseURL[2]={ @"GSWFrameworksBaseURL", @"WOFrameworksBaseURL" };
 NSString* GSWOPT_OutputPath[2]={ @"GSWOutputPath", @"WOOutputPath" };
@@ -241,6 +248,17 @@ NSString* GSWOPT_StatisticsStoreClassName[2]= { @"GSWStatisticsStoreClassName", 
 NSString* GSWOPT_RecordingClassName[2]= { @"GSWRecordingClassName", @"WORecordingClassName" };
 NSString* GSWOPT_DisplayExceptionPages[2]= { @"GSWDisplayExceptionPages", @"WODisplayExceptionPages" };
 NSString* GSWOPT_AllowsCacheControlHeader[2]= { @"GSWAllowsCacheControlHeader", @"WOAllowsCacheControlHeader" };
+NSString* GSWOPT_WebSocketEnabled[2]= { @"GSWWebSocketEnabled", @"WOWebSocketEnabled" };
+NSString* GSWOPT_WebSocketMaxConnections[2]= { @"GSWWebSocketMaxConnections", @"WOWebSocketMaxConnections" };
+NSString* GSWOPT_WebSocketMaxMessageSize[2]= { @"GSWWebSocketMaxMessageSize", @"WOWebSocketMaxMessageSize" };
+NSString* GSWOPT_WebSocketSendQueueMaxBytes[2]= { @"GSWWebSocketSendQueueMaxBytes", @"WOWebSocketSendQueueMaxBytes" };
+NSString* GSWOPT_WebSocketSendQueueMaxMessages[2]= { @"GSWWebSocketSendQueueMaxMessages", @"WOWebSocketSendQueueMaxMessages" };
+NSString* GSWOPT_WebSocketPingInterval[2]= { @"GSWWebSocketPingInterval", @"WOWebSocketPingInterval" };
+NSString* GSWOPT_WebSocketPongTimeout[2]= { @"GSWWebSocketPongTimeout", @"WOWebSocketPongTimeout" };
+NSString* GSWOPT_WebSocketIdleTimeout[2]= { @"GSWWebSocketIdleTimeout", @"WOWebSocketIdleTimeout" };
+NSString* GSWOPT_WebSocketMaxLifetime[2]= { @"GSWWebSocketMaxLifetime", @"WOWebSocketMaxLifetime" };
+NSString* GSWOPT_WebSocketAllowedOrigins[2]= { @"GSWWebSocketAllowedOrigins", @"WOWebSocketAllowedOrigins" };
+NSString* GSWOPT_WebSocketBusClassName[2]= { @"GSWWebSocketBusClassName", @"WOWebSocketBusClassName" };
 
 
 
@@ -260,7 +278,20 @@ NSString* GSWOPTValue_AjaxRequestHanderKey[2]={ @"ja", @"ja" };
 NSString* GSWOPTValue_StreamActionRequestHandlerKey[2]={ @"sr", @"wis" };
 NSString* GSWOPTValue_PingActionRequestHandlerKey[2]={ @"lb", @"wlb" };
 NSString* GSWOPTValue_StaticResourceRequestHandlerKey[2]={ @"_rr_", @"_wr_" };
+NSString* GSWOPTValue_WebSocketRequestHandlerKey[2]={ @"ws", @"ws" };
 NSString* GSWOPTValue_SessionStoreClassName[2]={ @"GSWServerSessionStore", @"WOServerSessionStore" };
+
+NSString* GSWOPTVALUE_WebSocketEnabled = @"GSWWebSocketEnabled";
+NSString* GSWOPTVALUE_WebSocketMaxConnections = @"GSWWebSocketMaxConnections";
+NSString* GSWOPTVALUE_WebSocketMaxMessageSize = @"GSWWebSocketMaxMessageSize";
+NSString* GSWOPTVALUE_WebSocketSendQueueMaxBytes = @"GSWWebSocketSendQueueMaxBytes";
+NSString* GSWOPTVALUE_WebSocketSendQueueMaxMessages = @"GSWWebSocketSendQueueMaxMessages";
+NSString* GSWOPTVALUE_WebSocketPingInterval = @"GSWWebSocketPingInterval";
+NSString* GSWOPTVALUE_WebSocketPongTimeout = @"GSWWebSocketPongTimeout";
+NSString* GSWOPTVALUE_WebSocketIdleTimeout = @"GSWWebSocketIdleTimeout";
+NSString* GSWOPTVALUE_WebSocketMaxLifetime = @"GSWWebSocketMaxLifetime";
+NSString* GSWOPTVALUE_WebSocketAllowedOrigins = @"GSWWebSocketAllowedOrigins";
+NSString* GSWOPTVALUE_WebSocketBusClassName = @"GSWWebSocketBusClassName";
 
 //====================================================================
 // Cache Marker

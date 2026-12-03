@@ -33,6 +33,7 @@
 #include "GSWPrivate.h"
 #include <GNUstepBase/NSObject+GNUstepBase.h>
 #include <GNUstepBase/NSString+GNUstepBase.h>
+#include <ctype.h>
 
 static SEL appendStringSel = NULL;
 
@@ -600,12 +601,37 @@ static SEL appendStringSel = NULL;
               //Application Number
               if (index<componentsCount)
                 {
-                  /*NSDebugMLLog(@"low",@"applicationNumber: components [%@]",
-                    [components subarrayWithRange:NSMakeRange(index,componentsCount-index)]);
-                  */
-                  ASSIGN(_applicationNumberString,[components objectAtIndex:index]);
-                  _applicationNumber=[_applicationNumberString intValue];
-                  index++;
+                  NSString* nextComponent=[components objectAtIndex:index];
+                  /* In direct connect mode, the application number may be
+                   * omitted from the URL. If the next component is not a
+                   * pure integer, treat it as the requestHandlerKey and set
+                   * applicationNumber to 0. */
+                  BOOL isNumber=NO;
+                  unsigned int i;
+                  for (i=0; i<[nextComponent length]; i++)
+                    {
+                      if (!isascii([nextComponent characterAtIndex:i]) ||
+                          !isdigit([nextComponent characterAtIndex:i]))
+                        {
+                          isNumber=NO;
+                          break;
+                        };
+                      isNumber=YES;
+                    };
+                  if (isNumber && [nextComponent length]>0)
+                    {
+                      ASSIGN(_applicationNumberString,nextComponent);
+                      _applicationNumber=[_applicationNumberString intValue];
+                      index++;
+                    }
+                  else
+                    {
+                      /* No application number in URL; default to 0 */
+                      ASSIGN(_applicationNumberString,@"0");
+                      _applicationNumber=0;
+                      /* Do not advance index; the current component is the
+                       * requestHandlerKey */
+                    };
                   //requestHandlerKey
                   if (index<componentsCount)
                     {

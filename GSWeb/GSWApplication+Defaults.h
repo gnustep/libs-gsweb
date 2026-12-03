@@ -107,6 +107,33 @@
  */
 -(NSString*)contextClassName;
 
+/**
+ * WebSocket support configuration.
+ */
++(BOOL)isWebSocketEnabled;
++(void)setWebSocketEnabled:(BOOL)flag;
++(int)webSocketMaxConnections;
++(void)setWebSocketMaxConnections:(int)count;
++(NSUInteger)webSocketMaxMessageSize;
++(void)setWebSocketMaxMessageSize:(NSUInteger)size;
++(NSUInteger)webSocketSendQueueMaxBytes;
++(void)setWebSocketSendQueueMaxBytes:(NSUInteger)bytes;
++(NSUInteger)webSocketSendQueueMaxMessages;
++(void)setWebSocketSendQueueMaxMessages:(NSUInteger)count;
++(NSTimeInterval)webSocketPingInterval;
++(void)setWebSocketPingInterval:(NSTimeInterval)interval;
++(NSTimeInterval)webSocketPongTimeout;
++(void)setWebSocketPongTimeout:(NSTimeInterval)timeout;
++(NSTimeInterval)webSocketIdleTimeout;
++(void)setWebSocketIdleTimeout:(NSTimeInterval)timeout;
++(NSTimeInterval)webSocketMaxLifetime;
++(void)setWebSocketMaxLifetime:(NSTimeInterval)lifetime;
++(NSString*)webSocketAllowedOrigins;
++(void)setWebSocketAllowedOrigins:(NSString*)origins;
++(NSString*)webSocketBusClassName;
++(void)setWebSocketBusClassName:(NSString*)name;
++(NSString*)webSocketRequestHandlerKey;
++(void)setWebSocketRequestHandlerKey:(NSString*)aKey;
 
 @end
 

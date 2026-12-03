@@ -1,183 +1,141 @@
- 	defaults = {
-			        GSWAdaptor = GSWDefaultAdaptor;
-				GSWDebugSetConfigFilePath = "/etc/gsweb/DynamicEelements.logstate";
-				GSWHost = "localhost";
-				GSWPort = 9004;
-			        GSWApplicationBaseURL = "/GSW";
-			        GSWFrameworksBaseURL = "/GSW/frameworks";
-			        GSWLoadFrameworks = (
-								            "GSWExtensionsGSW",
-								            "GSWExtensions"
-								        );
-			        GSWMonitorAppConfFilePath = "/etc/httpd/conf/GSWebMonitor.conf";
-			        GSWSessionTimeOut = 1200;
-				};
-
-        dynamicElements = (
-                                {
-                                        pageName = "FileUpload1Page";
-                                        label = "GSWFileUpload 1";
-                                        comment = "GSWFileUpload Test 1";
-                                },
-                                {
-                                        pageName = "RadioButtonList1Page";
-                                        label = "GSWRadioButtonList 1";
-                                        comment = "GSWRadioButtonList Test 1";
-                                },
-                                {
-                                        pageName = "RadioButtonList2Page";
-                                        label = "GSWRadioButtonList 2";
-                                        comment = "GSWRadioButtonList Test 2";
-                                },
-                                {
-                                        pageName = "CheckBoxList1Page";
-                                        label = "GSWCheckBoxList 1";
-                                        comment = "GSWCheckBoxList Test 1";
-                                },
-                                {
-                                        pageName = "CheckBoxList2Page";
-                                        label = "GSWCheckBoxList 2";
-                                        comment = "GSWCheckBoxList Test 2";
-                                },
-                                {
-                                        pageName = "PopUpButton1Page";
-                                        label = "GSWPopUpButton 1";
-                                        comment = "GSWPopUpButton Test 1";
-                                },
-                                {
-                                        pageName = "PopUpButton2Page";
-                                        label = "GSWPopUpButton 2";
-                                        comment = "GSWPopUpButton Test 2";
-                                },
-                                {
-                                        pageName = "Browser1Page";
-                                        label = "GSWBrowser 1";
-                                        comment = "GSWBrowser Test 1";
-                                },
-                                {
-                                        pageName = "Browser2Page";
-                                        label = "GSWBrowser 2";
-                                        comment = "GSWBrowser Test 2";
-                                },
-                                {
-                                        pageName = "TextField1Page";
-                                        label = "TextField 1";
-                                        comment = "GSWTextField Test 1";
-                                },
-                                {
-                                        pageName = "CheckBox1Page";
-                                        label = "CheckBox 1";
-                                        comment = "GSWCheckBox Test 1";
-                                },
-                                {
-                                        pageName = "CheckBox2Page";
-                                        label = "CheckBox 2";
-                                        comment = "GSWCheckBox Test 2";
-                                },
-                                {
-                                        pageName = "RadioButton1Page";
-                                        label = "RadioButton 1";
-                                        comment = "GSWRadioButton Test 1";
-                                },
-                                {
-                                        pageName = "ImagePage";
-                                        label = "Image";
-                                        comment = "GSWImage Test";
-                                }
-                        );
-        RadioButtonList = {
-                                list = (
-                                                {
-                                                        label = "An Apple";
-                                                        value = "apple";
-                                                },
-                                                {
-                                                        label = "A Fish";
-                                                        value = "fish";
-                                                },
-                                                {
-                                                        label = "A table";
-                                                        value = "table";
-                                                },
-                                                {
-                                                        label = "An icon";
-                                                        value = "icon";
-                                                },
-                                                {
-                                                        label = "A turtle";
-                                                        value = "turtle";
-                                                }
-                                        );
-                          };
-        CheckBoxList = {
-                                list = (
-                                                {
-                                                        label = "An Apple";
-                                                        value = "apple";
-                                                },
-                                                {
-                                                        label = "A Fish";
-                                                        value = "fish";
-                                                },
-                                                {
-                                                        label = "A table";
-                                                        value = "table";
-                                                },
-                                                {
-                                                        label = "An icon";
-                                                        value = "icon";
-                                                },
-                                                {
-                                                        label = "A turtle";
-                                                        value = "turtle";
-                                                }
-                                        );
-                          };
-        Browser = {
-                                list = (
-                                                {
-                                                        label = "An Apple";
-                                                        value = "apple";
-                                                },
-                                                {
-                                                        label = "A Fish";
-                                                        value = "fish";
-                                                },
-                                                {
-                                                        label = "A table";
-                                                        value = "table";
-                                                },
-                                                {
-                                                        label = "An icon";
-                                                        value = "icon";
-                                                },
-                                                {
-                                                        label = "A turtle";
-                                                        value = "turtle";
-                                                }
-                                        );
-                          };
-        PopUpButton = {
-                                list = (
-                                                {
-                                                        label = "An Apple";
-                                                        value = "apple";
-                                                },
-                                                {
-                                                        label = "A Fish";
-                                                        value = "fish";
-                                                },
-                                                {
-                                                        label = "A table";
-                                                        value = "table";
-                                                },
-                                                {
-                                                        label = "An icon";
-                                                        value = "icon";
-                                                },
-                                                {
-                                                        label = "A turtle";
-                                                        value = "turtle";
-                                                }
-                                        );
-                          };
+{
+  NSExecutable = "DynamicElements";
+  NSPrincipalClass = "DynamicElements";
+  HasGSWComponents = "YES";
+  defaults = {
+    GSWAdaptor = GSWDefaultAdaptor;
+    GSWDebugSetConfigFilePath = "/etc/gsweb/DynamicEelements.logstate";
+    GSWHost = "localhost";
+    GSWPort = 9004;
+    GSWApplicationBaseURL = "/GSW";
+    GSWFrameworksBaseURL = "/GSW/frameworks";
+    GSWLoadFrameworks = (
+      "GSWExtensionsGSW",
+      "GSWExtensions"
+    );
+    GSWMonitorAppConfFilePath = "/etc/httpd/conf/GSWebMonitor.conf";
+    GSWSessionTimeOut = 1200;
+    GSWWebSocketEnabled = YES;
+    GSWWebSocketPingInterval = 10;
+    GSWWebSocketPongTimeout = 3;
+    GSWWebSocketIdleTimeout = 60;
+    GSWWebSocketMaxLifetime = 3600;
+    GSWWebSocketMaxConnections = 50;
+    GSWWebSocketMaxMessageSize = 1048576;
+    GSWWebSocketSendQueueMaxBytes = 1048576;
+    GSWWebSocketSendQueueMaxMessages = 1000;
+  };
+  dynamicElements = (
+    {
+      pageName = "FileUpload1Page";
+      label = "GSWFileUpload 1";
+      comment = "GSWFileUpload Test 1";
+    },
+    {
+      pageName = "RadioButtonList1Page";
+      label = "GSWRadioButtonList 1";
+      comment = "GSWRadioButtonList Test 1";
+    },
+    {
+      pageName = "RadioButtonList2Page";
+      label = "GSWRadioButtonList 2";
+      comment = "GSWRadioButtonList Test 2";
+    },
+    {
+      pageName = "CheckBoxList1Page";
+      label = "GSWCheckBoxList 1";
+      comment = "GSWCheckBoxList Test 1";
+    },
+    {
+      pageName = "CheckBoxList2Page";
+      label = "GSWCheckBoxList 2";
+      comment = "GSWCheckBoxList Test 2";
+    },
+    {
+      pageName = "PopUpButton1Page";
+      label = "GSWPopUpButton 1";
+      comment = "GSWPopUpButton Test 1";
+    },
+    {
+      pageName = "PopUpButton2Page";
+      label = "GSWPopUpButton 2";
+      comment = "GSWPopUpButton Test 2";
+    },
+    {
+      pageName = "Browser1Page";
+      label = "GSWBrowser 1";
+      comment = "GSWBrowser Test 1";
+    },
+    {
+      pageName = "Browser2Page";
+      label = "GSWBrowser 2";
+      comment = "GSWBrowser Test 2";
+    },
+    {
+      pageName = "TextField1Page";
+      label = "TextField 1";
+      comment = "GSWTextField Test 1";
+    },
+    {
+      pageName = "CheckBox1Page";
+      label = "CheckBox 1";
+      comment = "GSWCheckBox Test 1";
+    },
+    {
+      pageName = "CheckBox2Page";
+      label = "CheckBox 2";
+      comment = "GSWCheckBox Test 2";
+    },
+    {
+      pageName = "RadioButton1Page";
+      label = "GSWRadioButton 1";
+      comment = "GSWRadioButton Test 1";
+    },
+    {
+      pageName = "ImagePage";
+      label = "Image";
+      comment = "GSWImage Test";
+    },
+    {
+      pageName = "WebSockets";
+      label = "WebSocket Chat Demo";
+      comment = "WebSocket chat demo";
+    }
+  );
+  Browser = {
+    list = (
+      { label = "An Apple"; value = "apple"; },
+      { label = "A Fish"; value = "fish"; },
+      { label = "A table"; value = "table"; },
+      { label = "An icon"; value = "icon"; },
+      { label = "A turtle"; value = "turtle"; }
+    );
+  };
+  CheckBoxList = {
+    list = (
+      { label = "An Apple"; value = "apple"; },
+      { label = "A Fish"; value = "fish"; },
+      { label = "A table"; value = "table"; },
+      { label = "An icon"; value = "icon"; },
+      { label = "A turtle"; value = "turtle"; }
+    );
+  };
+  PopUpButton = {
+    list = (
+      { label = "An Apple"; value = "apple"; },
+      { label = "A Fish"; value = "fish"; },
+      { label = "A table"; value = "table"; },
+      { label = "An icon"; value = "icon"; },
+      { label = "A turtle"; value = "turtle"; }
+    );
+  };
+  RadioButtonList = {
+    list = (
+      { label = "An Apple"; value = "apple"; },
+      { label = "A Fish"; value = "fish"; },
+      { label = "A table"; value = "table"; },
+      { label = "An icon"; value = "icon"; },
+      { label = "A turtle"; value = "turtle"; }
+    );
+  };
+}

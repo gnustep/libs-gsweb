@@ -239,7 +239,11 @@ static void GCC_DumpStack(void)
        * This is based on code by Steve Coleman <steve.colemanjhuapl.edu>
        *
        * __builtin_return_address() only accepts a constant as argument.
+       * Nonzero arguments are inherently unsafe (they read stale stack
+       * memory), but that is the whole point of a stack backtracer.
        */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wframe-address"
       switch (i)
 	{
 	case 0:
@@ -307,6 +311,7 @@ static void GCC_DumpStack(void)
 	  p = NULL;
 	  break;
 	}
+#pragma GCC diagnostic pop
       if ((p) && (i < ADDRESSLIST_SIZE))
 	{
 	  syms[i].realAddress = (unsigned long)p;

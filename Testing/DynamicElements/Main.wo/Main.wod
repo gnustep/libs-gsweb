@@ -25,3 +25,9 @@ Comment: WOString
 {
         value = tmpDynamicElement.comment;
 };
+
+WebSocketsLink: WOHyperlink
+{
+        pageName = "WebSockets";
+        string = "WebSocket Chat Demo";
+};

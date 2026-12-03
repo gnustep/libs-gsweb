@@ -32,7 +32,7 @@ DynamicElements_GSWAPP_INFO_PLIST=Resources/Info-DynamicElements.plist
 
 # The bundle resource files and directories
 DynamicElements_RESOURCE_FILES = \
-Resources/Info-DynamicElements.plist \
+#Resources/Info.plist \
 Resources/Chinese.lproj \
 Resources/English.lproj \
 Resources/French.lproj \
@@ -60,7 +60,9 @@ TextField1Page.m \
 CheckBox1Page.m \
 CheckBox2Page.m \
 RadioButton1Page.m \
-ImagePage.m
+ImagePage.m \
+WebSockets.m \
+Chat.m
 
 DynamicElements_COMPONENTS = \
 Main.wo \
@@ -77,7 +79,8 @@ TextField1Page.wo \
 CheckBox1Page.wo \
 CheckBox2Page.wo \
 RadioButton1Page.wo \
-ImagePage.wo
+ImagePage.wo \
+WebSockets.wo
 
 
 -include Makefile.preamble

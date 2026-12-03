@@ -21,3 +21,44 @@ To install this little application:
  o run ./ix86/linux-gnu/gnu-gnu-gnu/DynamicElements
  o open your browser a goto: http://YourHostName/GSWeb/DynamicElements
 
+WebSocket demo
+==============
+
+ The application also serves a WebSocket chat demo at
+
+            http://YourHostName/wo/DynamicElements.woa/ws/Chat
+
+ with the WO Names URL scheme (the app is served under /wo/ and the
+ URL must end in .woa).
+
+ The chat endpoint is the Chat class (a GSWWebSocketEndpoint
+ implementation) which echoes every message back to the sender and
+ broadcasts it to all other open connections. The WebSockets page
+ (linked from the main page) provides a JavaScript client.
+
+ To see the broadcast, open the WebSockets page in two browser
+ windows and send a message from one of them.
+
+ The WebSocket manager is configured in
+ Resources/Info-DynamicElements.plist:
+
+   GSWWebSocketEnabled = YES;
+   GSWWebSocketPingInterval = 10;      /* send ping every 10s */
+   GSWWebSocketPongTimeout = 3;        /* close 1011 if no pong in 3s */
+   GSWWebSocketIdleTimeout = 60;       /* close 1000 if idle 60s */
+   GSWWebSocketMaxLifetime = 3600;     /* close 1001 after 1 hour */
+   GSWWebSocketMaxConnections = 50;
+   GSWWebSocketMaxMessageSize = 1048576;
+   GSWWebSocketSendQueueMaxBytes = 1048576;
+   GSWWebSocketSendQueueMaxMessages = 1000;
+
+ The WebSockets page has a "Reduce timeout to 10s" button which calls
+ the reduceIdleTimeout direct action, lowering the idle timeout at
+ runtime so the safety timers can be tested without waiting a minute.
+
+ To use a WebSocket endpoint in your own application:
+  1. Create a class implementing GSWWebSocketEndpoint.
+  2. Register it in the application plist:
+         GSWWebSocketEndpoints = ( Chat );
+  3. The URL becomes /wo/<AppName>.woa/ws/<EndpointClassName>.
+  See WebSocketAuthoringGuide.md in the repository root for details.

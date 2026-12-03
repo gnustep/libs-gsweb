@@ -193,7 +193,9 @@
     timer=[self resetTimer];
     if (timer)
       [self addTimer:timer];
-    
+
+    NSDebugMLLog(@"sessions",@"removed %d session(s) on timeout",removedNb);
+
   }
   END_SYNCHRONIZED; // GSWApp
   
@@ -421,7 +423,6 @@
       NS_DURING
         {
           GSWApplication* ourApp = [GSWApplication application];
-          NSTimer *timer=nil;
 
           NSDebugMLLog(@"sessions",@"aTimer=%p",aTimer);
           NSDebugMLLog(@"sessions",@"self=%p sessionOrderedTimeOuts %p=%@",
@@ -451,7 +452,9 @@
                           NSLog(@"### exception ... %@", [localException reason]);
                           //TODO
                           [_target unlock];
-        		  timer = [NSTimer scheduledTimerWithTimeInterval:REFUSING_NEW_SESSION_TIMER_INTERVAL
+        		  /* Fire-and-forget: the run loop owns the scheduled
+        		     timer, so we do not keep a reference. */
+        		  [NSTimer scheduledTimerWithTimeInterval:REFUSING_NEW_SESSION_TIMER_INTERVAL
                                            target:self
                                            selector:@selector(handleTimerRefusingSessions:)
                                            userInfo:nil
@@ -486,7 +489,8 @@
               NSLog(@"application is preparing to shut down in %d sec...",
                     (int)REFUSING_NEW_SESSION_APPLICATION_END);
               
-              timer = [NSTimer scheduledTimerWithTimeInterval:REFUSING_NEW_SESSION_APPLICATION_END
+              /* Fire-and-forget: the run loop owns the scheduled timer. */
+              [NSTimer scheduledTimerWithTimeInterval:REFUSING_NEW_SESSION_APPLICATION_END
                                target:self
                                selector:@selector(handleTimerKillingApplication:)
                                userInfo:nil
@@ -496,7 +500,8 @@
           else  
             {
               // new timer, app does not terminate
-              timer = [NSTimer scheduledTimerWithTimeInterval:REFUSING_NEW_SESSION_TIMER_INTERVAL
+              /* Fire-and-forget: the run loop owns the scheduled timer. */
+              [NSTimer scheduledTimerWithTimeInterval:REFUSING_NEW_SESSION_TIMER_INTERVAL
                                target:self
                                selector:@selector(handleTimerRefusingSessions:)
                                userInfo:nil

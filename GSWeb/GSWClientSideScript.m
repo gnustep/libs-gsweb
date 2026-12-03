@@ -180,7 +180,7 @@
 	      else
                 {
 		  NSStringEncoding usedEncoding;
-		  NSString* error=nil;
+		  NSError* error=nil;
 		  NSString* scriptContent = [NSString stringWithContentsOfFile:scriptPath
 						      usedEncoding:&usedEncoding
 						      error:&error];

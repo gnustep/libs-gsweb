@@ -1,0 +1,116 @@
+<html>
+<head>
+<title>GSWeb WebSocket Demo</title>
+</head>
+<body>
+<h2>GSWeb WebSocket Demo</h2>
+<br/>
+
+<p>
+This page connects to the <b>Chat</b> endpoint at
+<code>/WebObjects/DynamicElements.woa/ws/Chat</code> (application number defaults to 0).
+Every message you send is echoed back to you and broadcast to all
+other open connections. Open the page in two browser windows to see
+the broadcast.
+</p>
+
+<p>
+Multi-thread mode: <b><webobject name="multiThreadStatus"/></b><br/>
+WebSocket enabled: <b><webobject name="isWebSocketEnabled"/></b>
+</p>
+
+<p>
+The connection is kept alive by server pings (every 10 seconds,
+3 second pong timeout). If you go idle for 5 minutes the server
+closes the connection with code 1000. If a connection lives longer
+than an hour it is closed with code 1001. Use the "Reduce timeout"
+button to demonstrate the idle timeout without waiting.
+</p>
+
+<table border="1">
+<tr><td>
+<input type="text" id="msg" size="50" placeholder="Type a message"/>
+<input type="button" id="sendBtn" value="Send"/>
+</td></tr>
+<tr><td>
+<pre id="log" style="width:600px;height:300px;overflow:auto;background:#f0f0f0;"></pre>
+</td></tr>
+</table>
+
+<p>
+<input type="button" id="connectBtn" value="Connect"/>
+<input type="button" id="disconnectBtn" value="Disconnect"/>
+<webobject name="timeoutForm">
+<webobject name="reduceTimeoutButton"></webobject>
+</webobject>
+Status: <span id="status">disconnected</span>
+</p>
+
+<script>
+var ws = null;
+var seq = 0;
+var wsBasePath = "<webobject name="wsBasePath"/>";
+
+function log(text) {
+  var logEl = document.getElementById("log");
+  logEl.textContent += text + "\n";
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function connect() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    log("Already connected");
+    return;
+  }
+  var protocol = (location.protocol === "https:") ? "wss:" : "ws:";
+  var url = protocol + "//" + location.host + wsBasePath + "ws/Chat";
+  ws = new WebSocket(url);
+  ws.onopen = function() {
+    document.getElementById("status").textContent = "open";
+    document.getElementById("sendBtn").disabled = false;
+    log("Connected");
+  };
+  ws.onmessage = function(event) {
+    log("RECV: " + event.data);
+  };
+  ws.onclose = function(event) {
+    document.getElementById("status").textContent =
+      "closed (code " + event.code + ")";
+    document.getElementById("sendBtn").disabled = true;
+    log("CLOSED: code=" + event.code +
+        " reason=" + (event.reason || "(none)"));
+  };
+  ws.onerror = function() {
+    log("ERROR");
+  };
+}
+
+function disconnect() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.close(1000, "client requested");
+  }
+}
+
+function send() {
+  var msgEl = document.getElementById("msg");
+  var text = msgEl.value;
+  if (text && ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(text);
+    msgEl.value = "";
+    log("SENT: " + text);
+  }
+}
+
+document.getElementById("connectBtn").onclick = connect;
+document.getElementById("disconnectBtn").onclick = disconnect;
+
+document.getElementById("sendBtn").onclick = send;
+document.getElementById("msg").onkeydown = function(e) {
+  if (e.key === "Enter") send();
+};
+
+connect();
+</script>
+
+</body>
+</html>

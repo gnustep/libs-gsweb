@@ -340,6 +340,33 @@ GSWeb_InitializeGlobalAppDefaultOptions(void)
       LOGOPT   (GSWOPTVALUE_DisplayExceptionPages);
       LOGOPT   (GSWOPTVALUE_AllowsCacheControlHeader);
 
+      LOGOPT   (GSWOPTVALUE_WebSocketEnabled);
+      LOGOPT_NC(GSWOPT_WebSocketEnabled);
+      LOGOPT   (GSWOPTVALUE_WebSocketMaxConnections);
+      LOGOPT_NC(GSWOPT_WebSocketMaxConnections);
+      LOGOPT   (GSWOPTVALUE_WebSocketMaxMessageSize);
+      LOGOPT_NC(GSWOPT_WebSocketMaxMessageSize);
+      LOGOPT   (GSWOPTVALUE_WebSocketSendQueueMaxBytes);
+      LOGOPT_NC(GSWOPT_WebSocketSendQueueMaxBytes);
+      LOGOPT   (GSWOPTVALUE_WebSocketSendQueueMaxMessages);
+      LOGOPT_NC(GSWOPT_WebSocketSendQueueMaxMessages);
+      LOGOPT   (GSWOPTVALUE_WebSocketPingInterval);
+      LOGOPT_NC(GSWOPT_WebSocketPingInterval);
+      LOGOPT   (GSWOPTVALUE_WebSocketPongTimeout);
+      LOGOPT_NC(GSWOPT_WebSocketPongTimeout);
+      LOGOPT   (GSWOPTVALUE_WebSocketIdleTimeout);
+      LOGOPT_NC(GSWOPT_WebSocketIdleTimeout);
+      LOGOPT   (GSWOPTVALUE_WebSocketMaxLifetime);
+      LOGOPT_NC(GSWOPT_WebSocketMaxLifetime);
+      /* GSWWebSocketAllowedOrigins is intentionally NOT registered in
+       * gswDefaultsOptions: it should default to nil (no restriction).
+       * If it were registered with itself as the value, webSocketAllowedOrigins
+       * would return the key name instead of nil, breaking the origin check. */
+      LOGOPT   (GSWOPTVALUE_WebSocketBusClassName);
+      LOGOPT_NC(GSWOPT_WebSocketBusClassName);
+      LOGOPT   (GSWOPTValue_WebSocketRequestHandlerKey[GSWebNamingConv]);
+      LOGOPT_NC(GSWOPT_WebSocketRequestHandlerKey);
+
 #undef LOGOPT
 #undef LOGOPT_NC
 
@@ -480,7 +507,40 @@ GSWeb_InitializeGlobalAppDefaultOptions(void)
 		      
 		      GSWOPTVALUE_AllowsCacheControlHeader,
 		      GSWOPT_AllowsCacheControlHeader[GSWebNamingConv],
-		      
+
+		      [NSNumber numberWithBool:YES],
+		      GSWOPT_WebSocketEnabled[GSWebNamingConv],
+
+		      [NSNumber numberWithInt:500],
+		      GSWOPT_WebSocketMaxConnections[GSWebNamingConv],
+
+		      [NSNumber numberWithInt:1048576],
+		      GSWOPT_WebSocketMaxMessageSize[GSWebNamingConv],
+
+		      [NSNumber numberWithInt:1048576],
+		      GSWOPT_WebSocketSendQueueMaxBytes[GSWebNamingConv],
+
+		      [NSNumber numberWithInt:1000],
+		      GSWOPT_WebSocketSendQueueMaxMessages[GSWebNamingConv],
+
+		      [NSNumber numberWithFloat:10.0],
+		      GSWOPT_WebSocketPingInterval[GSWebNamingConv],
+
+		      [NSNumber numberWithFloat:3.0],
+		      GSWOPT_WebSocketPongTimeout[GSWebNamingConv],
+
+		      [NSNumber numberWithFloat:300.0],
+		      GSWOPT_WebSocketIdleTimeout[GSWebNamingConv],
+
+		      [NSNumber numberWithFloat:3600.0],
+		      GSWOPT_WebSocketMaxLifetime[GSWebNamingConv],
+
+		      GSWOPTVALUE_WebSocketBusClassName,
+		      GSWOPT_WebSocketBusClassName[GSWebNamingConv],
+
+		      GSWOPTValue_WebSocketRequestHandlerKey[GSWebNamingConv],
+		      GSWOPT_WebSocketRequestHandlerKey[GSWebNamingConv],
+
 		      nil];
 
       NSDebugFLLog(@"options",@"_globalAppDefaultOptions=%@",
@@ -1131,6 +1191,23 @@ static NSString *_dflt_resourceRequestHandlerKey = nil;
 };
 
 //--------------------------------------------------------------------
+static BOOL      _dflt_init_webSocketRequestHandlerKey = NO;
+static NSString *_dflt_webSocketRequestHandlerKey = nil;
++(NSString*)webSocketRequestHandlerKey
+{
+  INIT_DFLT_OBJ(webSocketRequestHandlerKey,
+		GSWOPT_WebSocketRequestHandlerKey[GSWebNamingConv]);
+  return _dflt_webSocketRequestHandlerKey;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketRequestHandlerKey:(NSString*)aKey
+{
+  ASSIGNCOPY(_dflt_webSocketRequestHandlerKey, aKey);
+  _dflt_init_webSocketRequestHandlerKey = YES;
+};
+
+//--------------------------------------------------------------------
 static BOOL      _dflt_init_statisticsStoreClassName = NO;
 static NSString *_dflt_statisticsStoreClassName = nil;
 +(NSString*)statisticsStoreClassName
@@ -1625,6 +1702,197 @@ static BOOL _dflt_allowsCacheControlHeader = NO;
 {
   _dflt_allowsCacheControlHeader = flag;
   _dflt_init_allowsCacheControlHeader = YES;
+};
+
+//====================================================================
+// WebSocket configuration options
+//
+// All values are in seconds unless noted otherwise.
+
+static BOOL _dflt_init_webSocketEnabled = NO;
+static BOOL _dflt_webSocketEnabled = NO;
++(BOOL)isWebSocketEnabled
+{
+  INIT_DFLT_BOOL(webSocketEnabled,
+		 GSWOPT_WebSocketEnabled[GSWebNamingConv]);
+  return _dflt_webSocketEnabled;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketEnabled:(BOOL)flag
+{
+  _dflt_webSocketEnabled = flag;
+  _dflt_init_webSocketEnabled = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketMaxConnections = NO;
+static int _dflt_webSocketMaxConnections = 500;
++(int)webSocketMaxConnections
+{
+  INIT_DFLT_INT(webSocketMaxConnections,
+		GSWOPT_WebSocketMaxConnections[GSWebNamingConv]);
+  return _dflt_webSocketMaxConnections;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketMaxConnections:(int)count
+{
+  _dflt_webSocketMaxConnections = count;
+  _dflt_init_webSocketMaxConnections = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketMaxMessageSize = NO;
+static NSUInteger _dflt_webSocketMaxMessageSize = 1024*1024;
++(NSUInteger)webSocketMaxMessageSize
+{
+  INIT_DFLT_INT(webSocketMaxMessageSize,
+		GSWOPT_WebSocketMaxMessageSize[GSWebNamingConv]);
+  return _dflt_webSocketMaxMessageSize;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketMaxMessageSize:(NSUInteger)size
+{
+  _dflt_webSocketMaxMessageSize = size;
+  _dflt_init_webSocketMaxMessageSize = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketSendQueueMaxBytes = NO;
+static NSUInteger _dflt_webSocketSendQueueMaxBytes = 1024*1024;
++(NSUInteger)webSocketSendQueueMaxBytes
+{
+  INIT_DFLT_INT(webSocketSendQueueMaxBytes,
+		GSWOPT_WebSocketSendQueueMaxBytes[GSWebNamingConv]);
+  return _dflt_webSocketSendQueueMaxBytes;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketSendQueueMaxBytes:(NSUInteger)bytes
+{
+  _dflt_webSocketSendQueueMaxBytes = bytes;
+  _dflt_init_webSocketSendQueueMaxBytes = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketSendQueueMaxMessages = NO;
+static NSUInteger _dflt_webSocketSendQueueMaxMessages = 1000;
++(NSUInteger)webSocketSendQueueMaxMessages
+{
+  INIT_DFLT_INT(webSocketSendQueueMaxMessages,
+		GSWOPT_WebSocketSendQueueMaxMessages[GSWebNamingConv]);
+  return _dflt_webSocketSendQueueMaxMessages;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketSendQueueMaxMessages:(NSUInteger)count
+{
+  _dflt_webSocketSendQueueMaxMessages = count;
+  _dflt_init_webSocketSendQueueMaxMessages = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketPingInterval = NO;
+static NSTimeInterval _dflt_webSocketPingInterval = 30.0;
++(NSTimeInterval)webSocketPingInterval
+{
+  INIT_DFLT_FLT(webSocketPingInterval,
+		GSWOPT_WebSocketPingInterval[GSWebNamingConv]);
+  return _dflt_webSocketPingInterval;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketPingInterval:(NSTimeInterval)interval
+{
+  _dflt_webSocketPingInterval = interval;
+  _dflt_init_webSocketPingInterval = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketPongTimeout = NO;
+static NSTimeInterval _dflt_webSocketPongTimeout = 10.0;
++(NSTimeInterval)webSocketPongTimeout
+{
+  INIT_DFLT_FLT(webSocketPongTimeout,
+		GSWOPT_WebSocketPongTimeout[GSWebNamingConv]);
+  return _dflt_webSocketPongTimeout;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketPongTimeout:(NSTimeInterval)timeout
+{
+  _dflt_webSocketPongTimeout = timeout;
+  _dflt_init_webSocketPongTimeout = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketIdleTimeout = NO;
+static NSTimeInterval _dflt_webSocketIdleTimeout = 300.0;
++(NSTimeInterval)webSocketIdleTimeout
+{
+  INIT_DFLT_FLT(webSocketIdleTimeout,
+		GSWOPT_WebSocketIdleTimeout[GSWebNamingConv]);
+  return _dflt_webSocketIdleTimeout;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketIdleTimeout:(NSTimeInterval)timeout
+{
+  _dflt_webSocketIdleTimeout = timeout;
+  _dflt_init_webSocketIdleTimeout = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL _dflt_init_webSocketMaxLifetime = NO;
+static NSTimeInterval _dflt_webSocketMaxLifetime = 86400.0;
++(NSTimeInterval)webSocketMaxLifetime
+{
+  INIT_DFLT_FLT(webSocketMaxLifetime,
+		GSWOPT_WebSocketMaxLifetime[GSWebNamingConv]);
+  return _dflt_webSocketMaxLifetime;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketMaxLifetime:(NSTimeInterval)lifetime
+{
+  _dflt_webSocketMaxLifetime = lifetime;
+  _dflt_init_webSocketMaxLifetime = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL      _dflt_init_webSocketAllowedOrigins = NO;
+static NSString *_dflt_webSocketAllowedOrigins = nil;
++(NSString*)webSocketAllowedOrigins
+{
+  INIT_DFLT_OBJ(webSocketAllowedOrigins,
+		GSWOPT_WebSocketAllowedOrigins[GSWebNamingConv]);
+  return _dflt_webSocketAllowedOrigins;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketAllowedOrigins:(NSString*)origins
+{
+  ASSIGNCOPY(_dflt_webSocketAllowedOrigins, origins);
+  _dflt_init_webSocketAllowedOrigins = YES;
+};
+
+//--------------------------------------------------------------------
+static BOOL      _dflt_init_webSocketBusClassName = NO;
+static NSString *_dflt_webSocketBusClassName = nil;
++(NSString*)webSocketBusClassName
+{
+  INIT_DFLT_OBJ(webSocketBusClassName,
+		GSWOPT_WebSocketBusClassName[GSWebNamingConv]);
+  return _dflt_webSocketBusClassName;
+};
+
+//--------------------------------------------------------------------
++(void)setWebSocketBusClassName:(NSString*)name
+{
+  ASSIGNCOPY(_dflt_webSocketBusClassName, name);
+  _dflt_init_webSocketBusClassName = YES;
 };
 
 @end

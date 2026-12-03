@@ -167,6 +167,12 @@ GSWEB_EXPORT NSString* GSWHTTPHeader_ContentLength;
 GSWEB_EXPORT NSString* GSWHTTPHeader_MimeType_TextPlain;
 GSWEB_EXPORT NSString* GSWHTTPHeader_UserAgent;
 GSWEB_EXPORT NSString* GSWHTTPHeader_Referer;
+GSWEB_EXPORT NSString* GSWHTTPHeader_Origin;
+GSWEB_EXPORT NSString* GSWHTTPHeader_Host;
+GSWEB_EXPORT NSString* GSWHTTPHeader_Upgrade;
+GSWEB_EXPORT NSString* GSWHTTPHeader_WebSocketKey;
+GSWEB_EXPORT NSString* GSWHTTPHeader_WebSocketVersion;
+GSWEB_EXPORT NSString* GSWHTTPHeader_WebSocketProtocol;
 
 GSWEB_EXPORT NSString* GSWHTTPHeader_Response_OK;
 GSWEB_EXPORT NSString* GSWHTTPHeader_Response_HeaderLineEnd[2];
@@ -228,6 +234,7 @@ GSWEB_EXPORT NSString* GSWOPT_ResourceRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPT_StreamActionRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPT_PingActionRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPT_StaticResourceRequestHandlerKey[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPT_SMTPHost[2];
 GSWEB_EXPORT NSString* GSWOPT_SessionTimeOut[2];
 GSWEB_EXPORT NSString* GSWOPT_DefaultUndoStackLimit[2];
@@ -247,6 +254,17 @@ GSWEB_EXPORT NSString* GSWOPT_StatisticsStoreClassName[2];
 GSWEB_EXPORT NSString* GSWOPT_RecordingClassName[2];
 GSWEB_EXPORT NSString* GSWOPT_DisplayExceptionPages[2];
 GSWEB_EXPORT NSString* GSWOPT_AllowsCacheControlHeader[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketEnabled[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketMaxConnections[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketMaxMessageSize[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketSendQueueMaxBytes[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketSendQueueMaxMessages[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketPingInterval[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketPongTimeout[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketIdleTimeout[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketMaxLifetime[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketAllowedOrigins[2];
+GSWEB_EXPORT NSString* GSWOPT_WebSocketBusClassName[2];
 
 
 
@@ -265,7 +283,20 @@ GSWEB_EXPORT NSString* GSWOPTValue_AjaxRequestHanderKey[2];
 GSWEB_EXPORT NSString* GSWOPTValue_StreamActionRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPTValue_PingActionRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPTValue_StaticResourceRequestHandlerKey[2];
+GSWEB_EXPORT NSString* GSWOPTValue_WebSocketRequestHandlerKey[2];
 GSWEB_EXPORT NSString* GSWOPTValue_SessionStoreClassName[2];
+
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketEnabled;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketMaxConnections;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketMaxMessageSize;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketSendQueueMaxBytes;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketSendQueueMaxMessages;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketPingInterval;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketPongTimeout;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketIdleTimeout;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketMaxLifetime;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketAllowedOrigins;
+GSWEB_EXPORT NSString* GSWOPTVALUE_WebSocketBusClassName;
 
 //====================================================================
 // Cache Marker

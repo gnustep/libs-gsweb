@@ -28,7 +28,7 @@ if test -z "$GNUSTEP_MAKEFILES"; then
   AC_MSG_ERROR([You must run set GNUSTEP_MAKEFILES or run the GNUstep initialization script first!])
 fi
 
-AC_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h GSWeb/config.h])
 
 #--------------------------------------------------------------------
 # Define default gswnames
@@ -140,6 +140,109 @@ if test $enable_png = yes; then
   AC_CHECK_HEADER(png.h, [], [], [])
 
   AC_CHECK_LIB(png, png_sig_cmp)
+fi
+
+#--------------------------------------------------------------------
+# Check for a SHA-1 implementation (NSData+SHA1, used by the WebSocket
+# handshake to compute Sec-WebSocket-Accept).  Neither Apple Foundation
+# nor gnustep-base expose digests, so we must find one ourselves.
+# See TLS.md for the per-platform table.
+#
+# We probe instead of branching on $host_os: this tree does not call
+# AC_CANONICAL_HOST, so host_os is empty unless --host was given, and
+# uname-sniffing would still be brittle for cross builds.  Exactly ONE
+# SHA1_BACKEND_* macro is defined here, in priority order; NSData+SHA1.m
+# switches purely on those macros, so configure's choice and the compiled
+# backend can never disagree (e.g. a FreeBSD build forced onto OpenSSL).
+#
+# Priority: libmd (FreeBSD base) > GnuTLS (what gnustep-base already uses
+# for TLS) > OpenSSL EVP > BSD libc <sha1.h> (OpenBSD/NetBSD) > CommonCrypto
+# (Darwin).  Each branch appends its -l flag to LIBS explicitly in the
+# action-if-found (see the NOTE below), so it flows into AUX_LIBS and thence
+# to both the framework and every app target.  The matching SHA1_BACKEND_*
+# macro is declared in config.h.in, otherwise AC_DEFINE lands only in
+# confdefs.h and never reaches the compiled config.h.
+#--------------------------------------------------------------------
+have_sha1=no
+
+# NOTE: AC_CHECK_LIB prepends its -l flag to LIBS only for the duration of the
+# link test and then RESTORES LIBS to what it was (ac_check_lib_save_LIBS).  It
+# does NOT leave the flag in place.  So each success action must append the
+# library explicitly, or the framework/apps never link it.
+
+# 1. FreeBSD base system ships libmd (SHA1_Init/Update/Final in <sha.h>).
+AC_CHECK_LIB(md, SHA1_Init,
+  [have_sha1=yes
+   LIBS="$LIBS -lmd"
+   AC_DEFINE(SHA1_BACKEND_LIBMD, 1,
+     [Define to use FreeBSD libmd (<sha.h>) for SHA-1.])],
+  [have_sha1=no])
+
+# 2. GnuTLS: natural on Linux/GNU since gnustep-base depends on it for TLS.
+if test "$have_sha1" = no; then
+  AC_CHECK_LIB(gnutls, gnutls_hash_fast,
+    [have_sha1=yes
+     LIBS="$LIBS -lgnutls"
+     AC_DEFINE(SHA1_BACKEND_GNUTLS, 1,
+       [Define to use GnuTLS gnutls_hash_fast() for SHA-1.])
+     GNUTLS_CPPFLAGS="`pkg-config --cflags gnutls 2>/dev/null`"
+     if test -n "$GNUTLS_CPPFLAGS"; then
+       AUX_INCS="$AUX_INCS $GNUTLS_CPPFLAGS"
+     fi],
+    [have_sha1=no])
+fi
+
+# 3. OpenSSL/libresolv's libcrypto via the EVP interface.
+if test "$have_sha1" = no; then
+  AC_CHECK_LIB(crypto, EVP_Digest,
+    [have_sha1=yes
+     LIBS="$LIBS -lcrypto"
+     AC_DEFINE(SHA1_BACKEND_OPENSSL, 1,
+       [Define to use OpenSSL's EVP interface for SHA-1.])
+     OPENSSL_CPPFLAGS="`pkg-config --cflags openssl 2>/dev/null`"
+     if test -n "$OPENSSL_CPPFLAGS"; then
+       AUX_INCS="$AUX_INCS $OPENSSL_CPPFLAGS"
+     fi],
+    [have_sha1=no])
+fi
+
+# 4. OpenBSD/NetBSD: SHA1Init lives in libc, reachable with no extra flag.
+#    We test the SYMBOL (AC_CHECK_FUNC), not the header: on many systems a
+#    stray <sha1.h> exists under /usr/local/include from unrelated ports
+#    (apr_sha1.h, asterisk, nettle), so an AC_CHECK_HEADER could succeed
+#    while pointing at a foreign API.  AC_CHECK_FUNC links against libc only
+#    (no -l), which is precisely "is this in the base C library".  This branch
+#    is therefore dead on FreeBSD (libmd/<sha.h> won at step 1) and harmless
+#    elsewhere.  The pre-existing AC_TRY_LINK uses at lines 76/84 are left
+#    untouched to keep this change scoped to the WebSocket work.
+if test "$have_sha1" = no; then
+  AC_CHECK_FUNC(SHA1Init,
+    [have_sha1=yes
+     AC_DEFINE(SHA1_BACKEND_BSDLIBC, 1,
+       [Define to use BSD libc (<sha1.h>) for SHA-1.])],
+    [have_sha1=no])
+fi
+
+# 5. macOS/Darwin: CommonCrypto is part of the system; no library or header
+#    probe applies (there is no <sha1.h>), so recognise the platform by uname
+#    and let the C code include <CommonCrypto/CommonDigest.h>.
+if test "$have_sha1" = no; then
+  case "`uname -s 2>/dev/null`" in
+    Darwin)
+      have_sha1=yes
+      AC_DEFINE(SHA1_BACKEND_COMMONCRYPTO, 1,
+        [Define to use Apple CommonCrypto CC_SHA1 for SHA-1.])
+      AC_MSG_CHECKING([for SHA-1 (CommonCrypto, built in)])
+      AC_MSG_RESULT([yes])
+      ;;
+  esac
+fi
+
+if test "$have_sha1" = no; then
+  AC_MSG_WARN([No SHA-1 backend found (tried libmd, GnuTLS, OpenSSL, libc,
+    CommonCrypto).  The WebSocket handshake will not link.  On Debian/Ubuntu
+    install libgnutls-dev or libssl-dev; on Fedora, gnutls-devel or
+    openssl-devel; libmd is part of the FreeBSD base system.])
 fi
 
 #--------------------------------------------------------------------

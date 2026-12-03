@@ -50,10 +50,12 @@ include ./config.mak
 ifeq ($(GDL2),yes)
 SUBPROJECTS = GSWeb \
 	GSWExtensions \
-	GSWDatabase
+	GSWDatabase \
+	Tests
 else
 SUBPROJECTS = GSWeb \
-        GSWExtensions 
+        GSWExtensions \
+        Tests
 endif
 
 #	GSWExtensionsGSW \

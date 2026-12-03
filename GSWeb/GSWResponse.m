@@ -32,8 +32,8 @@
 
 #include "GSWeb.h"
 #include "NSData+Compress.h"
-#include <GNUstepBase/GSMime.h>
 #include "GSWPrivate.h"
+#include <GNUstepBase/GSMime.h>
 #include <GNUstepBase/NSObject+GNUstepBase.h>
 
 //====================================================================
@@ -305,7 +305,6 @@ static NSArray* compressableContentTypesCache=nil;
 {
   int dataLength=0;
   NSString* dataLengthString=nil;
-  NSData* content=nil;
 
 
   NSAssert(!_isFinalizeInContextHasBeenCalled,@"GSWResponse _finalizeInContext: already called");
@@ -333,7 +332,9 @@ static NSArray* compressableContentTypesCache=nil;
 
   [self _finalizeContentEncodingInContext:aContext];
 
-  content=[self content];
+  /* NB: this used to also fetch `content=[self content]` into a local that
+     nothing read; dropped as dead code. The Content-Length header comes from
+     _contentLength below. */
   dataLength=[self _contentLength];
 
   dataLengthString=GSWIntToNSString(dataLength);

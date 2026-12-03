@@ -161,8 +161,8 @@
   
   if (_awakenedObjects)
     NSFreeHashTable(_awakenedObjects);
-    
-    [super dealloc];
+
+  [super dealloc];
 }
 
 /** Finalize unarchiving by calling awakeFromKeyValueUnarchiver: 
@@ -175,8 +175,8 @@
   if (!_awakenedObjects)
     _awakenedObjects = NSCreateHashTable(NSNonRetainedObjectHashCallBacks,
                                          count);
-    
-    for (i = 0; i < count; i++)
+
+  for (i = 0; i < count; i++)
     {
       WOKeyValueArchivingContainer *container;
       id object;
@@ -304,10 +304,10 @@
   }
   else if ([obj isKindOfClass: [NSArray class]])
     retVal = [self _objectsForPropertyList: obj];
-    else
-      retVal=obj;
-      
-      return retVal;
+  else
+    retVal=obj;
+
+  return retVal;
 }
 
 - (id) _dictionaryForPropertyList: (NSDictionary*)propList

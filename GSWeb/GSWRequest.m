@@ -510,6 +510,30 @@ static NSString * __AJAX_FORM_SUBMIT_KEY = @"AJAX_SUBMIT_BUTTON_NAME";
 };
 
 //--------------------------------------------------------------------
+//NDFN
+-(NSString*)origin
+{
+  return [self headerForKey:GSWHTTPHeader_Origin];
+};
+
+//--------------------------------------------------------------------
+//NDFN
+// The host the client used to reach us, as seen from the request
+// (Host header or server name), suitable for building public URLs
+// and for origin checks.
+-(NSString*)publicHost
+{
+  NSString* publicHost=[_uri urlHost];
+  if (!publicHost)
+    {
+      publicHost=[self headerForKey:GSWHTTPHeader_Host];
+      if (!publicHost)
+        publicHost=[self urlHost];
+    };
+  return publicHost;
+};
+
+//--------------------------------------------------------------------
 -(NSArray*)browserLanguages
 {
   //OK
@@ -604,7 +628,7 @@ static NSString * __AJAX_FORM_SUBMIT_KEY = @"AJAX_SUBMIT_BUTTON_NAME";
 //--------------------------------------------------------------------
 -(NSString*)description
 {
-  return [NSString stringWithFormat:@"<%s %p - method=%@, uri=%@, httpVersion=%@, headers=%@, content=%@, userInfo=%@, defaultFormValueEncoding=%"PRIuPTR", formValueEncoding=%"PRIuPTR", formValues=%@, uriElements=%@, cookie=%@, applicationURLPrefix=%@, requestHandlerPathArray=%@, browserLanguages=%@, requestType=%d, isUsingWebServer=%s, formValueEncodingDetectionEnabled=%s, applicationNumber=%d",
+  return [NSString stringWithFormat:@"<%s %p - method=%@, uri=%@, httpVersion=%@, headers=%@, content=%@, userInfo=%@, defaultFormValueEncoding=%"PRIuPTR", formValueEncoding=%"PRIuPTR", formValues=%@, uriElements=%@, cookie=%@, applicationURLPrefix=%@, requestHandlerPathArray=%@, browserLanguages=%@, requestType=%d, isUsingWebServer=%s, formValueEncodingDetectionEnabled=%s, applicationNumber=%d, origin=%@, publicHost=%@",
                    object_getClassName(self),
                    (void*)self,
                    _method,
@@ -624,7 +648,9 @@ static NSString * __AJAX_FORM_SUBMIT_KEY = @"AJAX_SUBMIT_BUTTON_NAME";
                    _requestType,
                    _isUsingWebServer ? "YES" : "NO",
                    _formValueEncodingDetectionEnabled ? "YES" : "NO",
-                   _applicationNumber];
+                   _applicationNumber,
+                   [self origin],
+                   [self publicHost]];
 };
 
 //--------------------------------------------------------------------
@@ -1744,10 +1770,11 @@ static NSString * __AJAX_FORM_SUBMIT_KEY = @"AJAX_SUBMIT_BUTTON_NAME";
       tmpData=[parts objectAtIndex:i];
       if ([tmpData length]<400)
         {
-	  //TODO: we don't user dataString ?
+	  //TODO: we don't use dataString ?
           NSString* _dataString=nil;
           _dataString=[[[NSString alloc]initWithData:tmpData
                                         encoding:[self formValueEncoding]]autorelease];
+          (void)_dataString; // assigned but not yet used (TODO)
         }
       else
         {
@@ -1885,8 +1912,12 @@ static NSString * __AJAX_FORM_SUBMIT_KEY = @"AJAX_SUBMIT_BUTTON_NAME";
                 tmpData=[NSData data];
             };
         };
-      tmpHeaders=[NSDictionary dictionaryWithDictionary:tmpHeaders];
-      parsedData=[NSArray arrayWithObjects:tmpHeaders,tmpData,nil];
+      /* Immutable snapshot in a separately-typed local to avoid
+         -Wincompatible-pointer-types on the NSMutableDictionary* slot. */
+      {
+        NSDictionary* frozen=[NSDictionary dictionaryWithDictionary:tmpHeaders];
+        parsedData=[NSArray arrayWithObjects:frozen,tmpData,nil];
+      }
     };
   return parsedData;
 };
@@ -1954,9 +1985,12 @@ into
                        forKey:key];
         };
     };
-  parsedParts=[NSDictionary dictionaryWithDictionary:parsedParts];
-
-  return parsedParts;
+  /* Immutable snapshot in a separately-typed local to avoid
+     -Wincompatible-pointer-types on the NSMutableDictionary* slot. */
+  {
+    NSDictionary* frozen=[NSDictionary dictionaryWithDictionary:parsedParts];
+    return frozen;
+  }
 };
 
 
@@ -2327,6 +2361,5 @@ into
 {
   _originatingPort = aPort;
 }
-
 
 @end

@@ -109,6 +109,8 @@ Cf RFC 2616 (http://www.rfc-editor.org/rfc/rfc2616.txt)
 -(NSString*)remoteHost;
 -(NSString*)userAgent;//NDFN
 -(NSString*)referer;//NDFN
+-(NSString*)origin;//NDFN
+-(NSString*)publicHost;//NDFN
 -(NSString*)description;
 
 

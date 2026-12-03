@@ -268,6 +268,18 @@
   sessionBirthDate=[aSession _birthDate];
   sessionTimeOut=[aSession timeOut];
   sessionRequestCounter=[aSession _requestCounter];
+
+  /* The persistent per-session history these figures were meant to feed
+     was never written; until it is, report them on the debug channel so
+     session churn and timeouts can be observed. Compiles away unless the
+     "statistics" debug key is enabled. */
+  NSDebugMLLog(@"statistics",
+               @"session terminating: active=%d birth=%@ timeout=%.0f "
+               @"requests=%d",
+               activeSessionsCount,
+               (sessionBirthDate!=nil)?sessionBirthDate:(id)@"(none)",
+               sessionTimeOut,
+               sessionRequestCounter);
 };
 
 //--------------------------------------------------------------------

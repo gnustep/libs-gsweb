@@ -35,6 +35,8 @@
 #include "GSWLifebeatThread.h"
 #include "GSWRecording.h"
 #include "GSWApplication+Defaults.h"
+#include "GSWWebSocketManager.h"
+#include "GSWWebSocketRequestHandler.h"
 
 #include "stacktrace.h"
 #include "attach.h"
@@ -339,7 +341,14 @@ int GSWApplicationMain(NSString* applicationClassName,
 
       //call recordingPath
       [self registerRequestHandlers];
-      
+
+      if ([[self class] isWebSocketEnabled] && _isMultiThreaded)
+	{
+	  ASSIGN(_webSocketManager,
+		[[GSWWebSocketManager alloc] initWithApplication:self]);
+	  [_webSocketManager start];
+	};
+
       [[NSNotificationCenter defaultCenter]addObserver:self
                                            selector:@selector(_sessionDidTimeOutNotification:)
                                            name:GSWNotification__SessionDidTimeOutNotification[GSWebNamingConv]
@@ -389,6 +398,7 @@ int GSWApplicationMain(NSString* applicationClassName,
   DESTROY(_instanceNumber);
   DESTROY(_requestHandlers);
   DESTROY(_defaultRequestHandler);
+  DESTROY(_webSocketManager);
   DESTROY(_selfLock);
   DESTROY(_globalLock);
   DESTROY(_globalAutoreleasePool);
@@ -584,6 +594,7 @@ int GSWApplicationMain(NSString* applicationClassName,
     NSString* pingDirectActionRequestHandlerKey=nil;
     NSString* streamDirectActionRequestHandlerKey=nil;
     NSString* ajaxRequestHandlerKey=nil;
+    NSString* webSocketRequestHandlerKey=nil;
 
     GSWRequestHandler* componentRequestHandler=nil;
     GSWResourceRequestHandler* resourceRequestHandler=nil;
@@ -592,6 +603,7 @@ int GSWApplicationMain(NSString* applicationClassName,
     GSWDirectActionRequestHandler* streamDirectActionRequestHandler=nil;
     GSWAjaxRequestHandler*         ajaxRequestHander=nil;
     GSWRequestHandler*             defaultRequestHandler=nil;
+    GSWRequestHandler*             webSocketRequestHandler=nil;
     
     Class defaultRequestHandlerClass=nil;
     
@@ -670,7 +682,17 @@ int GSWApplicationMain(NSString* applicationClassName,
         [self registerRequestHandler:staticResourceRequestHandler
                               forKey:staticResourceRequestHandlerKey];
     };
-    
+
+    // WebSocket Handler
+    if ([[self class] isWebSocketEnabled])
+    {
+        webSocketRequestHandler=(GSWRequestHandler*)
+        [GSWWebSocketRequestHandler handler];
+        webSocketRequestHandlerKey=[[self class] webSocketRequestHandlerKey];
+        [self registerRequestHandler:webSocketRequestHandler
+                              forKey:webSocketRequestHandlerKey];
+    };
+
 };
 
 
@@ -815,7 +837,6 @@ int GSWApplicationMain(NSString* applicationClassName,
                                                   languages:(NSArray*)languages
 {
   //OK
-  BOOL isCachedComponent=NO;
   GSWComponentDefinition* componentDefinition=nil;
   NSString* language=nil;
   int iLanguage=0;
@@ -833,8 +854,8 @@ int GSWApplicationMain(NSString* applicationClassName,
         componentDefinition=[_componentDefinitionCache objectForKeys:aName,language,nil];
         if (componentDefinition==(GSWComponentDefinition*)GSNotFoundMarker)
           componentDefinition=nil;
-        else if (componentDefinition)
-          isCachedComponent=YES;
+        /* else: a genuine cache hit — left as-is so the load and the
+           re-store below are both skipped by `if (!componentDefinition)`. */
       }
       if (!componentDefinition)
       {
@@ -861,8 +882,8 @@ int GSWApplicationMain(NSString* applicationClassName,
           componentDefinition=[_componentDefinitionCache objectForKeys:aName,nil];
           if (componentDefinition==(GSWComponentDefinition*)GSNotFoundMarker)
             componentDefinition=nil;
-          else if (componentDefinition)
-            isCachedComponent=YES;
+          /* else: cache hit — load and re-store are skipped by the
+             `if (!componentDefinition)` guard below. */
         };
       if (!componentDefinition)
         {
@@ -1368,11 +1389,14 @@ to another instance **/
 {
   //OK
   id remoteMonitor=nil;
+#if 0
+  /* WOMonitor is not functional yet; these two are gathered for the
+     future wiring but currently unused, so they are parked here rather
+     than deleted (they would otherwise warn with -Wunused-but-set-variable). */
   NSString* monitorApplicationName=nil;
   int port=0;
-  
-  monitorApplicationName=[self _monitorApplicationName];
-  port=[[self class]intPort];
+#endif
+
   remoteMonitor=[self _remoteMonitor];
   
   return (remoteMonitor!=nil);
@@ -3258,6 +3282,12 @@ to another instance **/
   NSDebugMLLog(@"application",@"handler=%@",handler);
   
   return handler;
+};
+
+//--------------------------------------------------------------------
+-(id)webSocketManager
+{
+  return _webSocketManager;
 };
 
 //--------------------------------------------------------------------

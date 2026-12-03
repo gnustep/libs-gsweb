@@ -168,11 +168,11 @@
           if ([fileType isEqual:NSFileTypeDirectory])
             {
               BOOL tmpBundleIsFramework=NO;
-              NSString* tmpBundleProjectName=nil;
               GSWDeployedBundle* tmpBundle=(GSWDeployedBundle*)[GSWProjectBundle bundleWithPath:filePath];
-              tmpBundleProjectName=[tmpBundle projectName];
+              /* NB: the old code also fetched [tmpBundle projectName] here
+                 into a variable it never read (with a "//Why projectName..."
+                 note); dropped as dead code. */
               tmpBundleIsFramework=[tmpBundle isFramework];
-//Why projectName...
               if ((isFramework && tmpBundleIsFramework)
                   ||(!isFramework && !tmpBundleIsFramework))
                 {

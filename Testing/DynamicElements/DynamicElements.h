@@ -2,4 +2,8 @@
 
 //====================================================================
 @interface DynamicElements : WOApplication
+{
+}
+
+-(void)reduceIdleTimeout;
 @end

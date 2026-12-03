@@ -372,7 +372,14 @@
   NSString* senderID=nil;
   NSString* elementID=nil;
   BOOL isInForm=NO;
+#if 0
+  /* TODO: XYValues tracks whether click coordinates were actually found
+     (form `.x`/`.y` or ismap coords). Nothing reads it yet, so the hit test
+     runs regardless and x/y stay 0 when no coords arrived. Parked rather
+     than deleted, mirroring GSWActiveImage — wire up the coordinate-presence
+     guard before enabling. */
   BOOL XYValues=NO;
+#endif
   BOOL thisOne=NO;
   NSInteger x=0;
   NSInteger y=0;
@@ -408,7 +415,9 @@
 		    {
 		      x=[formValueX intValue];
 		      y=[formValueY intValue];
-		      XYValues=YES;
+#if 0
+		      XYValues=YES; /* parked, see the declaration */
+#endif
 		      thisOne=YES;
 		    }
 		  else
@@ -430,7 +439,11 @@
 		    {
 		      if ([param ismapCoordx:&x
 				 y:&y])
-			XYValues=YES;
+			{
+#if 0
+			  XYValues=YES; /* parked, see the declaration */
+#endif
+			}
 		      else
 			{
 			  //TODO

@@ -321,7 +321,14 @@ static GSWAssociation * static_defaultBorderAssociation = nil;
   NSString* elementID=nil;
   BOOL disabledInContext=NO;
   BOOL isInForm=NO;
+#if 0
+  /* TODO: XYValues tracks whether click coordinates were actually found
+     (form `.x`/`.y` or ismap coords). Nothing reads it yet, so hitTestX:y:
+     runs regardless and x/y stay 0 when no coords arrived — falling back to
+     _action. Wire this up as that guard before enabling; parked rather than
+     deleted because the coordinate-presence check is the intended behaviour. */
   BOOL XYValues=NO;
+#endif
   BOOL thisOne=NO;
   NSInteger x=0;
   NSInteger y=0;
@@ -355,7 +362,9 @@ static GSWAssociation * static_defaultBorderAssociation = nil;
                 {
                   x=[formValueX intValue];
                   y=[formValueY intValue];
-                  XYValues=YES;
+#if 0
+                  XYValues=YES; /* parked, see the declaration */
+#endif
                   thisOne=YES;
                 }
               else
@@ -376,7 +385,11 @@ static GSWAssociation * static_defaultBorderAssociation = nil;
                 {
                   if ([param ismapCoordx:&x
                              y:&y])
-                    XYValues=YES;
+                    {
+#if 0
+                      XYValues=YES; /* parked, see the declaration */
+#endif
+                    }
                   else
                     {
                       //TODO

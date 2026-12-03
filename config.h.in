@@ -30,4 +30,12 @@
 #undef HAVE_LIBWRAP
 #undef HAVE_GDL2
 
+/* SHA-1 backends for NSData+SHA1 (WebSocket handshake).  configure.ac probes
+   these in order and defines exactly one; see TLS.md. */
+#undef SHA1_BACKEND_LIBMD
+#undef SHA1_BACKEND_GNUTLS
+#undef SHA1_BACKEND_OPENSSL
+#undef SHA1_BACKEND_BSDLIBC
+#undef SHA1_BACKEND_COMMONCRYPTO
+
 #endif

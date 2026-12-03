@@ -432,6 +432,19 @@ static GSWContext *   TheTemporaryContext;
 					  superClassName:GSWClassName_Component[GSWebNamingConv]];
 
 	  ASSIGN(_componentClass,NSClassFromString(_name));
+
+	  /* The creation result used to be discarded, so a failure left
+	     _componentClass Nil with no trace. Report it on the debug channel
+	     (and warn when the class is still missing afterwards) instead. */
+	  NSDebugMLLog(@"componentdefinition",
+	              @"created dynamic class for %@ ok=%s -> _componentClass=%p",
+	              _name, createClassesOk?"YES":"NO", _componentClass);
+	  if (_componentClass==Nil)
+	    {
+	      NSWarnLog(@"Could not create or locate component class for '%@' "
+	                @"(createUnknownComponentClasses returned %@)",
+	                _name, createClassesOk?@"YES":@"NO");
+	    }
 	};
     }
 

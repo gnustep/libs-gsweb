@@ -46,6 +46,11 @@
              toHandle:(NSFileHandle*) fh
               request:(GSWRequest*) request;
 
++ (BOOL) sendUpgradeResponseToHandle:(NSFileHandle*) fh
+                             request:(GSWRequest*) request
+                          acceptKey:(NSString*) acceptKey
+                       subprotocol:(NSString*) subprotocol;
+
 @end
 
 #endif // _GSWHTTPIO_h__

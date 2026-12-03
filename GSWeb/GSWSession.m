@@ -745,6 +745,14 @@ extern id gcObjectsToBeVisited;
       deletePage=[_contextRecords objectForKey:deleteContextID];
 
       [permanentPageCache removeObjectForKey:deleteContextID];
+      /* Eviction was incomplete: the page and its context ID were dropped
+         but the matching transaction record stayed in _contextRecords, so
+         records accumulated for pages no longer cached. Remove it too —
+         only if this page actually had one. */
+      if (deletePage)
+        {
+          [_contextRecords removeObjectForKey:deleteContextID];
+        }
       RELEASE(deleteContextID);
     }
   contextID=[context contextID];

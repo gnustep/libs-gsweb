@@ -71,6 +71,7 @@ GSWEB_EXPORT BOOL WOStrictFlag;
 @class GSWDictionary;
 @class GSWActionRequestHandler;
 @class GSWAction;
+@class GSWWebSocketManager;
 
 //====================================================================
 /**
@@ -138,6 +139,7 @@ GSWEB_EXPORT BOOL WOStrictFlag;
 
   GSWLifebeatThread* _lifebeatThread;
   id _recorder;
+  GSWWebSocketManager* _webSocketManager;
 }
 
 /**
@@ -875,6 +877,13 @@ GSWEB_EXPORT BOOL WOStrictFlag;
 
 -(GSWRequestHandler*)handlerForRequest:(GSWRequest*)aRequest;
 
+/**
+ * Returns the application's WebSocket manager, or nil if WebSocket
+ * support is not enabled.  The manager owns the WebSocket I/O thread
+ * and the registry of live connections.
+ */
+-(id)webSocketManager;
+
 
 //-(void)setResponseClassName:(NSString*)className;
 //-(NSString*)responseClassName;
@@ -921,6 +930,11 @@ GSWEB_EXPORT BOOL WOStrictFlag;
 //                        languages:(NSArray*)languages;
 //NDFN
 -(NSArray*)filterLanguages:(NSArray*)languages;
+
+// Returns the framework name for the extensions framework, based on
+// the current naming convention (GSWExtensions or WOExtensions).
+-(NSString*)frameworkNameGSWExtensions;
+-(NSString*)frameworkNameWOExtensions;
 @end
 
 GSWEB_EXPORT GSWApplication* GSWApp;

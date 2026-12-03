@@ -37,7 +37,7 @@
 #include <GNUstepBase/NSObject+GNUstepBase.h>
 
 
-static NSStringEncoding globalDefaultEncoding=GSUndefinedEncoding;
+static NSStringEncoding globalDefaultEncoding=NSUTF8StringEncoding;
 static NSString* globalDefaultURLEncoding=nil;
 
 
@@ -101,7 +101,7 @@ static __inline__ NSMutableData *_checkBody(GSWMessage *self) {
   if (self == [GSWMessage class])
     {
       // WO 4.5 uses Latin1, WO 5 utf8     
-      globalDefaultEncoding = [NSString defaultCStringEncoding];
+      globalDefaultEncoding = [[self class] defaultEncoding];
       initGSWMessageDataCache();
     }
 }
@@ -486,12 +486,9 @@ static __inline__ NSMutableData *_checkBody(GSWMessage *self) {
         
         if (!myData)
         {
-            NSData *lossyData = [aValue dataUsingEncoding:_contentEncoding
-                                     allowLossyConversion:YES];
-            
             [NSException raise:NSInvalidArgumentException
-                        format:@"%s: could not convert '%s' non-lossy to encoding %"PRIuPTR,
-             __PRETTY_FUNCTION__, [lossyData bytes], (NSUInteger)_contentEncoding];
+                        format:@"%s: could not convert '%@' non-lossy to encoding %"PRIuPTR,
+             __PRETTY_FUNCTION__, aValue, (NSUInteger)_contentEncoding];
         }
         
         _checkBody(self);

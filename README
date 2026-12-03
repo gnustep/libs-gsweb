@@ -14,6 +14,30 @@ Initial reading
 
    * The file `INSTALL' gives instructions for installing the package.
 
+   * The file `WebSocketAuthoringGuide.md' gives instructions for
+     writing WebSocket endpoints for your GSWeb application.
+
+URL scheme with WO Names
+========================
+
+When the Apache module is built with the WO Names URL scheme
+(`configure --with-gswnames=wo'), applications are served under
+/wo/ and the URL must include the .woa suffix. For example:
+
+   http://host.example.com/wo/DynamicElements.woa/
+
+Without the .woa suffix the application is not found.
+
+WebSocket endpoints are served at /ws/<EndpointClassName> within the
+application URL:
+
+   http://host.example.com/wo/DynamicElements.woa/ws/Chat
+
+A WebSocket connection is a full-duplex TCP connection that starts
+with an HTTP upgrade request and then switches to the WebSocket
+protocol. See `WebSocketAuthoringGuide.md' for how to write the
+endpoint class.
+
 
 How can you help?
 =================

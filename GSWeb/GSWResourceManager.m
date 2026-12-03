@@ -152,18 +152,6 @@ NSMutableDictionary   *globalURLCache = nil;
 	  [self _loadLanguages];
 	}
       //TODO NSBundle* mainBundle=[NSBundle mainBundle];
-      NSArray* allFrameworks=[NSBundle allFrameworks];
-      int i=0;
-      int allFrameworksCount=[allFrameworks count];
-      NSString* bundlePath=nil;
-      NSBundle* bundle=nil;
-      NSDictionary* infoDictionary=nil;
-      for(i=0;i<allFrameworksCount;i++)
-        {
-          bundle=[allFrameworks objectAtIndex:i];
-          bundlePath=[bundle bundlePath];
-          //So what ?
-        };
       
       _selfLock=[NSRecursiveLock new];
       
@@ -178,23 +166,38 @@ NSMutableDictionary   *globalURLCache = nil;
 //      [self  _initFrameworkProjectBundles];
       //	  _frameworkPathsToFrameworksNames=[NSMutableDictionary new];
 
-      allFrameworks=[NSBundle allFrameworks];
-      allFrameworksCount=[allFrameworks count];
+#if 0
+      /* TODO: the framework-path -> framework-name mapping was never
+         finished. Two passes here walked allFrameworks collecting
+         bundlePath/infoDictionary/bundleName, but their only consumer is
+         the _frameworkPathsToFrameworksNames population above (still
+         commented out), so the whole thing did nothing. Parked rather than
+         deleted so reviving the mapping is a matter of enabling this block
+         and allocating the dictionary. */
+      {
+        NSArray* allFrameworks=nil;
+        int i=0;
+        int allFrameworksCount=0;
+        NSString* bundlePath=nil;
+        NSDictionary* infoDictionary=nil;
+        NSBundle* bundle=nil;
 
-      for(i=0;i<allFrameworksCount;i++)
-        {
-          bundle=[allFrameworks objectAtIndex:i];
-          infoDictionary=[bundle infoDictionary];
-          //So what ?
-          /*
+        allFrameworks=[NSBundle allFrameworks];
+        allFrameworksCount=[allFrameworks count];
+
+        for(i=0;i<allFrameworksCount;i++)
+          {
+            bundle=[allFrameworks objectAtIndex:i];
+            infoDictionary=[bundle infoDictionary];
+            bundlePath=[bundle bundlePath];
             NSDebugMLLog(@"resmanager",@"****bundlePath=%@",bundlePath);
             NSDebugMLLog(@"resmanager",@"****[bundle bundleName]=%@",[bundle bundleName]);
-            bundlePath=[bundle bundlePath];
             if ([bundle bundleName])
-            [_frameworkPathsToFrameworksNames setObject:[bundle bundleName]
-            forKey:bundlePath];					  
-          */
-        };
+              [_frameworkPathsToFrameworksNames setObject:[bundle bundleName]
+                                               forKey:bundlePath];
+          };
+      }
+#endif
     };
   return self;
 };

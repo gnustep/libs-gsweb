@@ -44,6 +44,9 @@
 #include "GSWPrivate.h"
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
 
 #define READ_SIZE 2048
 
@@ -57,13 +60,25 @@ static NSString *HEADERSEP = @": ";
 static NSString *NEWLINE = @"\r\n";
 static NSString *NEWLINE2 = @"\r\n";
 static NSString *HTTP11 = @"HTTP/1.1";
-static NSString *CONNECTION = @"Connection";
-static NSString *KEEP_ALIVE = @"keep-alive";
+/* CONNECTION and KEEP_ALIVE are only referenced by the disabled
+   keep-alive code in _sendMessage(); kept commented out so
+   -Wunused-variable stays clean. */
+// static NSString *CONNECTION = @"Connection";
+// static NSString *KEEP_ALIVE = @"keep-alive";
 static BOOL      _alwaysAppendContentLength = YES;
 
 //static NSString *CLOSE = @"close";
 
 #ifdef GNUSTEP
+/* GSFileHandle declares -setNonBlocking: in its *private* header
+   (Source/GSFileHandle.h), which is not installed, so we cannot import it.
+   The method does exist at runtime (implemented in Source/GSFileHandle.m).
+   An informal protocol declaration lets the compiler type-check the call
+   instead of defaulting the return to id and warning with
+   -Wobjc-method-access. */
+@interface NSObject (GSWebGSFileHandleBridge)
+- (void) setNonBlocking: (BOOL)flag;
+@end
 @class GSFileHandle;
 #endif
 
@@ -231,10 +246,12 @@ void _sendMessage(GSWResponse * message,
   }
   
   if (request) {
+    /* Keep-alive negotiation is disabled. Preserved for reference:
     NSString * connectionValue = [request headerForKey:CONNECTION];
     if (connectionValue) {
-      //keepAlive = [connectionValue isEqualToString:KEEP_ALIVE];
+      keepAlive = [connectionValue isEqualToString:KEEP_ALIVE];
     }
+    */
     requestIsHead = [[request method] isEqualToString:HEAD];
   }
   
@@ -267,6 +284,76 @@ void _sendMessage(GSWResponse * message,
       ([message status] != 304)) {    
     [fh writeData: [message content]];    
   }
+}
+
+
++ (BOOL) sendUpgradeResponseToHandle:(NSFileHandle*) fh
+                             request:(GSWRequest*) request
+                          acceptKey:(NSString*) acceptKey
+                       subprotocol:(NSString*) subprotocol
+{
+  NSMutableString * bufferStr = [NSMutableString string];
+  NSString        * httpVersion = [request httpVersion];
+  int              fd = [fh fileDescriptor];
+  ssize_t          written = 0;
+  ssize_t          total = 0;
+  const char      * cstr = nil;
+  NSUInteger       len = 0;
+
+  if (!httpVersion)
+    httpVersion = HTTP11;
+
+  [bufferStr appendString:httpVersion];
+  [bufferStr appendString:SPACE];
+  [bufferStr appendString:@"101"];
+  [bufferStr appendString:SPACE];
+  [bufferStr appendString:@"Switching Protocols"];
+  [bufferStr appendString:NEWLINE];
+  [bufferStr appendString:@"Upgrade: websocket"];
+  [bufferStr appendString:NEWLINE];
+  [bufferStr appendString:@"Connection: Upgrade"];
+  [bufferStr appendString:NEWLINE];
+  if (acceptKey)
+    {
+      [bufferStr appendString:@"Sec-WebSocket-Accept: "];
+      [bufferStr appendString:acceptKey];
+      [bufferStr appendString:NEWLINE];
+    };
+  if (subprotocol)
+    {
+      [bufferStr appendString:@"Sec-WebSocket-Protocol: "];
+      [bufferStr appendString:subprotocol];
+      [bufferStr appendString:NEWLINE];
+    };
+  [bufferStr appendString:NEWLINE];
+
+  cstr = [bufferStr cStringUsingEncoding:NSASCIIStringEncoding];
+  if (!cstr)
+    {
+      NSDebugMLLog(@"httpio", @"Failed to encode 101 response");
+      return NO;
+    };
+  /* Byte count, not character count: write() speaks bytes. Equal for
+     ASCII, but do not rely on that. */
+  len = strlen(cstr);
+
+  total = 0;
+  while (total < (ssize_t)len)
+    {
+      written = write(fd, cstr + total, len - total);
+      if (written < 0)
+	{
+	  if (errno == EINTR)
+	    continue;
+	  NSDebugMLLog(@"httpio", @"write() failed: %s",
+			strerror(errno));
+	  return NO;
+	};
+      if (written == 0)
+	break;
+      total += written;
+    };
+  return (total == (ssize_t)len);
 }
 
 

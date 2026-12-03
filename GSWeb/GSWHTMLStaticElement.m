@@ -376,11 +376,13 @@ static Class GSWHTMLBareStringClass = Nil;
 {
   id <GSWActionResults, NSObject> element=nil;
   BOOL searchIsOver=NO;
-  NSString* senderID=nil;
   int length=0;
 
 
-  senderID=[aContext senderID];
+  /* NB: this method used to fetch [aContext senderID] into a local that
+     nothing read; dropped as dead code. The element walk below drives off
+     appendZeroElementIDComponent/incrementLastElementIDComponent plus
+     [aContext _wasFormSubmitted], so it never consulted the snapshot. */
 
   length=[_elementsMap length];
 
