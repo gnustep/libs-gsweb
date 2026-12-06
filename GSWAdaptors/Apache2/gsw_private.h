@@ -126,6 +126,9 @@ typedef struct gsw_cfg {
   int          instance_count;    // InstanceCount, default 10
   int          last_app_index;    // running counter while App directives are read
   int          rr_counter;        // round-robin position, per config (WOBalancer round-robin)
+  int          ws_enabled;        // WOWebSocketEnabled, default 1
+  int          ws_max_connections; // WOWebSocketMaxConnections, default 0 (unlimited)
+  int          ws_connections;    // running count of open WebSocket tunnels
 } gsw_cfg;
 
 #define MAX_URL_LENGTH        256
@@ -179,6 +182,8 @@ typedef struct gsw_app_conf {
 #define DEFAULT_MAX_BODY_SIZE    (8 * 1024 * 1024)   // 8 MiB
 #define DEFAULT_RETRY_COUNT      3
 #define DEFAULT_BALANCER         BALANCER_LOWEST_LOAD
+#define DEFAULT_WS_ENABLED       1
+#define DEFAULT_WS_MAX_CONNECTIONS 0
 
 // header validation for CRLF injection / response splitting (cf.
 // CVE-2016-4975): returns 0 if key or value contains a raw CR/LF or a
@@ -186,6 +191,11 @@ typedef struct gsw_app_conf {
 // headers copied from the backend into the client response and for
 // client headers forwarded to the backend.
 int gsw_header_is_safe(const char * key, const char * value);
+
+// Returns 1 if the request carries the WebSocket upgrade headers
+// (Upgrade: websocket + Connection: upgrade).  Used by the routing hook
+// (mod_gsw.c) and the handler guard (gsw_handler.c).
+int gsw_is_ws_upgrade(const request_rec *r);
 
 // read_post_data() results (gsw_request.c)
 #define GSW_BODY_OK        0

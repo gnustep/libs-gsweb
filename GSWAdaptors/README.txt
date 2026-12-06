@@ -115,4 +115,81 @@ closes it again after the response (it sends "Connection: close" to the
 backend).  There is no connection pooling to the backend; that would be a
 much larger change and is not planned for the near future.
 
+
+WebSocket support
+-----------------
+
+The adaptor routes WebSocket handshakes to the backend instance via
+mod_proxy.  The URL scheme is:
+
+    /wo/<App>.woa/<N>/ws/<endpoint-path>
+
+where <N> behaves as for HTTP (0 = balancer picks, positive = pinned) and
+<endpoint-path> names the endpoint class (e.g. "Chat").
+
+Required Apache modules:
+
+    LoadModule proxy_module       modules/mod_proxy.so
+    LoadModule proxy_http_module  modules/mod_proxy_http.so
+
+mod_proxy_wstunnel is NOT required.  The routing hook rewrites the request
+to "proxy:ws://<host>:<port>/wo/..." and sets r->handler to
+"proxy-server"; mod_proxy_http then opens a synchronous tunnel to the
+backend.  A "proxy:http://" target does not work (the Upgrade header is
+dropped).
+
+New directives:
+
+WOWebSocketEnabled on|off
+    Master switch for the WebSocket routing hook.  When off, ws URLs
+    return 404.  Default: on
+
+WOWebSocketMaxConnections <number>
+    Maximum number of simultaneous WebSocket tunnels per Apache child
+    process.  Excess handshakes are rejected with 503.  0 means
+    unlimited (default).  Set this clearly below MaxRequestWorkers so
+    that ordinary HTTP keeps worker threads.
+
+Capacity
+~~~~~~~~
+
+On Apache 2.4 every open WebSocket tunnel holds one worker thread for
+its whole life (the tunnel is synchronous).  WebSockets and ordinary
+HTTP share the same worker pool.  Size MaxRequestWorkers for expected
+simultaneous sockets plus HTTP concurrency, and cap the sockets with
+WOWebSocketMaxConnections well below that.  Apache may clamp the
+configured MaxRequestWorkers if ServerLimit is too small; check the
+startup log.
+
+The event MPM is recommended for general keep-alive efficiency but
+gives no per-socket advantage for tunnels.  Prefork is not suitable
+(one process per socket).
+
+Timeouts
+~~~~~~~~
+
+mod_gsw's WOWaitTimeout applies to the one-shot HTTP relay only.  For
+WebSocket tunnels, Apache's Timeout/ProxyTimeout governs idleness.  The
+framework's own ping/pong keeps healthy sockets alive.  A reasonable
+starting point:
+
+    ProxyTimeout 3600
+
+TLS / wss
+~~~~~~~~~
+
+TLS terminates at Apache.  The backend instance sees a plain ws://
+connection.  The routing hook sets X-Forwarded-Proto (from
+ap_http_scheme) and x-webobjects-adaptor-version so the instance can
+still tell it was reached through the adaptor.
+
+Restart behavior
+~~~~~~~~~~~~~~~~
+
+An instance restart drops all its WebSocket sockets (unavoidable).
+mod_proxy sees the backend close and closes the client side.  Clients
+should reconnect with exponential backoff and jitter, passing
+?since=<seq> in the handshake URL so the endpoint can replay missed
+messages.
+
 dw.

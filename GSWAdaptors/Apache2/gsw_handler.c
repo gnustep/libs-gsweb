@@ -59,6 +59,30 @@ int gsw_handler(request_rec *r)
       return DECLINED;
   }
 
+  /*
+   * Guard: if a WebSocket upgrade request on the "ws" key ever reaches the
+   * one-shot handler (for example because mod_proxy is not loaded), it must
+   * not be forwarded through the relay path — that path sends
+   * "Connection: close" and would produce an invalid 101.  Return 501 with
+   * a clear log message instead.
+   */
+  {
+    char  app_name[MAX_NAME_LENGTH];
+    char  rest[MAX_URL_LENGTH];
+    int   inst = -1;
+
+    if (gsw_parse_uri(r->uri, app_name, sizeof(app_name),
+                      &inst, rest, sizeof(rest)) &&
+        ((strncmp(rest, "ws/", 3) == 0) || (strcmp(rest, "ws") == 0)) &&
+        gsw_is_ws_upgrade(r)) {
+      ap_log_rerror(APLOG_MARK, APLOG_ERR, 0, r,
+                    "gsw: WebSocket upgrade request %s reached the one-shot "
+                    "handler; mod_proxy is probably not loaded. "
+                    "Load mod_proxy and mod_proxy_http to support WebSockets.",
+                    r->uri);
+      return HTTP_NOT_IMPLEMENTED;   /* 501 */
+    }
+  }
 
   dcfg = our_dconfig(r);
 

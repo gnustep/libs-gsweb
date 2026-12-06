@@ -185,6 +185,36 @@ static const char *set_balancer(cmd_parms *cmd, void *mconfig, const char *value
   return NULL;
 }
 
+static const char *set_ws_enabled(cmd_parms *cmd, void *mconfig, int mybool)
+{
+  gsw_cfg *cfg = (gsw_cfg *) mconfig;
+
+  cfg->ws_enabled = mybool;
+
+  return NULL;
+}
+
+static const char *set_ws_max_connections(cmd_parms *cmd, void *mconfig, const char *value)
+{
+  gsw_cfg *cfg = (gsw_cfg *) mconfig;
+  apr_int64_t  v;
+  char        * end;
+
+  if (apr_parse_int64(&v, (char *)value, 10, &end) != APR_SUCCESS) {
+    return apr_psprintf(cmd->pool, "WOWebSocketMaxConnections: invalid value '%s'", value);
+  }
+  if (*end != '\0') {
+    return apr_psprintf(cmd->pool, "WOWebSocketMaxConnections: invalid value '%s'", value);
+  }
+  if (v < 0) {
+    return "WOWebSocketMaxConnections must not be negative";
+  }
+
+  cfg->ws_max_connections = (int) v;
+
+  return NULL;
+}
+
 //
 //const char*(* cmd_func::take3)
 //                           (cmd_parms *parms, void *mconfig, const char *w, const char *w2, const char *w3)
@@ -373,6 +403,18 @@ const command_rec gsw_cmds[] =
                 NULL,
                 RSRC_CONF,
                 "WOBalancer lowest-load | round-robin -- how unpinned requests are distributed over an app's instances (default lowest-load)"),
+
+  AP_INIT_FLAG("WOWebSocketEnabled",
+               set_ws_enabled,
+               NULL,
+               RSRC_CONF,
+               "WOWebSocketEnabled on|off -- master switch for WebSocket routing (default on)"),
+
+  AP_INIT_TAKE1("WOWebSocketMaxConnections",
+                set_ws_max_connections,
+                NULL,
+                RSRC_CONF,
+                "WOWebSocketMaxConnections <number> -- maximum simultaneous WebSocket tunnels per Apache child process; 0 = unlimited (default 0)"),
 
     {NULL}
 };

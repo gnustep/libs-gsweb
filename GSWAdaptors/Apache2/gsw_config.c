@@ -80,6 +80,8 @@ void *gsw_create_dir_config(apr_pool_t *p, char *dirspec)
     cfg->balancer = DEFAULT_BALANCER;
     cfg->instance_count = DEFAULT_APP_COUNT;
     cfg->last_app_index = 0;
+    cfg->ws_enabled = DEFAULT_WS_ENABLED;
+    cfg->ws_max_connections = DEFAULT_WS_MAX_CONNECTIONS;
 
     return (void *) cfg;
 }
@@ -118,10 +120,12 @@ void *gsw_merge_dir_config(apr_pool_t *p, void *parent_conf,
     merged_config->max_body_size = nconf->max_body_size;
     merged_config->retry_count = nconf->retry_count;
     merged_config->balancer = nconf->balancer;
+    merged_config->ws_enabled = nconf->ws_enabled;
+    merged_config->ws_max_connections = nconf->ws_max_connections;
     /*
-     * instance_count / last_app_index are bookkeeping cells used while the
-     * config file is being read, not per-location settings: they stay at
-     * their defaults here.
+     * instance_count / last_app_index / ws_connections are bookkeeping cells
+     * used while the config file is being read or at runtime, not per-location
+     * settings: they stay at their defaults here.
      */
 
     return (void *) merged_config;
@@ -153,6 +157,8 @@ void *gsw_create_server_config(apr_pool_t *p, server_rec *s)
   cfg->balancer = DEFAULT_BALANCER;
   cfg->instance_count = DEFAULT_APP_COUNT;
   cfg->last_app_index = 0;
+  cfg->ws_enabled = DEFAULT_WS_ENABLED;
+  cfg->ws_max_connections = DEFAULT_WS_MAX_CONNECTIONS;
   
   return (void *) cfg;
 }
@@ -192,6 +198,8 @@ void *gsw_merge_server_config(apr_pool_t *p, void *server1_conf,
     merged_config->retry_count = s2conf->retry_count;
     merged_config->balancer = s2conf->balancer;
     merged_config->showApps = s2conf->showApps;
+    merged_config->ws_enabled = s2conf->ws_enabled;
+    merged_config->ws_max_connections = s2conf->ws_max_connections;
 
     return (void *) merged_config;
 }
