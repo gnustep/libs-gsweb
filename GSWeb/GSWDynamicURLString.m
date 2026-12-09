@@ -552,13 +552,47 @@ static SEL appendStringSel = NULL;
                 };
             };
         };	  
-      if (!_prefix)
+        if (!_prefix)
         {
-          //TODO Erreur
-          //NSDebugMLLog(@"low",@"No prefix in [%@]",_url);
+            unsigned long appIndex=NSNotFound;
+            for (tmpIndex=0;tmpIndex<componentsCount;tmpIndex++)
+            {
+                NSString* tmp=[components objectAtIndex:tmpIndex];
+                if ([tmp hasSuffix:GSWApplicationPSuffix[GSWNAMES_INDEX]]
+                    || [tmp hasSuffix:GSWApplicationPSuffix[WONAMES_INDEX]])
+                {
+                    appIndex=tmpIndex;
+                    break;
+                }
+            }
+            
+            if (appIndex==NSNotFound)
+            {
+                /* Direct connect URL without application name:
+                 * /<requestHandlerKey>/<requestHandlerPath> */
+                index=0;
+                while (index<componentsCount
+                       && [[components objectAtIndex:index] length]==0)
+                    index++; // skip the empty leading component
+                                
+                if (index<componentsCount)
+                {
+                    ASSIGN(_requestHandlerKey,[components objectAtIndex:index]);
+                    index++;
+                    if (index<componentsCount)
+                    {
+                        ASSIGN(_requestHandlerPath,
+                               [[components subarrayWithRange:
+                                 NSMakeRange(index,componentsCount-index)]
+                                componentsJoinedByString:@"/"]);
+                    }
+                }
+            }
+            /* else: app component exists but sits at index 1 (e.g. "/App.gswa/wa/Main"),
+             * so no prefix was recorded. The main branch below should be made to
+             * run with an empty prefix for that case. */
         }
-      else
-        {
+        else        {
           //applicationName
           if (index>=componentsCount)
             {

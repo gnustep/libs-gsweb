@@ -108,6 +108,8 @@
 
 -(GSWResponse*)handleRequest:(GSWRequest*)aRequest
 {
+  NSLog(@"GSWResourceRequestHandler: handleRequest: called");
+  
   GSWResponse         * response=nil;
   NSString            * wodataValue=nil;
 //  NSDictionary        * elements=nil;
@@ -117,6 +119,8 @@
   
   uri = [aRequest uri];
   urlRequestHandlerPath = [uri urlRequestHandlerPath];
+  
+  NSLog(@"GSWResourceRequestHandler: handleRequest: urlRequestHandlerPath='%@'", urlRequestHandlerPath);
   
   //  elements=[aRequest uriOrFormOrCookiesElements];
   //  gswdata=[elements objectForKey:GSWKey_Data[GSWebNamingConv]];

@@ -535,7 +535,7 @@ static Class GSWHTMLBareStringClass = Nil;
   if (!_subComponents)
     _subComponents=[NSMutableDictionary new];
   [_subComponents setObject:component
-                  forKey:elementId];
+                    forKey:elementId];
 }
 
 //--------------------------------------------------------------------

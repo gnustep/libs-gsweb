@@ -58,7 +58,7 @@ NSString* GSWResourceRequestHandlerKey[2]={ @"rr", @"wr" };
 NSString* GSWComponentRequestHandlerKey[2]={ @"cr", @"wo" };
 NSString* GSWDirectActionRequestHandlerKey[2]={ @"dr", @"wa" };
 NSString* GSWAjaxRequestHandlerKey[2]={ @"ja", @"ja" };
-NSString* GSWPingActionRequestHandlerKey[2]={ @"lb", @"wlb" };
+NSString* GSWPingActionRequestHandlerKey[2]={ @"womp", @"womp" };
 NSString* GSWComponentDeclarationsSuffix[2]={ @"gswd", @"wod" };
 NSString* GSWComponentDeclarationsPSuffix[2]={ @".gswd", @".wod" };
 NSString* GSWArchiveSuffix[2]={ @"gswi", @"woo" };
@@ -276,7 +276,7 @@ NSString* GSWOPTValue_DirectActionRequestHandlerKey[2]={ @"dr", @"wa" };
 // Ajax
 NSString* GSWOPTValue_AjaxRequestHanderKey[2]={ @"ja", @"ja" };
 NSString* GSWOPTValue_StreamActionRequestHandlerKey[2]={ @"sr", @"wis" };
-NSString* GSWOPTValue_PingActionRequestHandlerKey[2]={ @"lb", @"wlb" };
+NSString* GSWOPTValue_PingActionRequestHandlerKey[2]={ @"womp", @"womp" };
 NSString* GSWOPTValue_StaticResourceRequestHandlerKey[2]={ @"_rr_", @"_wr_" };
 NSString* GSWOPTValue_WebSocketRequestHandlerKey[2]={ @"ws", @"ws" };
 NSString* GSWOPTValue_SessionStoreClassName[2]={ @"GSWServerSessionStore", @"WOServerSessionStore" };

@@ -89,5 +89,5 @@ WebObjects.h: WebObjects/WebObjects.h
 	$(ECHO_NOTHING)cp WebObjects/WebObjects.h .;$(END_ECHO)
 
 $(WO_HEADER_FILES): WebObjects.h
-	$(ECHO_NOTHING)$(LN_S) WebObjects.h $@;$(END_ECHO)
+	$(ECHO_NOTHING)$(LN_S) -f WebObjects.h $@;$(END_ECHO)
 

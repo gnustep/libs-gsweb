@@ -242,7 +242,11 @@ void _sendMessage(GSWResponse * message,
   BOOL requestIsHead = NO;
 
   if (message) {
-    contentLength = [message _contentLength];
+    if ([message _hasStreamedContent]) {
+      contentLength = [message _streamedContentLength];
+    } else {
+      contentLength = [message _contentLength];
+    }
   }
   
   if (request) {
@@ -282,7 +286,15 @@ void _sendMessage(GSWResponse * message,
   
   if (((requestIsHead == NO) && (contentLength > 0)) && 
       ([message status] != 304)) {    
-    [fh writeData: [message content]];    
+    if ([message _hasStreamedContent]) {
+      // Stream from file handle in chunks
+      NSData* chunk;
+      while ((chunk = [message _readNextChunk]) != nil) {
+        [fh writeData: chunk];
+      }
+    } else {
+      [fh writeData: [message content]];    
+    }
   }
 }
 
@@ -362,6 +374,9 @@ void _sendMessage(GSWResponse * message,
                         remoteAddress:(NSString**) rAddress
                            remotePort:(uint16_t*) rPort
 {
+  *rAddress = nil;
+  *rPort = 0;
+  
   int                  fileDescriptor = [fh fileDescriptor];
   struct sockaddr_in   sockAddress;
   socklen_t            address_len = sizeof(sockAddress);
@@ -370,10 +385,12 @@ void _sendMessage(GSWResponse * message,
   if (getpeername(fileDescriptor, (struct sockaddr *) &sockAddress,  &address_len) == 0) {
     
     inet_ntop(AF_INET, &sockAddress.sin_addr, str, sizeof(str));
-        
+    
     *rAddress = [NSString stringWithUTF8String:str];
     
     *rPort = ntohs(sockAddress.sin_port);
+  } else {
+    NSLog(@"_getConnectionInfoFromHandle: getpeername failed");
   }
 }
 

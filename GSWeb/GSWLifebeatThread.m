@@ -18,12 +18,12 @@
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
    version 2 of the License, or (at your option) any later version.
-   
+
    This library is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
    Library General Public License for more details.
-   
+
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
@@ -40,88 +40,43 @@
 @implementation GSWLifebeatThread
 
 +(GSWLifebeatThread*)lifebeatThreadWithApplication:(GSWApplication*)application
-                                              name:(NSString*)name
-                                              host:(NSString*)host
-                                              port:(int)port
-                                      lifebeatHost:(NSString*)lifebeatHost
-                                      lifebeatPort:(int)lifebeatPort
-                                          interval:(NSTimeInterval)interval
 {
-  return [[[self alloc]initWithApplication:application
-                       name:name
-                       host:host
-                       port:port
-                       lifebeatHost:lifebeatHost
-                       lifebeatPort:lifebeatPort
-                       interval:interval]autorelease];
-};
+  NSLog(@"GSWLifebeatThread: +lifebeatThreadWithApplication: %@", application);
+  return [[[self alloc] initWithApplication:application] autorelease];
+}
 
 //--------------------------------------------------------------------
 -(id)init
 {
+  NSLog(@"GSWLifebeatThread: -init");
   if ((self=[super init]))
     {
+      NSLog(@"GSWLifebeatThread: -init: super init succeeded");
       ASSIGN(_creationDate,[NSDate date]);
       _requestNamingConv=GSWebNamingConv;//GSWNAMES_INDEX or WONAMES_INDEX
     };
   return self;
-};
+}
 
 //--------------------------------------------------------------------
 -(id)initWithApplication:(GSWApplication*)application
-                    name:(NSString*)name
-                    host:(NSString*)host
-                    port:(int)port
-            lifebeatHost:(NSString*)lifebeatHost
-            lifebeatPort:(int)lifebeatPort
-                interval:(NSTimeInterval)interval
 {
+  NSLog(@"GSWLifebeatThread: -initWithApplication: %@", application);
   if ((self=[self init]))
     {
+      NSLog(@"GSWLifebeatThread: -initWithApplication: self init succeeded");
       _application=application; //don't retain
-      ASSIGN(_applicationName,name);
-      ASSIGN(_applicationHost,host);
-      _applicationPort=port;
-      ASSIGN(_lifebeatHost,lifebeatHost);
-      _lifebeatPort=lifebeatPort;
-      _interval=interval;
-
-      ASSIGN(_baseURL,([NSString stringWithFormat:@"http://%@:%d/GSWeb/gswtaskd.gswa/lb/applicationName=%@&applicationHost=%@&applicationPort=%d&",
-                                _lifebeatHost,
-                                lifebeatPort,
-                                _applicationName,
-                                _applicationHost,
-                                _applicationPort]));
-      ASSIGN(_messages,([NSDictionary dictionaryWithObjectsAndKeys:
-                                       [NSString stringWithFormat:@"%@message=hasStarted",_baseURL],
-                                     @"hasStarted",
-
-                                       [NSString stringWithFormat:@"%@message=lifebeat",_baseURL],
-                                     @"lifebeat",
-
-                                       [NSString stringWithFormat:@"%@message=willStop",_baseURL],
-                                     @"willStop",
-
-                                       [NSString stringWithFormat:@"%@message=willCrash",_baseURL],
-                                     @"willCrash",
-
-                                     nil]));
-    };
+    }
   return self;
-};
+}
 
 //--------------------------------------------------------------------
 -(void)dealloc
 {
+  NSLog(@"GSWLifebeatThread: -dealloc");
   DESTROY(_creationDate);
-  DESTROY(_applicationName);
-  DESTROY(_applicationHost);
-  DESTROY(_lifebeatHost);
-  DESTROY(_baseURL);
-  DESTROY(_messages);
-//  DESTROY(_pool);
   [super dealloc];
-};
+}
 
 //--------------------------------------------------------------------
 -(NSAutoreleasePool*)pool
@@ -143,61 +98,158 @@
 //--------------------------------------------------------------------
 -(void)sendMessage:(NSString*)message
 {
-//  NSURL* url=[NSURL URLWithString:message];
-//  NSData* data=[url resourceDataUsingCache:NO];
-  // TODO: check
-};
+  NSLog(@"GSWLifebeatThread: -sendMessage: %@", message);
+  
+  // Use the URL string directly
+  NSLog(@"GSWLifebeatThread: sending request to: %@", message);
+  NSLog(@"GSWLifebeatThread: request method: GET");
+  
+  // Use NSURLRequest to send the HTTP request
+  NSURL *url = [NSURL URLWithString:message];
+  NSLog(@"GSWLifebeatThread: URL object: %@", url);
+  NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+  NSLog(@"GSWLifebeatThread: request object: %@", request);
+  [request setHTTPMethod:@"GET"];
+  NSLog(@"GSWLifebeatThread: request method: %@", [request HTTPMethod]);
+  NSLog(@"GSWLifebeatThread: request URL: %@", [request URL]);
+  
+  NSLog(@"GSWLifebeatThread: sending synchronous request");
+  NSURLResponse *response = nil;
+  NSError *error = nil;
+  NSData *responseData = [NSURLConnection sendSynchronousRequest:request
+                                                 returningResponse:&response
+                                                             error:&error];
+  NSLog(@"GSWLifebeatThread: response data: %@", responseData);
+  
+  if (error != nil) {
+    NSLog(@"GSWLifebeatThread: error: %@", error);
+    NSLog(@"GSWLifebeatThread: error description: %@", [error localizedDescription]);
+  } else {
+    NSLog(@"GSWLifebeatThread: received response");
+  }
+}
+
+//--------------------------------------------------------------------
+-(void)sendWillStop
+{
+  NSLog(@"GSWLifebeatThread: -sendWillStop");
+  NSString *message = [NSString stringWithFormat:@"http://%@:%d/gswtaskd.gswa/lb/applicationName=%@&applicationHost=%@&applicationPort=%d&message=willStop",
+                        _lifebeatHost, _lifebeatPort, _appName, _appHost, _appPort];
+  [self sendMessage:message];
+}
+
+//--------------------------------------------------------------------
+-(void)sendWillCrash
+{
+  NSLog(@"GSWLifebeatThread: -sendWillCrash");
+  NSString *message = [NSString stringWithFormat:@"http://%@:%d/gswtaskd.gswa/lb/applicationName=%@&applicationHost=%@&applicationPort=%d&message=willCrash",
+                        _lifebeatHost, _lifebeatPort, _appName, _appHost, _appPort];
+  [self sendMessage:message];
+}
 
 //--------------------------------------------------------------------
 -(void)run:(id)nothing
 {
+  NSLog(@"GSWLifebeatThread: -run: starting");
   _pool=[NSAutoreleasePool new];
+  NSLog(@"GSWLifebeatThread: -run: starting the run loop");
 
-  [self sendMessage:[_messages objectForKey:@"hasStarted"]];
-  NSTimeIntervalSleep(_interval);
+  // Get configuration from the application
+  NSString *appName = [_application name];
+  NSLog(@"GSWLifebeatThread: -run: application name: %@", appName);
+  NSString *appHost = [[_application class] host];
+  NSLog(@"GSWLifebeatThread: -run: application host: %@", appHost);
+  int appPort = [[_application class] intPort];
+  NSLog(@"GSWLifebeatThread: -run: application port: %d", appPort);
+  NSString *lifebeatHost = [[_application class] lifebeatDestinationHost];
+  NSLog(@"GSWLifebeatThread: -run: lifebeat destination host: %@", lifebeatHost);
+  int lifebeatPort = [[_application class] lifebeatDestinationPort];
+  NSLog(@"GSWLifebeatThread: -run: lifebeat destination port: %d", lifebeatPort);
+  NSTimeInterval interval = [[_application class] lifebeatInterval];
+  NSLog(@"GSWLifebeatThread: -run: lifebeat interval: %f", interval);
+  
+  if (interval < 1) {
+    NSLog(@"GSWLifebeatThread: -run: invalid interval (%f), using default", interval);
+    interval = 30; //30s default
+  }
+  NSLog(@"GSWLifebeatThread: -run: using lifebeat interval: %f", interval);
+
+  // Build the base URL
+  NSString *baseURL = [NSString stringWithFormat:@"http://%@:%d/gswtaskd.gswa/lb/applicationName=%@&applicationHost=%@&applicationPort=%d&",
+                            lifebeatHost,
+                            lifebeatPort,
+                            appName,
+                            appHost,
+                            appPort];
+  NSLog(@"GSWLifebeatThread: -run: base URL: %@", baseURL);
+  
+  // Build the messages
+  NSDictionary *messages = [NSDictionary dictionaryWithObjectsAndKeys:
+                                   [NSString stringWithFormat:@"%@message=hasStarted",baseURL],
+                                 @"hasStarted",
+
+                                   [NSString stringWithFormat:@"%@message=lifebeat",baseURL],
+                                 @"lifebeat",
+
+                                   [NSString stringWithFormat:@"%@message=willStop",baseURL],
+                                 @"willStop",
+
+                                   [NSString stringWithFormat:@"%@message=willCrash",baseURL],
+                                 @"willCrash",
+
+                                   nil];
+
+  [self sendMessage:[messages objectForKey:@"hasStarted"]];
+  NSLog(@"GSWLifebeatThread: -run: hasStarted message sent");
+  NSTimeIntervalSleep(interval);
+  NSLog(@"GSWLifebeatThread: -run: entering main loop");
   while(YES)
     {
-      //TODO
-
-//        [self sendMessage:[_messages objectForKey:@"lifebeat"]];
-      NSTimeIntervalSleep(_interval);
+      NSLog(@"GSWLifebeatThread: -run: lifebeat should be sent now");
+      [self sendMessage:[messages objectForKey:@"lifebeat"]];
+      NSTimeIntervalSleep(interval);
     };
-  
-
 };
 
 //--------------------------------------------------------------------
 -(void)threadExited
 {
+  NSLog(@"GSWLifebeatThread: -threadExited");
   [self setPool:nil
         destroyLast:YES];
-};
-/*
-//TODO
+}
+
 //--------------------------------------------------------------------
-+(id)threadExited:(NSNotification*)notif
+-(void)writeData:(NSData*)data toHandle:(NSFileHandle*)handle
 {
-  NSThread* thread=nil;
-  NSMutableDictionary* threadDict=nil;
-  GSWLifebeatThread* adaptorThread=nil;
-  GSWLogDeepC("Start threadExited:");
-  NSAssert([NSThread isMultiThreaded],@"No MultiThread !");
-  NSDebugMLLog(@"low",@"notif=%@",notif);
-  thread=[notif object];
-  NSDebugMLLog(@"low",@"thread=%@",thread);
-  threadDict = [thread threadDictionary];
-  NSDebugMLLog(@"low",@"threadDict=%@",threadDict);
-  adaptorThread=[threadDict objectForKey:GSWThreadKey_LifebeatThread];
-  NSDebugMLLog(@"low",@"adaptorThread=%@",adaptorThread);
-  [threadDict removeObjectForKey:GSWThreadKey_LifebeatThread];
-  [[NSNotificationCenter defaultCenter] removeObserver:self
-                                        name:NSThreadExiting//NSThreadWillExitNotification
-                                        object:thread];
-  [adaptorThread threadExited];
-  GSWLogDeepC("Stop threadExited:");
-  GSWLogDeepC("threadExited really exit");
-  return nil; //??
-};
-*/
+  NSLog(@"GSWLifebeatThread: -writeData: %@", data);
+  if (data) {
+    [data retain];
+    [handle writeData:data];
+    [data release];
+  }
+}
+
+//--------------------------------------------------------------------
+-(NSData*)readHeaderFromHandle:(NSFileHandle*)handle
+{
+  NSLog(@"GSWLifebeatThread: -readHeaderFromHandle");
+  // TODO: implement proper header reading
+  return nil;
+}
+
+//--------------------------------------------------------------------
+-(void)writeHeader:(NSData*)header toHandle:(NSFileHandle*)handle
+{
+  NSLog(@"GSWLifebeatThread: -writeHeader: %@", header);
+  // TODO: implement proper header writing
+}
+
+//--------------------------------------------------------------------
+-(NSString*)reason
+{
+  NSLog(@"GSWLifebeatThread: -reason");
+  return @"Unknown error";
+}
 
 @end

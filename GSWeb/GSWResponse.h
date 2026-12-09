@@ -55,6 +55,7 @@
   NSFileHandle* _contentStreamFileHandle;
   unsigned int _contentStreamBufferSize;
   unsigned long _contentStreamBufferLength;
+  unsigned long _contentStreamPosition;
   BOOL _canDisableClientCaching;
   BOOL _isClientCachingDisabled;
   BOOL _contentFaultsHaveBeenResolved;
@@ -103,6 +104,10 @@ escapingHTMLAttributeValue:(BOOL)escape;
 -(void)setContentStreamFileHandle:(NSFileHandle*)fileHandle
                        bufferSize:(unsigned int)bufferSize
                            length:(unsigned long)length;
+
+-(BOOL)_hasStreamedContent;
+-(unsigned long)_streamedContentLength;
+-(NSData*)_readNextChunk;
 
 //NDFN
 //Last cHance Response

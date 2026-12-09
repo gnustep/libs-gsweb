@@ -90,7 +90,7 @@
           pageNameLength = 0;
         }
       }
-      if (aContextID != nil)
+      if ((aContextID != nil) && (aSenderID != nil))
       {
         [aDictionary setObject:aContextID forKey:GSWKey_ContextID[GSWebNamingConv]]; // wocid
         [aDictionary setObject:aSenderID forKey:GSWKey_ElementID[GSWebNamingConv]]; // woeid

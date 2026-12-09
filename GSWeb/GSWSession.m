@@ -1208,6 +1208,12 @@ Returns first element of languages or nil if languages is empty
       GSWContext* aContext=[self context];
       GSWRequest* request=[aContext request];
       NSArray* languages=[request browserLanguages];
+      
+      // Ensure we always have at least one language
+      if ([languages count] == 0) {
+        languages = [NSArray arrayWithObject:@"en"];
+      }
+      
       [self setLanguages:languages];
       NSDebugMLLog(@"sessions",@"_languages=%@",_languages);
     }

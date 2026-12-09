@@ -62,7 +62,9 @@
     NSMutableString * returnStr = [NSMutableString string];
     
     for (; i < count; i++) {
-        [returnStr appendString:keys[i]];
+        if (keys[i]) {
+            [returnStr appendString:keys[i]];
+        }
         if (i< count -1) {
             [returnStr appendString:GLUESTRING];
         }

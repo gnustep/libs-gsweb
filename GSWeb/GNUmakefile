@@ -198,18 +198,11 @@ GSWWebSocketFrameCodec.m \
 GSWWebSocketConnection.m \
 GSWWebSocketManager.m \
 GSWWebSocketRequestHandler.m \
+GSWWebServerResourcesRequestHandler.m \
 NSData+SHA1.m \
 NSObject+XML.m \
-WOKeyValueUnarchiver.m
-
-#For next Version:
-#GSWAdminAction.m \
-#GSWStack.m \
-#GSWXMLCoder.m \
-#GSWXMLMappingCoder.m \
-#GSWXMLDecoder.m \
-#GSWMonitorXMLCoder.m \
-#GSWMonitorXMLDecoder.m \
+WOKeyValueUnarchiver.m \
+GSWAdminAction.m \
 
 WebObjects_OBJC_FILES = $(GSWeb_OBJC_FILES)
 
@@ -326,6 +319,7 @@ NSData+Compress.h \
 GSWWOCompatibility.h \
 GSWLifebeatThread.h \
 GSWStaticResourceRequestHandler.h \
+GSWWebServerResourcesRequestHandler.h \
 GSWRecording.h \
 GSWInputStreamData.h \
 GSWActionURL.h \
@@ -341,19 +335,12 @@ GSWUpgradeRequestHandler.h \
 GSWWebSocketBus.h \
 NSData+SHA1.h \
 NSObject+XML.h \
-WOKeyValueUnarchiver.h
-
-#For next Version:
-#GSWAdminAction.h \
-#GSWStack.h \
-#GSWXMLCoder.h \
-#GSWXMLMappingCoder.h \
-#GSWXMLDecoder.h \
-#GSWMonitorXMLCoder.h \
-#GSWMonitorXMLDecoder.h \
+WOKeyValueUnarchiver.h \
+GSWAdminAction.h \
 
 WO_HEADER_FILES = \
 	WOAdaptor.h \
+	WOAdminAction.h \
 	WOApplication.h \
 	WOAssociation.h \
 	WOComponent.h \

@@ -42,6 +42,12 @@
   BOOL _temporaryKey;
 };
 
++ (NSString*)_dataURLInContext:(GSWContext*)context
+                           key:(GSWAssociation*)key
+                          data:(GSWAssociation*)data
+                      mimeType:(GSWAssociation*)mimeType
+                   inComponent:(GSWComponent*)component;
+
 + (void) _appendDataURLAttributeToResponse:(GSWResponse*) response
 				 inContext:(GSWContext*) context
 				       key:(GSWAssociation*) key

@@ -38,31 +38,72 @@
 -(void)dealloc
 {
   [super dealloc];
-};
+}
 
 //--------------------------------------------------------------------
 -(NSString*)elementName
 {
-  return nil;
-};
-
+  return @"resource";
+}
 
 //--------------------------------------------------------------------
 -(NSString*)valueAttributeName
 {
   return @"value";
-};
+}
 
 //--------------------------------------------------------------------
 -(NSString*)urlAttributeName
 {
   return @"src";
-};
+}
 
 //--------------------------------------------------------------------
-+(BOOL)hasGSWebObjectsAssociations
+-(void)appendToResponse:(GSWResponse*)aResponse
+              inContext:(GSWContext*)aContext
 {
-  return NO;
-};
+  if (aContext == nil || aResponse == nil) {
+    return;
+  }
+  
+  NSString *staticURL = nil;
+  GSWComponent *aComponent = [aContext component];
+  
+  if (_src != nil) {
+    staticURL = [_src valueInComponent:aComponent];
+  }
+  
+  if (_filename != nil) {
+    NSString *anImageURL = [self _imageURL:aContext];
+    [aResponse _appendContentAsciiString:anImageURL];
+  }
+  else if (_value != nil || _pageName != nil) {
+    [aResponse _appendContentAsciiString:[aContext componentActionURL]];
+  }
+  else if (staticURL != nil) {
+    if ([staticURL isRelativeURL] && ![staticURL isFragmentURL]) {
+      NSString *path = [aContext _urlForResourceNamed:staticURL inFramework:nil];
+      if (path != nil) {
+        [aResponse _appendContentAsciiString:path];
+      }
+      else {
+        [aResponse _appendContentAsciiString:[aComponent baseURL]];
+        [aResponse appendContentCharacter:'/'];
+        [aResponse appendContentString:staticURL];
+      }
+    }
+    else {
+      [aResponse _appendContentAsciiString:staticURL];
+    }
+  }
+  else if (_data != nil && _mimeType != nil) {
+    NSString *urlAttributeValue = [GSWURLValuedElementData _dataURLInContext:aContext
+                                                                         key:_key
+                                                                        data:_data
+                                                                    mimeType:_mimeType
+                                                                 inComponent:aComponent];
+    [aResponse _appendContentAsciiString:urlAttributeValue];
+  }
+}
 
 @end

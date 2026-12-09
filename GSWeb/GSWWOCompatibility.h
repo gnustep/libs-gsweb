@@ -36,6 +36,7 @@
 
 /* public */
 #define GSWAdaptor			WOAdaptor
+#define GSWAdminAction			WOAdminAction
 #define GSWApplication			WOApplication
 #define GSWAssociation			WOAssociation
 #define GSWComponent			WOComponent

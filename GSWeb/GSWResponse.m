@@ -413,6 +413,38 @@ escapingHTMLAttributeValue:(BOOL)escape
   else
     _contentStreamBufferSize=bufferSize;
   _contentStreamBufferLength=length;
+  _contentStreamPosition=0;
+};
+
+-(BOOL)_hasStreamedContent
+{
+  return (_contentStreamFileHandle != nil);
+};
+
+-(unsigned long)_streamedContentLength
+{
+  return _contentStreamBufferLength;
+};
+
+-(NSData*)_readNextChunk
+{
+  if (!_contentStreamFileHandle)
+    return nil;
+  
+  if (_contentStreamPosition >= _contentStreamBufferLength)
+    return nil;
+  
+  unsigned long remaining = _contentStreamBufferLength - _contentStreamPosition;
+  unsigned long readLength = (remaining < _contentStreamBufferSize) ? remaining : _contentStreamBufferSize;
+  
+  NSData* data = [_contentStreamFileHandle readDataOfLength:readLength];
+  if (data && [data length] > 0)
+  {
+    _contentStreamPosition += [data length];
+    return data;
+  }
+  
+  return nil;
 };
 
 //--------------------------------------------------------------------

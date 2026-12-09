@@ -33,10 +33,14 @@
 	#define _GSWResourceURL_h__
 
 @interface GSWResourceURL: GSWHTMLURLValuedElement
--(NSString*)elementName;
+{
+}
 
+-(NSString*)elementName;
 -(NSString*)valueAttributeName;
 -(NSString*)urlAttributeName;
+-(void)appendToResponse:(GSWResponse*)aResponse
+             inContext:(GSWContext*)aContext;
 
 @end
 

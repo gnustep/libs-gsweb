@@ -1287,6 +1287,11 @@ If none, try request languages
   //GSWeb specific: It enable application languages filtering
   languages=[GSWApp filterLanguages:languages];
 
+  // Ensure we always have at least one language
+  if ([languages count] == 0) {
+    languages = [NSArray arrayWithObject:@"en"];
+  }
+
   return languages;
 };
 

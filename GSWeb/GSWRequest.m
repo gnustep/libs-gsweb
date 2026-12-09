@@ -1535,7 +1535,8 @@ static NSString * __AJAX_FORM_SUBMIT_KEY = @"AJAX_SUBMIT_BUTTON_NAME";
         }
       else
         {
-            NSLog(@"%s contentType=%@",__PRETTY_FUNCTION__, contentType);
+          // Log unsupported content type for debugging
+          NSDebugMLLog(@"request", @"Unsupported content type '%@' in request", contentType);
         };
       _finishedParsingMultipartFormData=YES;
     };

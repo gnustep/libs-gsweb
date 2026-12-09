@@ -38,32 +38,16 @@
   NSAutoreleasePool* _pool;
   NSDate* _creationDate;
   GSWApplication* _application;
-  NSString* _applicationName;
-  int _applicationPort;
-  NSString* _applicationHost;
+  int _requestNamingConv;//GSWNAMES_INDEX or WONAMES_INDEX
   NSString* _lifebeatHost;
   int _lifebeatPort;
-  NSTimeInterval _interval;
-  NSString* _baseURL;
-  NSDictionary* _messages;
-  int _requestNamingConv;//GSWNAMES_INDEX or WONAMES_INDEX
+  NSString* _appName;
+  NSString* _appHost;
+  int _appPort;
 }
 
-+(GSWLifebeatThread*)lifebeatThreadWithApplication:(GSWApplication*)application
-                                              name:(NSString*)name
-                                              host:(NSString*)host
-                                              port:(int)port
-                                      lifebeatHost:(NSString*)lifebeatHost
-                                      lifebeatPort:(int)lifebeatPort
-                                          interval:(NSTimeInterval)interval;
--(id)initWithApplication:(GSWApplication*)application
-                    name:(NSString*)name
-                    host:(NSString*)host
-                    port:(int)port
-            lifebeatHost:(NSString*)lifebeatHost
-            lifebeatPort:(int)lifebeatPort
-                interval:(NSTimeInterval)interval;
-  
++(GSWLifebeatThread*)lifebeatThreadWithApplication:(GSWApplication*)application;
+-(id)initWithApplication:(GSWApplication*)application;
 
 -(void)run:(id)nothing;
 
@@ -72,6 +56,10 @@
    destroyLast:(BOOL)destroy;
 
 -(void)threadExited;
+
+-(void)sendMessage:(NSString*)message;
+-(void)sendWillStop;
+-(void)sendWillCrash;
 
 @end
 

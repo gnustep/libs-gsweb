@@ -108,6 +108,7 @@
 @class GSWComponentRequestHandler;
 @class GSWResourceRequestHandler;
 @class GSWStaticResourceRequestHandler;
+@class GSWWebServerResourcesRequestHandler;
 @class GSWActionRequestHandler;
 @class GSWAjaxRequestHandler;
 @class GSWDirectActionRequestHandler;
@@ -233,6 +234,7 @@
 #include "GSWComponentRequestHandler.h"
 #include "GSWResourceRequestHandler.h"
 #include "GSWStaticResourceRequestHandler.h"
+#include "GSWWebServerResourcesRequestHandler.h"
 #include "GSWActionRequestHandler.h"
 #include "GSWAjaxRequestHandler.h"
 #include "GSWDirectActionRequestHandler.h"
