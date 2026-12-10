@@ -1,0 +1,21 @@
+include $(GNUSTEP_MAKEFILES)/common.make
+
+TOOL_NAME = GSWTaskD
+
+GSWTaskD_OBJC_FILES = \
+	main.m \
+	GSWTaskdApplication.m \
+	GSWLocalMonitor.m \
+	GSWTaskDConfig.m \
+	AppInstance.m
+
+GSWTaskD_HEADER_FILES = \
+	GSWTaskdApplication.h \
+	GSWLocalMonitor.h \
+	GSWTaskDConfig.h \
+	AppInstance.h
+
+GSWTaskD_TOOL_LIBS = \
+	-lgnustep-base
+
+include $(GNUSTEP_MAKEFILES)/tool.make

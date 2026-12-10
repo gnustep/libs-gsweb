@@ -1,0 +1,175 @@
+# GSWTaskD - GNUstep Web Task Daemon
+
+GSWTaskD is a task management daemon for GSWeb applications, providing instance lifecycle management, health monitoring, and a REST API for remote control.
+
+## Overview
+
+GSWTaskD manages GSWeb application instances on a single machine, providing:
+
+- **Instance Lifecycle Management**: Launch, terminate, restart, and kill instances
+- **Health Monitoring**: Track instance status and death history
+- **Statistics Collection**: Poll instances for statistics at configurable intervals
+- **REST API**: HTTP-based API for remote instance management
+- **WOMP Protocol Support**: WebObjects Monitor Protocol for instance communication
+
+## Architecture
+
+### Core Components
+
+- **GSWTaskdApplication**: Main daemon class with HTTP server and instance management
+- **GSWLocalMonitor**: Manages local GSWeb instances
+- **GSWTaskDConfig**: Configuration management (JSON-based)
+- **AppInstance**: Data container for instance information and statistics
+
+### Configuration
+
+GSWTaskD uses a JSON configuration file with the following structure:
+
+```json
+{
+  "password": "secret",
+  "applications": [
+    {
+      "name": "MyApp",
+      "instances": [
+        {
+          "id": 1,
+          "port": 8181
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Configuration Options:**
+- `password`: Password for GSWMonitor to connect to GSWTaskD
+- `applications`: Array of application entries
+- `instances`: Array with id and port for each app instance
+
+## Command-Line Interface
+
+```
+GSWTaskD [options]
+```
+
+**Options:**
+- `--config <path>`: Configuration file path (default: `/etc/GSWTaskd/config.json`)
+- `--port <number>`: Port to listen on (default: 1085)
+- `--statistics-interval <seconds>`: Statistics collection interval (default: 60)
+- `--logdir <directory>`: Directory for log files
+
+## REST API
+
+GSWTaskD provides a REST API with the following endpoints:
+
+### GET Endpoints
+
+- `/list` - List all instances
+- `/details/<app>/<port>` - Get details for specific instance
+
+### POST Endpoints
+
+- `/launch/<app>/<port>` - Launch new instance
+- `/terminate/<app>/<port>` - Terminate instance
+- `/restart/<app>/<port>` - Restart instance
+- `/kill/<app>/<port>` - Kill instance
+
+### Authentication
+
+All requests except `/list` require authentication via the `password` header.
+
+## Instance Management
+
+### Instance Identity
+
+Instances are uniquely identified by: **appName + port**
+
+### Instance Lifecycle States
+
+- **Not Running**: Instance is not started
+- **Running**: Instance is running and accepting requests
+- **Starting**: Instance is starting up
+- **Stopping**: Instance is shutting down
+- **Unknown**: Instance state cannot be determined
+
+### Death Tracking
+
+GSWTaskD tracks death history per-instance. Deaths are recorded when an instance terminates unexpectedly.
+
+## Statistics Collection
+
+GSWTaskD polls instances for statistics at the configured interval (default: 60 seconds). Statistics are made available via the REST API only.
+
+## Instance Launch Behavior
+
+When GSWTaskD launches an instance:
+
+**Command Format:**
+```
+<appPath>/<appName>.gswa/<appName> -WOHost <host> -WOPort <port>
+```
+
+**Example:**
+```
+./DynamicElements.gswa/DynamicElements -WOHost 172.16.3.1 -WOPort 8080
+```
+
+**Process Launch:**
+- Use NSTask to launch the process
+- Redirect stdout/stderr to log files in the configured logdir
+- Set environment variables from the monitor's environment
+
+**Log Files:**
+- Location: `<logdir>/<appName>-<port>.log`
+- Each instance has its own log file
+
+**Command Line Arguments:**
+- Arguments passed via POST body with JSON: `{"arguments": {"key1": "value1"}}`
+- GSWTaskD passes these arguments to the launched application
+
+## Security Model
+
+- **Authentication**: Password-based authentication via HTTP header
+- **Access Control**: Only allow requests from configured WOMonitorHost (or localhost if not configured)
+- **Transport**: HTTP only (use reverse proxy for HTTPS)
+
+## Multi-Machine Support
+
+GSWTaskD runs locally on each application server:
+- Gets status updates from all apps on that machine
+- WOMonitor talks via REST to each GSWTaskD
+- No direct connection between WOMonitor and GSWTaskD instances
+
+## Configuration Reload
+
+GSWTaskD reloads configuration when:
+- The configuration file on disk changes (with a small delay to ensure it's fully written)
+- Receiving HUP signal
+
+## Building
+
+```bash
+cd GSWTaskD/Sources
+make
+```
+
+## Installation
+
+1. Build the daemon
+2. Copy the binary to your system
+3. Create configuration file at `/etc/GSWTaskd/config.json`
+4. Create log directory (e.g., `/var/log/GSWTaskd`)
+5. Start the daemon
+
+## Copyright and License
+
+Copyright (C) 2026 Free Software Foundation, Inc.
+
+Written by: David Wetzel <dave@turbocat.de>
+
+GSWTaskD is free software; you can redistribute it and/or modify it under the terms of the GNU Library General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+GSWTaskD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+
+You should have received a copy of the GNU Library General Public License along with this software; see the file COPYING. If not, write to the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.

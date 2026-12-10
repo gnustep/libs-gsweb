@@ -1,0 +1,16 @@
+# Build products
+*.o
+*.so
+*.dylib
+GSWTaskD
+
+# GNUstep
+GNUstep/
+obj/
+
+# Configuration
+siteConfig.plist
+
+# Temporary files
+*~
+.DS_Store
