@@ -28,6 +28,8 @@
 
 #import <Foundation/Foundation.h>
 
+@class AppInstance;
+
 /**
  * GSWLocalMonitor manages local GSWeb application instances.
  * It handles starting, stopping, and monitoring GSWeb instances.
@@ -37,10 +39,10 @@
     NSMutableArray *_instances;
     NSLock *_instancesLock;
     
-    NSTask *_currentTask;
-    NSFileHandle *_instanceInput;
-    NSFileHandle *_instanceOutput;
-    NSFileHandle *_instanceError;
+    NSString *_logDirectory;
+    
+    NSTimer *_statisticsTimer;
+    int _statisticsInterval;
 }
 
 /**
@@ -49,12 +51,22 @@
 - (id)init;
 
 /**
+ * Set the log directory for instance output.
+ */
+- (void)setLogDirectory:(NSString *)path;
+
+/**
+ * Get the log directory.
+ */
+- (NSString *)logDirectory;
+
+/**
  * Start a GSWeb application instance.
  */
 - (BOOL)startInstance:(NSString *)appName
                atPath:(NSString *)appPath
               withPort:(int)port
-         andAdditionalArgs:(NSArray *)additionalArgs;
+     andAdditionalArgs:(NSArray *)additionalArgs;
 
 /**
  * Stop a GSWeb application instance.
@@ -72,9 +84,17 @@
 - (BOOL)restartInstance:(NSString *)appName;
 
 /**
- * Get the status of a GSWeb application instance.
+ * Update instance information (called by WOMP handler).
  */
-- (NSDictionary *)instanceStatus:(NSString *)appName;
+- (void)updateInstance:(NSString *)appName
+                  host:(NSString *)host
+                  port:(NSString *)port
+                 state:(NSString *)state;
+
+/**
+ * Get an instance by name and port.
+ */
+- (AppInstance *)instanceForName:(NSString *)appName port:(NSString *)port;
 
 /**
  * Get all managed instances.
@@ -87,5 +107,30 @@
 - (NSDictionary *)sendCommand:(NSString *)command
                      toInstance:(NSString *)appName
                        withArgs:(NSArray *)args;
+
+/**
+ * Start statistics polling timer.
+ */
+- (void)startStatisticsPolling;
+
+/**
+ * Stop statistics polling timer.
+ */
+- (void)stopStatisticsPolling;
+
+/**
+ * Poll statistics for an instance.
+ */
+- (void)pollInstanceStatistics:(AppInstance *)instance;
+
+/**
+ * Get log file path for an instance.
+ */
+- (NSString *)logFileForInstance:(AppInstance *)instance;
+
+/**
+ * Redirect output to log file for an instance.
+ */
+- (void)redirectOutputToLog:(AppInstance *)instance;
 
 @end

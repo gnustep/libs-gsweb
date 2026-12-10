@@ -27,6 +27,7 @@
 */
 
 #import "GSWLocalMonitor.h"
+#import "AppInstance.h"
 
 @implementation GSWLocalMonitor
 
@@ -36,20 +37,41 @@
     if (self) {
         _instances = [[NSMutableArray alloc] init];
         _instancesLock = [[NSLock alloc] init];
+        
+        // Default log directory
+        NSString *libraryPath = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES)[0];
+        _logDirectory = [libraryPath stringByAppendingPathComponent:@"Logs/GSWTaskD"];
+        
+        _statisticsInterval = 60; // Default 60 seconds
     }
     return self;
+}
+
+- (void)setLogDirectory:(NSString *)path
+{
+    [_instancesLock lock];
+    ASSIGN(_logDirectory, path);
+    [_instancesLock unlock];
+}
+
+- (NSString *)logDirectory
+{
+    [_instancesLock lock];
+    NSString *result = [_logDirectory copy];
+    [_instancesLock unlock];
+    return [result autorelease];
 }
 
 - (BOOL)startInstance:(NSString *)appName
                atPath:(NSString *)appPath
               withPort:(int)port
-         andAdditionalArgs:(NSArray *)additionalArgs
+     andAdditionalArgs:(NSArray *)additionalArgs
 {
     [_instancesLock lock];
     
     // Check if instance is already running
-    for (NSDictionary *instance in _instances) {
-        if ([[instance objectForKey:@"name"] isEqualToString:appName]) {
+    for (AppInstance *instance in _instances) {
+        if ([[instance appName] isEqualToString:appName]) {
             [_instancesLock unlock];
             [self logError:[NSString stringWithFormat:@"Instance already running: %@", appName]];
             return NO;
@@ -77,15 +99,11 @@
     
     [task launch];
     
-    // Store instance information
-    NSMutableDictionary *instanceInfo = [[NSMutableDictionary alloc] init];
-    [instanceInfo setObject:appName forKey:@"name"];
-    [instanceInfo setObject:appPath forKey:@"path"];
-    [instanceInfo setObject:[NSNumber numberWithInt:port] forKey:@"port"];
-    [instanceInfo setObject:task forKey:@"task"];
-    [instanceInfo setObject:[NSNumber numberWithInt:0] forKey:@"pid"];
+    // Create instance record
+    AppInstance *instance = [[[AppInstance alloc] initWithName:appName atPath:appPath] autorelease];
+    [instance setPort:port];
     
-    [_instances addObject:instanceInfo];
+    [_instances addObject:instance];
     
     [_instancesLock unlock];
     
@@ -101,9 +119,9 @@
     BOOL found = NO;
     NSUInteger index = 0;
     
-    for (NSDictionary *instance in _instances) {
-        if ([[instance objectForKey:@"name"] isEqualToString:appName]) {
-            NSTask *task = [instance objectForKey:@"task"];
+    for (AppInstance *instance in _instances) {
+        if ([[instance appName] isEqualToString:appName]) {
+            NSTask *task = [instance task];
             if (task) {
                 [task terminate];
                 [task release];
@@ -128,9 +146,9 @@
     BOOL found = NO;
     NSUInteger index = 0;
     
-    for (NSDictionary *instance in _instances) {
-        if ([[instance objectForKey:@"name"] isEqualToString:appName]) {
-            NSTask *task = [instance objectForKey:@"task"];
+    for (AppInstance *instance in _instances) {
+        if ([[instance appName] isEqualToString:appName]) {
+            NSTask *task = [instance task];
             if (task) {
                 [task interrupt];
                 [task release];
@@ -152,10 +170,10 @@
 {
     [_instancesLock lock];
     
-    for (NSDictionary *instance in _instances) {
-        if ([[instance objectForKey:@"name"] isEqualToString:appName]) {
-            NSString *appPath = [instance objectForKey:@"path"];
-            int port = [[instance objectForKey:@"port"] intValue];
+    for (AppInstance *instance in _instances) {
+        if ([[instance appName] isEqualToString:appName]) {
+            NSString *appPath = [instance appPath];
+            int port = [[instance port] intValue];
             
             [_instancesLock unlock];
             
@@ -174,14 +192,39 @@
     return NO;
 }
 
-- (NSDictionary *)instanceStatus:(NSString *)appName
+- (void)updateInstance:(NSString *)appName
+                  host:(NSString *)host
+                  port:(NSString *)port
+                 state:(NSString *)state
 {
     [_instancesLock lock];
     
-    NSDictionary *result = nil;
+    // Find existing instance or create new one
+    AppInstance *instance = nil;
+    for (AppInstance *inst in _instances) {
+        if ([[inst appName] isEqualToString:appName]) {
+            instance = inst;
+            break;
+        }
+    }
     
-    for (NSDictionary *instance in _instances) {
-        if ([[instance objectForKey:@"name"] isEqualToString:appName]) {
+    if (instance == nil) {
+        instance = [[[AppInstance alloc] initWithName:appName atPath:host] autorelease];
+        [instance setPort:[port intValue]];
+        [_instances addObject:instance];
+    }
+    
+    [_instancesLock unlock];
+}
+
+- (AppInstance *)instanceForName:(NSString *)appName port:(NSString *)port
+{
+    [_instancesLock lock];
+    
+    AppInstance *result = nil;
+    for (AppInstance *instance in _instances) {
+        if ([[instance appName] isEqualToString:appName] && 
+            [[instance port] intValue] == [port intValue]) {
             result = instance;
             break;
         }
@@ -213,6 +256,76 @@
     return nil;
 }
 
+- (void)startStatisticsPolling
+{
+    [_instancesLock lock];
+    
+    if (_statisticsTimer) {
+        [_statisticsTimer invalidate];
+        RELEASE(_statisticsTimer);
+        _statisticsTimer = nil;
+    }
+    
+    _statisticsTimer = [[NSTimer scheduledTimerWithTimeInterval:_statisticsInterval
+                                                         target:self
+                                                       selector:@selector(pollStatistics:)
+                                                       userInfo:nil
+                                                        repeats:YES] retain];
+    
+    [_instancesLock unlock];
+}
+
+- (void)stopStatisticsPolling
+{
+    [_instancesLock lock];
+    
+    if (_statisticsTimer) {
+        [_statisticsTimer invalidate];
+        RELEASE(_statisticsTimer);
+        _statisticsTimer = nil;
+    }
+    
+    [_instancesLock unlock];
+}
+
+- (void)pollStatistics:(NSTimer *)timer
+{
+    NSArray *instances = [self allInstances];
+    
+    for (AppInstance *instance in instances) {
+        [self pollInstanceStatistics:instance];
+    }
+}
+
+- (void)pollInstanceStatistics:(AppInstance *)instance
+{
+    // For now, just update the timestamp
+    [instance setStatisticsTimestamp:[NSDate date]];
+}
+
+- (NSString *)logFileForInstance:(AppInstance *)instance
+{
+    NSString *appName = [instance appName];
+    NSString *port = [[instance port] stringValue];
+    
+    NSString *logFileName = [NSString stringWithFormat:@"%@_%@.log", appName, port];
+    NSString *logsDirectory = [self logDirectory];
+    
+    NSString *logFilePath = [logsDirectory stringByAppendingPathComponent:logFileName];
+    
+    return logFilePath;
+}
+
+- (void)redirectOutputToLog:(AppInstance *)instance
+{
+    NSFileHandle *logFile = [NSFileHandle fileHandleForWritingAtPath:[self logFileForInstance:instance]];
+    if (logFile) {
+        // Redirect instance output to log file
+        // This would be done when the instance is created
+        [logFile close];
+    }
+}
+
 - (void)logError:(NSString *)error
 {
     NSLog(@"ERROR: %@", error);
@@ -234,6 +347,9 @@
 {
     RELEASE(_instances);
     RELEASE(_instancesLock);
+    RELEASE(_logDirectory);
+    [_statisticsTimer invalidate];
+    RELEASE(_statisticsTimer);
     [super dealloc];
 }
 

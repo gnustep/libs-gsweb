@@ -27,6 +27,9 @@
 */
 
 #import "GSWTaskdApplication.h"
+#import "GSWLocalMonitor.h"
+#import "GSWTaskdWOMPHandler.h"
+#import "GSWTaskdRESTHandler.h"
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSLock.h>
 
@@ -47,7 +50,7 @@
     [timeout invalidate]; 
     [timeout release]; 
     [super dealloc]; 
-}
+} 
 @end
 
 @implementation GSWTaskdApplication
@@ -63,8 +66,10 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
         _listeningThreads = [[NSMutableArray alloc] init];
         _siteConfig = [[NSMutableDictionary alloc] init];
         _connections = [[NSMutableDictionary alloc] init];
-        _runningInstances = [[NSMutableArray alloc] init];
         _isRunning = NO;
+        
+        // Create the monitor
+        _monitor = [[GSWLocalMonitor alloc] init];
         
         // Default site configuration path
         ASSIGN(_siteConfigPath, @"~/.GNUstep/GSWebTaskd/siteConfig.plist");
@@ -221,322 +226,27 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
             NSLog(@"GSWTaskD: -processRequestData: method: %@", method);
             NSLog(@"GSWTaskD: -processRequestData: path: %@", path);
             
-            // Parse the WOMP protocol URL
-            // Format: /gswtaskd.gswa/lb?applicationName=<name>&applicationHost=<host>&applicationPort=<port>&message=<type>
-            NSString *response = [self handleWOMPRequest:path];
-            NSLog(@"GSWTaskD: -processRequestData: response: %@", response);
-            
-            NSData *responseData = [response dataUsingEncoding:NSASCIIStringEncoding];
-            [connection writeData:responseData];
+            // Check if this is a REST API request or WOMP protocol request
+            if ([path hasPrefix:@"/list"] || [path hasPrefix:@"/details/"] || 
+                [path hasPrefix:@"/launch/"] || [path hasPrefix:@"/terminate/"] || 
+                [path hasPrefix:@"/restart/"] || [path hasPrefix:@"/kill/"]) {
+                
+                GSWTaskdRESTHandler *restHandler = 
+                    [[[GSWTaskdRESTHandler alloc] initWithConnection:connection monitor:_monitor] autorelease];
+                [restHandler handleRESTRequest:path];
+                
+            } else {
+                
+                GSWTaskdWOMPHandler *wompHandler = 
+                    [[[GSWTaskdWOMPHandler alloc] initWithConnection:connection monitor:_monitor] autorelease];
+                [wompHandler handleWOMPRequest:path];
+            }
         } else {
             [self sendError:400 message:@"Bad Request" toConnection:connection];
         }
     } else {
         [self sendError:400 message:@"Bad Request" toConnection:connection];
     }
-}
-
-- (NSString *)handleWOMPRequest:(NSString *)path
-{
-    NSLog(@"GSWTaskD: -handleWOMPRequest: path: %@", path);
-    
-    // Check if this is a REST API request or WOMP protocol request
-    if ([path hasPrefix:@"/list"] || [path hasPrefix:@"/details/"] || 
-        [path hasPrefix:@"/launch/"] || [path hasPrefix:@"/terminate/"] || 
-        [path hasPrefix:@"/restart/"] || [path hasPrefix:@"/kill/"]) {
-        return [self handleRESTRequest:path];
-    }
-    
-    // Parse the WOMP protocol path
-    // Expected format: /gswtaskd.gswa/lb/applicationName=<name>&applicationHost=<host>&applicationPort=<port>&message=<type>
-    // Or: /gswtaskd.woa/lb/applicationName=<name>&applicationHost=<host>&applicationPort=<port>&message=<type>
-    
-    // Find /lb/ in the path and extract everything after it as parameters
-    NSRange lbRange = [path rangeOfString:@"/lb/"];
-    if (lbRange.location == NSNotFound) {
-        return [self generateErrorResponse:@"Invalid WOMP request: missing /lb/"];
-    }
-    
-    // Extract the parameters after /lb/
-    NSString *parameterString = [path substringFromIndex:lbRange.location + 4]; // Skip "/lb/"
-    NSLog(@"GSWTaskD: -handleWOMPRequest: parameterString: %@", parameterString);
-    
-    // Parse parameters
-    NSMutableDictionary *params = [NSMutableDictionary dictionary];
-    NSArray *paramComponents = [parameterString componentsSeparatedByString:@"&"];
-    NSLog(@"GSWTaskD: -handleWOMPRequest: paramComponents: %@", paramComponents);
-    
-    for (NSString *param in paramComponents) {
-        NSArray *keyValue = [param componentsSeparatedByString:@"="];
-        if ([keyValue count] == 2) {
-            NSString *key = [keyValue objectAtIndex:0];
-            NSString *value = [keyValue objectAtIndex:1];
-            value = [value stringByReplacingPercentEscapesUsingEncoding:NSUTF8StringEncoding];
-            params[key] = value;
-            NSLog(@"GSWTaskD: -handleWOMPRequest: parsed param: %@=%@", key, value);
-        }
-    }
-    
-    // Get the WOMP command
-    NSString *command = [params objectForKey:@"message"];
-    NSLog(@"GSWTaskD: -handleWOMPRequest: command: %@", command);
-    
-    if (!command || [command length] == 0) {
-        return [self generateErrorResponse:@"Missing message parameter"];
-    }
-    
-    // Handle different WOMP commands
-    if ([command isEqualToString:@"hasStarted"]) {
-        return [self handleHasStartedCommand:params];
-    } else if ([command isEqualToString:@"lifebeat"]) {
-        return [self handleLifebeatCommand:params];
-    } else if ([command isEqualToString:@"willStop"]) {
-        return [self handleWillStopCommand:params];
-    } else if ([command isEqualToString:@"willCrash"]) {
-        return [self handleWillCrashCommand:params];
-    } else {
-        return [self generateErrorResponse:[NSString stringWithFormat:@"Unknown command: %@", command]];
-    }
-}
-
-- (NSString *)handleRESTRequest:(NSString *)path
-{
-    NSLog(@"GSWTaskD: -handleRESTRequest: path: %@", path);
-    
-    // Parse the REST API path
-    NSArray *pathComponents = [path componentsSeparatedByString:@"/"];
-    if ([pathComponents count] < 2) {
-        return [self generateErrorResponse:@"Invalid REST API path"];
-    }
-    
-    NSString *command = [pathComponents objectAtIndex:1];
-    
-    if ([command isEqualToString:@"list"]) {
-        return [self handleListCommand:pathComponents];
-    } else if ([command isEqualToString:@"details"]) {
-        return [self handleDetailsCommand:pathComponents];
-    } else if ([command isEqualToString:@"launch"]) {
-        return [self handleLaunchCommand:pathComponents];
-    } else if ([command isEqualToString:@"terminate"]) {
-        return [self handleTerminateCommand:pathComponents];
-    } else if ([command isEqualToString:@"restart"]) {
-        return [self handleRestartCommand:pathComponents];
-    } else if ([command isEqualToString:@"kill"]) {
-        return [self handleKillCommand:pathComponents];
-    } else {
-        return [self generateErrorResponse:[NSString stringWithFormat:@"Unknown command: %@", command]];
-    }
-}
-
-- (NSString *)handleListCommand:(NSArray *)pathComponents
-{
-    NSLog(@"GSWTaskD: -handleListCommand:");
-    
-    NSMutableString *responseBody = [NSMutableString string];
-    [responseBody appendString:@"GSWTaskD Instance List\r\n"];
-    [responseBody appendString:@"=====================\r\n"];
-    
-    [_selfLock lock];
-    for (NSDictionary *instance in _runningInstances) {
-        NSString *appName = [instance objectForKey:@"appName"];
-        NSString *appPort = [instance objectForKey:@"appPort"];
-        NSString *state = [instance objectForKey:@"state"];
-        NSString *lastActivity = [instance objectForKey:@"lastActivity"];
-        NSString *pid = [instance objectForKey:@"pid"];
-        
-        [responseBody appendFormat:@"%@ (PID: %@)\r\n", appName, pid];
-        [responseBody appendFormat:@"  Port: %@\r\n", appPort];
-        [responseBody appendFormat:@"  State: %@\r\n", state];
-        [responseBody appendFormat:@"  Last Activity: %@\r\n", lastActivity];
-        [responseBody appendFormat:@"\r\n"];
-    }
-    [_selfLock unlock];
-    
-    if ([_runningInstances count] == 0) {
-        [responseBody appendString:@"No instances running\r\n"];
-    }
-    
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleDetailsCommand:(NSArray *)pathComponents
-{
-    NSLog(@"GSWTaskD: -handleDetailsCommand: %@", pathComponents);
-    
-    if ([pathComponents count] < 3) {
-        NSString *responseBody = @"GSWTaskD: Missing application name or port\r\n";
-        return [self generateHTTPResponse:400 message:responseBody];
-    }
-    
-    NSString *appName = [pathComponents objectAtIndex:2];
-    NSString *port = [pathComponents objectAtIndex:3];
-    
-    [_selfLock lock];
-    NSDictionary *instance = nil;
-    for (NSDictionary *inst in _runningInstances) {
-        if ([[inst objectForKey:@"appName"] isEqualToString:appName] && 
-            [[inst objectForKey:@"appPort"] isEqualToString:port]) {
-            instance = inst;
-            break;
-        }
-    }
-    [_selfLock unlock];
-    
-    if (instance == nil) {
-        NSString *responseBody = [NSString stringWithFormat:@"GSWTaskD: No instance found for %@:%@\r\n", appName, port];
-        return [self generateHTTPResponse:404 message:responseBody];
-    }
-    
-    NSMutableString *responseBody = [NSMutableString string];
-    [responseBody appendFormat:@"Details for %@ (PID: %@)\r\n", [instance objectForKey:@"appName"], [instance objectForKey:@"pid"]];
-    [responseBody appendFormat:@"=================\r\n"];
-    [responseBody appendFormat:@"Port: %@\r\n", [instance objectForKey:@"appPort"]];
-    [responseBody appendFormat:@"State: %@\r\n", [instance objectForKey:@"state"]];
-    [responseBody appendFormat:@"Last Activity: %@\r\n", [instance objectForKey:@"lastActivity"]];
-    [responseBody appendFormat:@"Command path: %@\r\n", [instance objectForKey:@"commandPath"]];
-    
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleLaunchCommand:(NSArray *)pathComponents
-{
-    NSLog(@"GSWTaskD: -handleLaunchCommand: %@", pathComponents);
-    
-    // Implement launch command
-    NSString *responseBody = @"GSWTaskD: Launch command - implementation needed\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleTerminateCommand:(NSArray *)pathComponents
-{
-    NSLog(@"GSWTaskD: -handleTerminateCommand: %@", pathComponents);
-    
-    // Implement terminate command
-    NSString *responseBody = @"GSWTaskD: Terminate command - implementation needed\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleRestartCommand:(NSArray *)pathComponents
-{
-    NSLog(@"GSWTaskD: -handleRestartCommand: %@", pathComponents);
-    
-    // Implement restart command
-    NSString *responseBody = @"GSWTaskD: Restart command - implementation needed\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleKillCommand:(NSArray *)pathComponents
-{
-    NSLog(@"GSWTaskD: -handleKillCommand: %@", pathComponents);
-    
-    // Implement kill command
-    NSString *responseBody = @"GSWTaskD: Kill command - implementation needed\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (void)updateInstance:(NSString *)appName host:(NSString *)host port:(NSString *)port state:(NSString *)state
-{
-    [_selfLock lock];
-    
-    // Find existing instance or create new one
-    NSMutableDictionary *instance = nil;
-    for (NSMutableDictionary *inst in _runningInstances) {
-        if ([[inst objectForKey:@"appName"] isEqualToString:appName] && 
-            [[inst objectForKey:@"appPort"] isEqualToString:port]) {
-            instance = inst;
-            break;
-        }
-    }
-    
-    if (instance == nil) {
-        instance = [NSMutableDictionary dictionary];
-        [instance setObject:appName forKey:@"appName"];
-        [instance setObject:host forKey:@"appHost"];
-        [instance setObject:port forKey:@"appPort"];
-        [_runningInstances addObject:instance];
-    }
-    
-    [instance setObject:state forKey:@"state"];
-    [instance setObject:[NSDate date] forKey:@"lastActivity"];
-    
-    [_selfLock unlock];
-}
-
-- (NSString *)handleHasStartedCommand:(NSDictionary *)params
-{
-    NSString *appHost = [params objectForKey:@"applicationHost"];
-    NSString *appPort = [params objectForKey:@"applicationPort"];
-    NSString *appName = [params objectForKey:@"applicationName"];
-    
-    NSLog(@"WOMP: Instance has started - %@:%@", appHost, appPort);
-    
-    // Update instance tracking
-    [self updateInstance:appName host:appHost port:appPort state:@"started"];
-    
-    NSString *responseBody = @"GSWTaskD: Instance started\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleLifebeatCommand:(NSDictionary *)params
-{
-    NSString *appHost = [params objectForKey:@"applicationHost"];
-    NSString *appPort = [params objectForKey:@"applicationPort"];
-    NSString *appName = [params objectForKey:@"applicationName"];
-    
-    NSLog(@"WOMP: Lifebeat from %@:%@", appHost, appPort);
-    
-    // Update instance tracking
-    [self updateInstance:appName host:appHost port:appPort state:@"running"];
-    
-    NSString *responseBody = @"GSWTaskD: Lifebeat received\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleWillStopCommand:(NSDictionary *)params
-{
-    NSString *appHost = [params objectForKey:@"applicationHost"];
-    NSString *appPort = [params objectForKey:@"applicationPort"];
-    NSString *appName = [params objectForKey:@"applicationName"];
-    
-    NSLog(@"WOMP: Instance will stop - %@:%@", appHost, appPort);
-    
-    // Update instance tracking
-    [self updateInstance:appName host:appHost port:appPort state:@"stopping"];
-    
-    NSString *responseBody = @"GSWTaskD: Instance will stop\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)handleWillCrashCommand:(NSDictionary *)params
-{
-    NSString *appHost = [params objectForKey:@"applicationHost"];
-    NSString *appPort = [params objectForKey:@"applicationPort"];
-    NSString *appName = [params objectForKey:@"applicationName"];
-    
-    NSLog(@"WOMP: Instance will crash - %@:%@", appHost, appPort);
-    
-    // Update instance tracking
-    [self updateInstance:appName host:appHost port:appPort state:@"crashing"];
-    
-    NSString *responseBody = @"GSWTaskD: Instance will crash\r\n";
-    return [self generateHTTPResponse:200 message:responseBody];
-}
-
-- (NSString *)generateHTTPResponse:(int)statusCode message:(NSString *)message
-{
-    NSString *response = [NSString stringWithFormat:@"HTTP/1.1 %d\r\n", statusCode];
-    response = [response stringByAppendingFormat:@"Content-Type: text/plain\r\n"];
-    response = [response stringByAppendingFormat:@"Content-Length: %lu\r\n", (unsigned long)[message length]];
-    response = [response stringByAppendingFormat:@"Connection: close\r\n"];
-    response = [response stringByAppendingFormat:@"\r\n"];
-    response = [response stringByAppendingFormat:@"%@", message];
-    
-    return response;
-}
-
-- (NSString *)generateErrorResponse:(NSString *)errorMessage
-{
-    return [self generateHTTPResponse:400 message:[NSString stringWithFormat:@"Error: %@\n", errorMessage]];
 }
 
 - (void)sendError:(int)statusCode message:(NSString *)message toConnection:(NSFileHandle *)connection
@@ -551,20 +261,6 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     NSData *responseData = [response dataUsingEncoding:NSASCIIStringEncoding];
     [connection writeData:responseData];
     [connection closeFile];
-}
-
-- (NSDictionary *)parseSiteConfig:(NSString *)configPath
-{
-    // Implementation for parsing site configuration
-    // This would read and parse the plist file
-    return nil;
-}
-
-- (NSData *)generateResponseForRequest:(NSDictionary *)request
-{
-    // Implementation for generating HTTP response
-    // This would format the response data
-    return nil;
 }
 
 - (void)logError:(NSString *)error
@@ -591,7 +287,7 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     RELEASE(_siteConfig);
     RELEASE(_siteConfigPath);
     RELEASE(_connections);
-    RELEASE(_runningInstances);
+    RELEASE(_monitor);
     [super dealloc];
 }
 

@@ -24,9 +24,11 @@
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
    </license>
- */
+*/
 
 #import <Foundation/Foundation.h>
+
+@class GSWLocalMonitor;
 
 /**
  * GSWTaskdApplication is the main daemon class that manages GSWeb instances.
@@ -42,8 +44,7 @@
     NSMutableDictionary *_siteConfig;
     NSMutableDictionary *_connections;
     
-    // Instance tracking
-    NSMutableArray *_runningInstances;
+    GSWLocalMonitor *_monitor;
     
     BOOL _isRunning;
 }
@@ -64,19 +65,9 @@
 - (void)stop;
 
 /**
- * Generate HTTP response with status code and message
+ * Load the site configuration
  */
-- (NSString *)generateHTTPResponse:(int)statusCode message:(NSString *)message;
-
-/**
- * Generate error response
- */
-- (NSString *)generateErrorResponse:(NSString *)errorMessage;
-
-/**
- * Send HTTP error response
- */
-- (void)sendError:(int)statusCode message:(NSString *)message toConnection:(NSFileHandle *)connection;
+- (void)loadSiteConfig:(NSString *)configPath;
 
 /**
  * Save the site configuration
@@ -84,83 +75,18 @@
 - (void)saveSiteConfig:(NSString *)configPath;
 
 /**
- * Load the site configuration
+ * Handle connection timeout
  */
-- (void)loadSiteConfig:(NSString *)configPath;
+- (void)connectionTimedOut:(NSTimer *)timer;
 
 /**
- * Handle WOMP request
+ * Finish connection with cleanup
  */
-- (NSString *)handleWOMPRequest:(NSString *)path;
-
-/**
- * Handle lifebeat request
- */
-- (NSString *)handleLifebeatCommand:(NSDictionary *)params;
-
-/**
- * Handle willStop request
- */
-- (NSString *)handleWillStopCommand:(NSDictionary *)params;
-
-/**
- * Handle willCrash request
- */
-- (NSString *)handleWillCrashCommand:(NSDictionary *)params;
-
-/**
- * Handle hasStarted request
- */
-- (NSString *)handleHasStartedCommand:(NSDictionary *)params;
-
-/**
- * Handle REST API request
- */
-- (NSString *)handleRESTRequest:(NSString *)path;
-
-/**
- * Handle list command
- */
-- (NSString *)handleListCommand:(NSArray *)pathComponents;
-
-/**
- * Handle details command
- */
-- (NSString *)handleDetailsCommand:(NSArray *)pathComponents;
-
-/**
- * Handle launch command
- */
-- (NSString *)handleLaunchCommand:(NSArray *)pathComponents;
-
-/**
- * Handle terminate command
- */
-- (NSString *)handleTerminateCommand:(NSArray *)pathComponents;
-
-/**
- * Handle restart command
- */
-- (NSString *)handleRestartCommand:(NSArray *)pathComponents;
-
-/**
- * Handle kill command
- */
-- (NSString *)handleKillCommand:(NSArray *)pathComponents;
-
-/**
- * Generate a response to an HTTP request
- */
-- (NSData *)generateResponseForRequest:(NSDictionary *)request;
+- (void)finishConnection:(GSWTaskdConnection *)conn;
 
 /**
  * Process request data and generate response
  */
 - (void)processRequestData:(NSData *)requestData onConnection:(NSFileHandle *)connection;
-
-/**
- * Handle connection timeout
- */
-- (void)connectionTimedOut:(NSTimer *)timer;
 
 @end
