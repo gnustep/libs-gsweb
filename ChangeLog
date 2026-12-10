@@ -1,3 +1,21 @@
+2026-12-10  David Wetzel <dave@turbocat.de>
+    * GSWTaskD/Sources/GSWTaskdRequestHandler.h, GSWTaskdRequestHandler.m
+      new files, base class for protocol handlers with shared HTTP response generation
+    * GSWTaskD/Sources/GSWTaskdWOMPHandler.h, GSWTaskdWOMPHandler.m
+      new files, WOMP protocol handler with query-string parameters
+    * GSWTaskD/Sources/GSWTaskdRESTHandler.h, GSWTaskdRESTHandler.m
+      new files, REST API handler with path components
+    * GSWTaskD/Sources/GSWTaskdApplication.h, GSWTaskdApplication.m
+      refactored to thin transport layer, routes requests to protocol handlers
+    * GSWTaskD/Sources/GSWLocalMonitor.h, GSWLocalMonitor.m
+      refactored to own AppInstance objects, added statistics polling and log redirection
+    * GSWTaskD/Sources/AppInstance.h, AppInstance.m
+      added task, state, lastActivity, commandPath properties
+    * GSWTaskD/Sources/GNUmakefile
+      add new handler files to build
+    * GSWTaskD/README
+      add changelog for version 2.0 refactoring
+
 2026-12-03  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWComponentRequestHandler.m
       append charset to Content-Type header for page responses
