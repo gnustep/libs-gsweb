@@ -162,41 +162,6 @@ make
 4. Create log directory (e.g., `/var/log/GSWTaskd`)
 5. Start the daemon
 
-## Changelog
-
-### Version 2.0 - December 2026
-
-**Major Refactoring: Protocol Handler Separation**
-
-- **New Architecture**: Separated protocol handlers into dedicated classes
-  - `GSWTaskdRequestHandler`: Base class with shared HTTP response generation
-  - `GSWTaskdWOMPHandler`: Handles WOMP protocol with query-string parameters
-  - `GSWTaskdRESTHandler`: Handles REST API with path components
-
-- **Single Source of Truth**: GSWLocalMonitor now owns all instance lifecycle
-  - Manages AppInstance objects instead of dictionaries
-  - Implements real NSTask launch/terminate/restart logic
-  - Statistics polling infrastructure with configurable interval (default 60s)
-  - Log directory support for instance output redirection
-
-- **Thin Transport Layer**: GSWTaskdApplication simplified
-  - Routes requests to appropriate protocol handlers
-  - Maintains request size enforcement (1MB limit) during read
-  - No longer tracks instances directly
-
-- **Security Fixes**:
-  - Request size enforced during read (prevents Slowloris attacks)
-  - Proper connection timeout handling
-
-- **Bug Fixes**:
-  - Fixed deadlock in restartInstance by releasing lock before calling public methods
-  - Fixed compilation warnings and type safety issues
-
-- **New Features**:
-  - Statistics polling via NSTimer at configurable interval
-  - Log file redirection for each instance
-  - Proper instance state tracking (initialized, running, stopping, crashing)
-
 ## Copyright and License
 
 Copyright (C) 2026 Free Software Foundation, Inc.
