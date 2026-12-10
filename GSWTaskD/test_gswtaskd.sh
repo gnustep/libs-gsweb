@@ -290,7 +290,8 @@ test_security_request_size() {
     echo "Testing security - request size limit..."
     
     # Try to send a large request (over 1MB)
-    large_data=$(python3 -c "print('x' * 1100000)" 2>/dev/null || echo "x".repeat(1100000))
+    # Use shell built-in to generate large string
+    large_data=$(printf 'x%.0s' $(seq 1 1100000))
     
     # This should fail or be rejected
     response=$(make_request "POST" "/launch/DynamicElements/8080" "$large_data")
