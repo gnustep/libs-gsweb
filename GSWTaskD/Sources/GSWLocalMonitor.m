@@ -173,7 +173,7 @@
     for (AppInstance *instance in _instances) {
         if ([[instance appName] isEqualToString:appName]) {
             NSString *appPath = [instance appPath];
-            int port = [[instance port] intValue];
+            int port = [instance port];
             
             [_instancesLock unlock];
             
