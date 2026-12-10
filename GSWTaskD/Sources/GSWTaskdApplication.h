@@ -82,7 +82,7 @@
 /**
  * Finish connection with cleanup
  */
-- (void)finishConnection:(GSWTaskdConnection *)conn;
+- (void)finishConnection:(NSFileHandle *)connection;
 
 /**
  * Process request data and generate response

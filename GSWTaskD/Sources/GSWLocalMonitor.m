@@ -224,7 +224,7 @@
     AppInstance *result = nil;
     for (AppInstance *instance in _instances) {
         if ([[instance appName] isEqualToString:appName] && 
-            [[instance port] intValue] == [port intValue]) {
+            [instance port] == [port intValue]) {
             result = instance;
             break;
         }
@@ -306,7 +306,7 @@
 - (NSString *)logFileForInstance:(AppInstance *)instance
 {
     NSString *appName = [instance appName];
-    NSString *port = [[instance port] stringValue];
+    NSString *port = [NSString stringWithFormat:@"%d", [instance port]];
     
     NSString *logFileName = [NSString stringWithFormat:@"%@_%@.log", appName, port];
     NSString *logsDirectory = [self logDirectory];
@@ -318,11 +318,12 @@
 
 - (void)redirectOutputToLog:(AppInstance *)instance
 {
-    NSFileHandle *logFile = [NSFileHandle fileHandleForWritingAtPath:[self logFileForInstance:instance]];
-    if (logFile) {
+    NSString *logFile = [self logFileForInstance:instance];
+    NSFileHandle *logHandle = [NSFileHandle fileHandleForWritingAtPath:logFile];
+    if (logHandle) {
         // Redirect instance output to log file
         // This would be done when the instance is created
-        [logFile close];
+        [logHandle closeFile];
     }
 }
 

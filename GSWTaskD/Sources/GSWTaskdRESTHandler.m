@@ -76,8 +76,8 @@
         [responseBody appendString:@"No instances running\r\n"];
     } else {
         for (AppInstance *instance in instances) {
-            [responseBody appendFormat:@"%@ (PID: %@)\r\n", [instance appName], [instance instanceID]];
-            [responseBody appendFormat:@"  Port: %@\r\n", [instance port]];
+            [responseBody appendFormat:@"%@ (PID: %ld)\r\n", [instance appName], (long)[instance instanceID]];
+            [responseBody appendFormat:@"  Port: %d\r\n", [instance port]];
             [responseBody appendFormat:@"  State: %@\r\n", [instance state]];
             [responseBody appendFormat:@"  Last Activity: %@\r\n", [instance lastActivity]];
             [responseBody appendFormat:@"\r\n"];
@@ -107,9 +107,9 @@
     }
     
     NSMutableString *responseBody = [NSMutableString string];
-    [responseBody appendFormat:@"Details for %@ (PID: %@)\r\n", [instance appName], [instance instanceID]];
+    [responseBody appendFormat:@"Details for %@ (PID: %ld)\r\n", [instance appName], (long)[instance instanceID]];
     [responseBody appendFormat:@"=================\r\n"];
-    [responseBody appendFormat:@"Port: %@\r\n", [instance port]];
+    [responseBody appendFormat:@"Port: %d\r\n", [instance port]];
     [responseBody appendFormat:@"State: %@\r\n", [instance state]];
     [responseBody appendFormat:@"Last Activity: %@\r\n", [instance lastActivity]];
     [responseBody appendFormat:@"Command path: %@\r\n", [instance commandPath]];

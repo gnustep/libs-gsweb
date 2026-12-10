@@ -49,6 +49,11 @@
     
     NSMutableDictionary *_statistics;
     NSDate *_statisticsTimestamp;
+    
+    NSTask *_task;
+    NSString *_state;
+    NSDate *_lastActivity;
+    NSString *_commandPath;
 }
 
 /**
@@ -181,6 +186,46 @@
  * Clear the statistics.
  */
 - (void)clearStatistics;
+
+/**
+ * Get the NSTask associated with the instance.
+ */
+- (NSTask *)task;
+
+/**
+ * Set the NSTask for the instance.
+ */
+- (void)setTask:(NSTask *)task;
+
+/**
+ * Get the current state of the instance.
+ */
+- (NSString *)state;
+
+/**
+ * Set the current state of the instance.
+ */
+- (void)setState:(NSString *)state;
+
+/**
+ * Get the last activity timestamp.
+ */
+- (NSDate *)lastActivity;
+
+/**
+ * Set the last activity timestamp.
+ */
+- (void)setLastActivity:(NSDate *)date;
+
+/**
+ * Get the command path associated with the instance.
+ */
+- (NSString *)commandPath;
+
+/**
+ * Set the command path for the instance.
+ */
+- (void)setCommandPath:(NSString *)path;
 
 /**
  * Get a dictionary representation of the instance.

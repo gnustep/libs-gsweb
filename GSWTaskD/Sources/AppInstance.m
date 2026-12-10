@@ -47,6 +47,9 @@
         _statisticsTimestamp = [[NSDate alloc] init];
         _deaths = [[NSMutableArray alloc] init];
         _nextShutdown = [[NSDate alloc] init];
+        _state = @"initialized";
+        _lastActivity = [[NSDate alloc] init];
+        _commandPath = appPath;
     }
     return self;
 }
@@ -59,6 +62,10 @@
     RELEASE(_statisticsTimestamp);
     RELEASE(_deaths);
     RELEASE(_nextShutdown);
+    RELEASE(_task);
+    RELEASE(_state);
+    RELEASE(_lastActivity);
+    RELEASE(_commandPath);
     [super dealloc];
 }
 
@@ -212,6 +219,46 @@
     [_statistics removeAllObjects];
     [_statisticsTimestamp release];
     _statisticsTimestamp = [[NSDate alloc] init];
+}
+
+- (NSTask *)task
+{
+    return _task;
+}
+
+- (void)setTask:(NSTask *)task
+{
+    ASSIGN(_task, task);
+}
+
+- (NSString *)state
+{
+    return _state;
+}
+
+- (void)setState:(NSString *)state
+{
+    ASSIGN(_state, state);
+}
+
+- (NSDate *)lastActivity
+{
+    return _lastActivity;
+}
+
+- (void)setLastActivity:(NSDate *)date
+{
+    ASSIGN(_lastActivity, date);
+}
+
+- (NSString *)commandPath
+{
+    return _commandPath;
+}
+
+- (void)setCommandPath:(NSString *)path
+{
+    ASSIGN(_commandPath, path);
 }
 
 - (NSDictionary *)dictionary

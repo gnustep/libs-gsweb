@@ -172,14 +172,14 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     if (conn == nil) return;
     
     if ([chunk length] == 0) {            // peer closed
-        [self finishConnection:conn];
+        [self finishConnection:fh];
         return;
     }
     [conn->buffer appendData:chunk];
     
     if ([conn->buffer length] > maxRequestSize) {
         [self sendError:413 message:@"Request Entity Too Large" toConnection:fh];
-        [self finishConnection:conn];
+        [self finishConnection:fh];
         return;
     }
     
@@ -188,7 +188,7 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     if ([conn->buffer rangeOfData:terminator options:0
                             range:NSMakeRange(0, [conn->buffer length])].location != NSNotFound) {
         [self processRequestData:conn->buffer onConnection:fh];
-        [self finishConnection:conn];
+        [self finishConnection:fh];
     } else {
         [fh readInBackgroundAndNotify];   // keep reading
     }
@@ -198,16 +198,22 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 {
     GSWTaskdConnection *conn = [timer userInfo];
     [self sendError:408 message:@"Request Timeout" toConnection:conn->handle];
-    [self finishConnection:conn];
+    [self finishConnection:conn->handle];
 }
 
-- (void)finishConnection:(GSWTaskdConnection *)conn
+- (void)finishConnection:(NSFileHandle *)connection
 {
-    [conn->timeout invalidate];
-    [[NSNotificationCenter defaultCenter] removeObserver:self
-        name:NSFileHandleReadCompletionNotification object:conn->handle];
-    [conn->handle closeFile];
-    [_connections removeObjectForKey:[NSValue valueWithNonretainedObject:conn->handle]];
+    // Find and remove the connection object for this file handle
+    NSValue *key = [NSValue valueWithNonretainedObject:connection];
+    GSWTaskdConnection *conn = [_connections objectForKey:key];
+    
+    if (conn) {
+        [conn->timeout invalidate];
+        [_connections removeObjectForKey:key];
+        [[NSNotificationCenter defaultCenter] removeObserver:self
+            name:NSFileHandleReadCompletionNotification object:connection];
+        [connection closeFile];
+    }
 }
 
 - (void)processRequestData:(NSData *)requestData onConnection:(NSFileHandle *)connection
