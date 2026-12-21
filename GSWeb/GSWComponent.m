@@ -5,12 +5,6 @@
    Written by:	Manuel Guesdon <mguesdon@orange-concept.com>
    Date: 	Jan 1999
    
-   $Revision$
-   $Date$
-   $Id$
-   
-   <abstract></abstract>
-
    This file is part of the GNUstep Web Library.
 
    <license>
@@ -48,6 +42,8 @@
 static NSMutableDictionary * TheTemplateNameDictionary = nil;
 static NSLock * TheTemplateNameDictionaryLock = nil;
 static Class GSWHTMLBareStringClass = Nil;
+
+#define NO_ELEMENT_ID @"noid"
 
 //--------------------------------------------------------------------
 + (void) initialize
@@ -532,10 +528,15 @@ static Class GSWHTMLBareStringClass = Nil;
 -(void)_setSubcomponent:(GSWComponent*)component
            forElementID:(NSString*)elementId
 {
+    NSString * eleId = elementId;
+    if ((!eleId) || ([eleId length] < 1)) {
+        eleId = NO_ELEMENT_ID;
+    }
+    
   if (!_subComponents)
     _subComponents=[NSMutableDictionary new];
   [_subComponents setObject:component
-                    forKey:elementId];
+                    forKey:eleId];
 }
 
 //--------------------------------------------------------------------

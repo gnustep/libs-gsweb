@@ -30,6 +30,7 @@
 #import "GSWLocalMonitor.h"
 #import "GSWTaskdWOMPHandler.h"
 #import "GSWTaskdRESTHandler.h"
+#import "HTTPStatusCodes.h"
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSLock.h>
 
@@ -47,8 +48,10 @@
 { 
     [handle release]; 
     [buffer release]; 
-    [timeout invalidate]; 
-    [timeout release]; 
+    if (timeout) {
+        [timeout invalidate]; 
+        [timeout release]; 
+    }
     [super dealloc]; 
 } 
 @end
@@ -56,6 +59,9 @@
 @implementation GSWTaskdApplication
 
 static const int defaultPort = 1085;
+
+/* Maximum total number of bytes accepted for an HTTP request, including
+   the request line, headers, terminator, and body. */
 static const unsigned long maxRequestSize = 1048576; // 1 MB
 
 - (id)init
@@ -75,6 +81,11 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
         ASSIGN(_siteConfigPath, @"~/.GNUstep/GSWebTaskd/siteConfig.plist");
     }
     return self;
+}
+
+- (GSWLocalMonitor *)monitor
+{
+    return _monitor;
 }
 
 - (void)start
@@ -107,9 +118,12 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
                                              selector:@selector(announceNewConnection:)
                                                  name:NSFileHandleConnectionAcceptedNotification
                                                object:_serverFileHandle];
-    
+
     // Start accepting connections
     [_serverFileHandle acceptConnectionInBackgroundAndNotify];
+    
+    // Start statistics polling
+    [_monitor startStatisticsPolling];
     
     _isRunning = YES;
     [_selfLock unlock];
@@ -170,23 +184,30 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     NSData *chunk = [[note userInfo] objectForKey:NSFileHandleNotificationDataItem];
     GSWTaskdConnection *conn = [_connections objectForKey:[NSValue valueWithNonretainedObject:fh]];
     if (conn == nil) return;
-    
+
     if ([chunk length] == 0) {            // peer closed
         [self finishConnection:fh];
         return;
     }
-    [conn->buffer appendData:chunk];
-    
-    if ([conn->buffer length] > maxRequestSize) {
-        [self sendError:413 message:@"Request Entity Too Large" toConnection:fh];
+
+    /* Check the incoming chunk before buffering it. A request larger than
+       the configured limit must not be read into memory first. */
+    if (([conn->buffer length] + [chunk length]) > maxRequestSize) {
+        [self sendError:HTTP_REQUEST_ENTITY_TOO_LARGE
+                                message:@"Request Entity Too Large"
+                         toConnection:fh];
         [self finishConnection:fh];
         return;
     }
-    
-    // Have we received the full header block?
+
+    [conn->buffer appendData:chunk];
+
+    /* Have we received the full header block? */
     NSData *terminator = [@"\r\n\r\n" dataUsingEncoding:NSASCIIStringEncoding];
-    if ([conn->buffer rangeOfData:terminator options:0
-                            range:NSMakeRange(0, [conn->buffer length])].location != NSNotFound) {
+    NSRange terminatorRange = [conn->buffer rangeOfData:terminator
+                                                 options:(NSDataSearchOptions)0
+                                                 range:NSMakeRange(0, [conn->buffer length])];
+    if (terminatorRange.location != NSNotFound) {
         [self processRequestData:conn->buffer onConnection:fh];
         [self finishConnection:fh];
     } else {
@@ -197,8 +218,10 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 - (void)connectionTimedOut:(NSTimer *)timer
 {
     GSWTaskdConnection *conn = [timer userInfo];
-    [self sendError:408 message:@"Request Timeout" toConnection:conn->handle];
-    [self finishConnection:conn->handle];
+    if (conn) {
+        [self sendError:HTTP_REQUEST_TIMEOUT message:@"Request Timeout" toConnection:conn->handle];
+        [self finishConnection:conn->handle];
+    }
 }
 
 - (void)finishConnection:(NSFileHandle *)connection
@@ -209,6 +232,7 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     
     if (conn) {
         [conn->timeout invalidate];
+        [conn->timeout release];
         [_connections removeObjectForKey:key];
         [[NSNotificationCenter defaultCenter] removeObserver:self
             name:NSFileHandleReadCompletionNotification object:connection];
@@ -219,7 +243,7 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 - (void)processRequestData:(NSData *)requestData onConnection:(NSFileHandle *)connection
 {
     // Parse the request
-    NSString *requestString = [[NSString alloc] initWithData:requestData encoding:NSASCIIStringEncoding];
+    NSString *requestString = [[[NSString alloc] initWithData:requestData encoding:NSASCIIStringEncoding] autorelease];
     NSLog(@"GSWTaskD: -processRequestData: request string: %@", requestString);
     NSArray *lines = [requestString componentsSeparatedByString:@"\r\n"];
     if ([lines count] > 0) {
@@ -248,25 +272,39 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
                 [wompHandler handleWOMPRequest:path];
             }
         } else {
-            [self sendError:400 message:@"Bad Request" toConnection:connection];
+            [self sendError:HTTP_BAD_REQUEST message:@"Bad Request" toConnection:connection];
         }
     } else {
-        [self sendError:400 message:@"Bad Request" toConnection:connection];
+        [self sendError:HTTP_BAD_REQUEST message:@"Bad Request" toConnection:connection];
     }
 }
 
 - (void)sendError:(int)statusCode message:(NSString *)message toConnection:(NSFileHandle *)connection
 {
-    NSString *response = [NSString stringWithFormat:@"HTTP/1.1 %d\r\n", statusCode];
+    NSString *statusMessage;
+    switch (statusCode) {
+        case HTTP_REQUEST_TIMEOUT:
+            statusMessage = @"Request Timeout";
+            break;
+        case HTTP_REQUEST_ENTITY_TOO_LARGE:
+            statusMessage = @"Request Entity Too Large";
+            break;
+        default:
+            statusMessage = @"Internal Server Error";
+            break;
+    }
+
+    NSString *response = [NSString stringWithFormat:@"HTTP/1.1 %d %@\r\n",
+                                                     statusCode, statusMessage];
     response = [response stringByAppendingFormat:@"Content-Type: text/plain\r\n"];
-    response = [response stringByAppendingFormat:@"Content-Length: %lu\r\n", (unsigned long)[message length]];
+    response = [response stringByAppendingFormat:@"Content-Length: %lu\r\n",
+                 (unsigned long)[message length]];
     response = [response stringByAppendingFormat:@"Connection: close\r\n"];
     response = [response stringByAppendingFormat:@"\r\n"];
     response = [response stringByAppendingFormat:@"%@", message];
-    
+
     NSData *responseData = [response dataUsingEncoding:NSASCIIStringEncoding];
     [connection writeData:responseData];
-    [connection closeFile];
 }
 
 - (void)logError:(NSString *)error
@@ -278,22 +316,22 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 {
     va_list args;
     va_start(args, format);
-    NSString *message = [[NSString alloc] initWithFormat:format arguments:args];
+    NSString *message = [[NSString alloc] initWithFormat:format locale:nil arguments:args];
     va_end(args);
     
-    NSLog(@"GSWeb Task Daemon: %@", message);
+    NSLog(@"GSWTaskD: %@", message);
     
     [message release];
 }
 
 - (void) dealloc
 {
-    RELEASE(_selfLock);
-    RELEASE(_listeningThreads);
-    RELEASE(_siteConfig);
-    RELEASE(_siteConfigPath);
-    RELEASE(_connections);
-    RELEASE(_monitor);
+    [_selfLock release];
+    [_listeningThreads release];
+    [_siteConfig release];
+    [_siteConfigPath release];
+    [_connections release];
+    [_monitor release];
     [super dealloc];
 }
 

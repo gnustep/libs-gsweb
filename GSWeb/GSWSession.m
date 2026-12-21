@@ -1370,7 +1370,7 @@ Returns first element of languages or nil if languages is empty
     pageElement = [aContext _pageElement];
     pageComponent = [aContext _pageComponent];
     [aContext _setCurrentComponent:pageComponent];
-    
+
     results = [pageElement invokeActionForRequest:aRequest
                                         inContext:aContext];
     [aContext _setCurrentComponent:nil];
@@ -1572,6 +1572,14 @@ Returns first element of languages or nil if languages is empty
 -(GSWApplication*)application
 {
   return [GSWApplication application];
+}
+
+
+//--------------------------------------------------------------------
+-(NSTimeInterval)_lifeInMillis
+{
+  NSTimeInterval life = [[NSDate date] timeIntervalSinceDate:_birthDate];
+  return life * 1000.0;
 }
 
 @end

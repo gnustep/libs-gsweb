@@ -28,12 +28,40 @@
 
 #import <Foundation/Foundation.h>
 #import "GSWTaskdApplication.h"
+#import "GSWLocalMonitor.h"
 
 int main(int argc, const char *argv[])
 {
     ENTER_POOL
     
     GSWTaskdApplication *app = AUTORELEASE([[GSWTaskdApplication alloc] init]);
+    
+    // Parse command-line arguments
+    int statisticsInterval = 60;  // Default 60 seconds
+    NSString *logDirectory = nil;
+    
+    int i = 1;
+    while (i < argc) {
+        NSString *arg = [NSString stringWithUTF8String:argv[i]];
+        
+        if ([arg isEqualToString:@"--statistics-interval"] && i + 1 < argc) {
+            i++;
+            statisticsInterval = [[NSString stringWithUTF8String:argv[i]] intValue];
+        } else if ([arg isEqualToString:@"--logdir"] && i + 1 < argc) {
+            i++;
+            logDirectory = [NSString stringWithUTF8String:argv[i]];
+        }
+        i++;
+    }
+    
+    // Configure the monitor
+    GSWLocalMonitor *monitor = [app monitor];
+    [monitor setStatisticsInterval:statisticsInterval];
+    
+    if (logDirectory) {
+        [monitor setLogDirectory:logDirectory];
+    }
+    
     [app start];
     
     // Keep the main thread running with a run loop

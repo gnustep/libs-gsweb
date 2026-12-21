@@ -287,20 +287,13 @@ NSMutableDictionary   *globalURLCache = nil;
   // /Users/dave/dev/gsweb/trunk/Testing/DynamicElements/DynamicElements.gswa/Contents/Resources/WebServer/testpic.jpg
   // ->> /wr/testpic.jpg
   
-  NSLog(@"GSWResourceManager: _cleanPath:frameworkName: oldPath='%@', frameworkName='%@'", oldPath, frameworkName ? frameworkName : @"(none)");
-  
   NSString * newPath = nil;
     
   NSRange range = [oldPath rangeOfString:@"Resources/WebServer"
                                  options:NSBackwardsSearch];
   
-  NSLog(@"GSWResourceManager: _cleanPath:frameworkName: range.location='%@', range.length='%@'",
-        NSStringFromRange(range),
-        NSStringFromRange([oldPath rangeOfString:@"Resources/WebServer"]));
-  
   if (range.location == NSNotFound) {
     if (([oldPath hasSuffix:@".wo"] == NO)) {
-      NSLog(@"GSWResourceManager: _cleanPath:frameworkName: oldPath does not end in .wo, returning nil");
       return nil;
     }
   } else {
@@ -309,12 +302,10 @@ NSMutableDictionary   *globalURLCache = nil;
   }
 
   if (!frameworkName) {
-    NSLog(@"GSWResourceManager: _cleanPath:frameworkName: frameworkName is nil, returning newPath='%@'", newPath);
     return newPath;
   }  
   
   NSString *result = [NSString stringWithFormat:@"/%@%@",frameworkName, newPath];
-  NSLog(@"GSWResourceManager: _cleanPath:frameworkName: returning result='%@'", result);
   return result;
 }
 
@@ -337,7 +328,6 @@ NSMutableDictionary   *globalURLCache = nil;
   //It's not a complete WO implementation: WO use WODeployedBundle instead of NSBundle
   if ([request isUsingWebServer])
     {
-      NSLog(@"GSWResourceManager: urlForResourceNamed:inFramework:languages:request: using web server");
       if ([languages count]>0)
 	{
 	  NSEnumerator * langEnumer = [languages objectEnumerator];
@@ -360,7 +350,6 @@ NSMutableDictionary   *globalURLCache = nil;
     }
   else
     {
-      NSLog(@"GSWResourceManager: urlForResourceNamed:inFramework:languages:request: not using web server");
       NSString   * path=nil;
       if ([languages count]>0)
 	{
@@ -386,10 +375,6 @@ NSMutableDictionary   *globalURLCache = nil;
 	{
 	  path = [self _cleanPath:path
 		       frameworkName:aFrameworkName];
-	  
-	  NSLog(@"GSWResourceManager: urlForResourceNamed:inFramework:languages:request: path='%@', handlerKey='%@'",
-	        path,
-	        [[GSWApp class] resourceRequestHandlerKey]);
 	  
 	  url = [NSString stringWithFormat:@"/%@%@",
 			  [[GSWApp class] resourceRequestHandlerKey], 
@@ -648,9 +633,6 @@ static NSString * _cachedStringForKey(GSWResourceManager * resmanager, NSString 
   NSBundle * bundleToUse = nil;
   NSString * path        = nil;
   
-  NSLog(@"GSWResourceManager: pathForResourceNamed:inFramework:language: searching for '%@' in framework '%@' language '%@'", 
-        resourceName, frameworkName ? frameworkName : @"(app)", language ? language : @"(none)");
-  
   SYNCHRONIZED(self) 
   {    
     path = [self _cachedPathForResourceNamed:resourceName
@@ -680,30 +662,22 @@ static NSString * _cachedStringForKey(GSWResourceManager * resmanager, NSString 
       }
       
       if (!bundleToUse) {
-        NSLog(@"GSWResourceManager: pathForResourceNamed:inFramework:language: no bundle found for resource '%@'", resourceName);
       } else {
         
         NSString  * nameWithoutExtension = [resourceName stringByDeletingPathExtension];
         NSString  * pathExtension = [resourceName pathExtension];
-        
-        NSLog(@"GSWResourceManager: pathForResourceNamed:inFramework:language: looking for '%@' with extension '%@'", 
-              nameWithoutExtension, pathExtension);
         
         path = [bundleToUse pathForResource:nameWithoutExtension 
                                      ofType:pathExtension
                                 inDirectory:nil 
                             forLocalization:language];
         
-        NSLog(@"GSWResourceManager: pathForResourceNamed:inFramework:language: first search result: '%@'", path ? path : @"(not found)");
-                
         if (!path) {
           path = [bundleToUse pathForResource:nameWithoutExtension 
                                        ofType:pathExtension
                                   inDirectory:@"WebServer"
                               forLocalization:language];
           
-          NSLog(@"GSWResourceManager: pathForResourceNamed:inFramework:language: WebServer search result: '%@'", 
-                path ? path : @"(not found)");
         }
         [self _cachePath:path 
         forResourceNamed:resourceName
@@ -714,9 +688,6 @@ static NSString * _cachedStringForKey(GSWResourceManager * resmanager, NSString 
     }
   } 
   END_SYNCHRONIZED;
-  
-  NSLog(@"GSWResourceManager: pathForResourceNamed:inFramework:language: returning '%@' for '%@'", 
-        path ? path : @"(not found)", resourceName);
   
   if ([localNotFoundMarker isEqualToString:path])
     path=nil;

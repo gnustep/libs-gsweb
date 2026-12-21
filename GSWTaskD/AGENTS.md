@@ -176,8 +176,11 @@ Without ARC: release every owned object ivar, free memory you obtained directly,
 ### Instance Identity and Uniqueness
 
 - GSWTaskD maintains an in-memory array of AppInstance objects
-- Each AppInstance is uniquely identified by: appName + instanceID + port
+- Each AppInstance is uniquely identified by: **appName + appPath + port**
 - Multiple instances of the same application are supported (e.g., "MyApp" on ports 8080, 8081, 8082)
+- Instance matching uses the combination of appName + host + port
+- Same app on different ports = different instances (tracked separately)
+- **Different apps on same port = conflict** (only one app can bind to a port at a time)
 
 ### Command-Line Interface
 
@@ -220,10 +223,21 @@ Configuration reload behavior:
 
 GSWTaskD tracks these states in memory:
 - "Not Running"
-- "Running"
+- "Running" 
 - "Starting"
 - "Stopping"
 - "Unknown"
+
+### WOMP Protocol Instance Registration
+
+When an application sends a WOMP message (lifebeat, hasStarted, willStop, willCrash):
+1. Extract applicationName, applicationHost, and applicationPort from parameters
+2. Look for existing instance matching appName + host + port combination
+3. If not found, create a new instance record automatically
+4. Update the instance state and last activity timestamp
+5. Return appropriate response
+
+This allows any GSWeb application to automatically register itself with the task daemon.
 
 ### Death Tracking
 
@@ -242,15 +256,36 @@ When GSWTaskD launches an instance:
 **Process Launch:**
 - Use NSTask to launch the process
 - Redirect stdout/stderr to log files in the configured logdir
-- Set environment variables from the monitor's environment
+- **IMPORTANT**: Copy the current environment variables to the child task
+- This allows the child to find libraries and configuration from the parent environment
+
+**Environment Variables for Child:**
+- Child inherits parent's environment (DYLD_*, etc.)
+- Child adds WOApplicationName, WOHost, WOPort
+- Parent env is copied before setting these three variables
 
 **Log Files:**
 - Location: `<logdir>/<appName>-<port>.log`
 - Each instance has its own log file
+- Output from the child goes to its log file
+
+**Current Directory:**
+- Child processes run with CWD = parent's CWD
+- Parent sets currentDirectoryPath to WebApplications directory before calling launchPath
+- Actually: currentDirectoryPath = /usr/local/GNUstep/Local/Library/WebApplications
+- Relative paths in args would resolve from this location
 
 **Command Line Arguments:**
 - Arguments passed via POST body with JSON: `{"arguments": {"key1": "value1"}}`
 - GSWTaskD passes these arguments to the launched application
+
+**Application Path Structure:**
+- WebApplications directory: /usr/local/GNUstep/Local/Library/WebApplications
+- Each app has a subdirectory: <name>.gswa/<name>
+- Binary is at: <name>.gswa/<name>/<name> (executable)
+- CurrentDirectoryPath = WebApplications directory
+- launchPath = <name>.gswa/<name>/<name>
+- setLaunchPath uses ??? to resolve the binary
 
 ### Statistics and Monitoring
 
@@ -269,6 +304,22 @@ GSWTaskD supports these instance management commands:
 - `Kill` - Forcefully kill an instance
 
 Note: "Redirect" command is NOT supported (wotaskd doesn't have it either).
+
+### REST API Response Format
+
+- `/list` endpoint returns JSON with "instances" array
+- `/details/<app>/<port>` endpoint returns JSON with detailed instance information
+- All responses use Content-Type: application/json
+- All dates in JSON responses are formatted as ISO8601 strings in GMT (Z timezone)
+- Nil values are handled properly when building JSON dictionaries
+
+### Instance Tracking
+
+- Instance uniqueness is determined by: appName + host + port
+- Multiple instances of same app on different ports = different instances
+- Instance records are stored in _instances array
+- Access via instanceForName:port: method
+- State and activity tracking via updateInstance: method
 
 ### Health Monitoring
 
@@ -293,8 +344,10 @@ GSWTaskD provides a REST API with the following endpoints:
 - POST for all other operations (launch, terminate, restart, kill)
 
 **Instance Identity:**
-- Instances are uniquely identified by: appName + port
+- Instances are uniquely identified by: **appName + host + port**
 - No separate instance ID needed
+- Same app on different ports = different instances
+- Multiple instances of same app can run simultaneously
 
 **Command Line Arguments:**
 - Arguments passed via POST body with JSON: `{"arguments": {"key1": "value1"}}`
@@ -303,6 +356,7 @@ GSWTaskD provides a REST API with the following endpoints:
 **Instance Launch Command:**
 - Format: `<appPath>/<appName>.gswa/<appName> -WOHost <host> -WOPort <port>`
 - Example: `./DynamicElements.gswa/DynamicElements -WOHost 172.16.3.1 -WOPort 8080`
+- Multiple instances: same app on different ports = different instances
 
 **Log Files:**
 - Location: `<logdir>/<appName>-<port>.log`

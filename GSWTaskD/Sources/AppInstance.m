@@ -35,6 +35,7 @@
 {
     self = [super init];
     if (self) {
+        NSLog(@"AppInstance: initWithName:appName='%@' atPath='%@'", appName, appPath);
         ASSIGN(_appName, appName);
         ASSIGN(_appPath, appPath);
         _port = 0;
@@ -50,6 +51,7 @@
         _state = @"initialized";
         _lastActivity = [[NSDate alloc] init];
         _commandPath = appPath;
+        NSLog(@"AppInstance: initialized with _appName='%@' _appPath='%@'", _appName, _appPath);
     }
     return self;
 }

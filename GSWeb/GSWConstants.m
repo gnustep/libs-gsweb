@@ -165,6 +165,10 @@ NSString* GSWHTTPHeader_Upgrade=@"upgrade";
 NSString* GSWHTTPHeader_WebSocketKey=@"sec-websocket-key";
 NSString* GSWHTTPHeader_WebSocketVersion=@"sec-websocket-version";
 NSString* GSWHTTPHeader_WebSocketProtocol=@"sec-websocket-protocol";
+NSString* GSWHTTPHeader_Date=@"date";
+NSString* GSWHTTPHeader_LastModified=@"last-modified";
+NSString* GSWHTTPHeader_ETag=@"etag";
+NSString* GSWHTTPHeader_CacheControl=@"cache-control";
 
 NSString* GSWHTTPHeader_ContentLength=@"content-length";
 

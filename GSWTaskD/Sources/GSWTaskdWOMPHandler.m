@@ -28,53 +28,81 @@
 
 #import "GSWTaskdWOMPHandler.h"
 #import "GSWLocalMonitor.h"
+#import "HTTPStatusCodes.h"
 
 @implementation GSWTaskdWOMPHandler
 
 - (void)handleWOMPRequest:(NSString *)path
 {
-    [self logMessage:@"Handling WOMP request: %@", path];
+    [self logMessage:[NSString stringWithFormat:@"Handling WOMP request: %@", path]];
     
-    // Find /lb/ in the path and extract everything after it as parameters
-    NSRange lbRange = [path rangeOfString:@"/lb/"];
-    if (lbRange.location == NSNotFound) {
-        [self sendError:400 message:@"Invalid WOMP request: missing /lb/"];
+    // Path format: /gswtaskd.gswa/<command>/<parameters>
+    // Example: /gswtaskd.gswa/lb/applicationName=DynamicElements&applicationHost=localhost&applicationPort=8081&message=lifebeat
+    // We need to skip the first two components: /gswtaskd.gswa/ and <command>/
+    
+    // Skip the leading /
+    if ([path length] == 0 || [path characterAtIndex:0] != '/') {
+        [self sendError:HTTP_BAD_REQUEST message:@"Invalid WOMP request: path must start with /"];
         return;
     }
     
-    // Extract the parameters after /lb/
-    NSString *parameterString = [path substringFromIndex:lbRange.location + 4]; // Skip "/lb/"
-    [self logMessage:@"Parameter string: %@", parameterString];
+    NSString *remaining = [path substringFromIndex:1];
+    
+    // Skip the base path component (gswtaskd.gswa)
+    NSRange baseSlash = [remaining rangeOfString:@"/"];
+    if (baseSlash.location == NSNotFound) {
+        [self sendError:HTTP_BAD_REQUEST message:@"Invalid WOMP request: no command found"];
+        return;
+    }
+    
+    remaining = [remaining substringFromIndex:baseSlash.location + 1];
+    
+    // Now extract the command
+    NSRange commandSlash = [remaining rangeOfString:@"/"];
+    
+    NSString *command;
+    NSString *parameterString;
+    
+    if (commandSlash.location != NSNotFound) {
+        // There's a / after the command, so extract it
+        command = [remaining substringToIndex:commandSlash.location];
+        parameterString = [remaining substringFromIndex:commandSlash.location + 1];
+    } else {
+        // No parameters, the whole remaining is the command
+        command = remaining;
+        parameterString = @"";
+    }
+    
+    [self logMessage:[NSString stringWithFormat:@"Command: '%@'", command]];
+    [self logMessage:[NSString stringWithFormat:@"Parameter string: '%@'", parameterString]];
     
     // Parse parameters
     [self parseQueryString:parameterString];
     
-    // Get the WOMP command
-    NSString *command = [_params objectForKey:@"message"];
-    [self logMessage:@"Command: %@", command];
-    
     if (!command || [command length] == 0) {
-        [self sendError:400 message:@"Missing message parameter"];
+        [self sendError:HTTP_BAD_REQUEST message:@"Missing command in path"];
         return;
     }
     
     // Handle different WOMP commands
-    if ([command isEqualToString:@"hasStarted"]) {
+    if ([command isEqualToString:@"hs"]) {
         [self handleHasStartedCommand];
-    } else if ([command isEqualToString:@"lifebeat"]) {
+    } else if ([command isEqualToString:@"lb"]) {
         [self handleLifebeatCommand];
-    } else if ([command isEqualToString:@"willStop"]) {
+    } else if ([command isEqualToString:@"ws"]) {
         [self handleWillStopCommand];
-    } else if ([command isEqualToString:@"willCrash"]) {
+    } else if ([command isEqualToString:@"wc"]) {
         [self handleWillCrashCommand];
     } else {
-        [self sendError:400 message:[NSString stringWithFormat:@"Unknown command: %@", command]];
+        [self sendError:HTTP_BAD_REQUEST message:[NSString stringWithFormat:@"Unknown command: %@", command]];
     }
 }
 
 - (NSString *)appNameFromParams
 {
-    return [_params objectForKey:@"applicationName"];
+    NSString *appName = [_params objectForKey:@"applicationName"];
+    [self logMessage:[NSString stringWithFormat:@"appNameFromParams: returning '%@'", appName]];
+    return appName;
 }
 
 - (NSString *)appHostFromParams
@@ -93,9 +121,9 @@
     NSString *appPort = [self appPortFromParams];
     NSString *appName = [self appNameFromParams];
     
-    [self logMessage:@"Instance has started - %@:%@", appHost, appPort];
+    [self logMessage:[NSString stringWithFormat:@"Instance has started - %@:%@", appHost, appPort]];
     
-    // Update instance tracking
+    // Update instance tracking - this will create the instance if it doesn't exist
     [_monitor updateInstance:appName host:appHost port:appPort state:@"started"];
     
     NSString *responseBody = @"GSWTaskD: Instance started\r\n";
@@ -108,9 +136,10 @@
     NSString *appPort = [self appPortFromParams];
     NSString *appName = [self appNameFromParams];
     
-    [self logMessage:@"Lifebeat from %@:%@", appHost, appPort];
+    [self logMessage:[NSString stringWithFormat:@"Lifebeat from %@:%@", appHost, appPort]];
+    [self logMessage:[NSString stringWithFormat:@"Lifebeat parameters: appName='%@' host='%@' port='%@'", appName, appHost, appPort]];
     
-    // Update instance tracking
+    // Update instance tracking - this will create the instance if it doesn't exist
     [_monitor updateInstance:appName host:appHost port:appPort state:@"running"];
     
     NSString *responseBody = @"GSWTaskD: Lifebeat received\r\n";
@@ -123,7 +152,7 @@
     NSString *appPort = [self appPortFromParams];
     NSString *appName = [self appNameFromParams];
     
-    [self logMessage:@"Instance will stop - %@:%@", appHost, appPort];
+    [self logMessage:[NSString stringWithFormat:@"Instance will stop - %@:%@", appHost, appPort]];
     
     // Update instance tracking
     [_monitor updateInstance:appName host:appHost port:appPort state:@"stopping"];
@@ -138,7 +167,7 @@
     NSString *appPort = [self appPortFromParams];
     NSString *appName = [self appNameFromParams];
     
-    [self logMessage:@"Instance will crash - %@:%@", appHost, appPort];
+    [self logMessage:[NSString stringWithFormat:@"Instance will crash - %@:%@", appHost, appPort]];
     
     // Update instance tracking
     [_monitor updateInstance:appName host:appHost port:appPort state:@"crashing"];

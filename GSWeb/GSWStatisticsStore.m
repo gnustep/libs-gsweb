@@ -37,6 +37,11 @@
 #include <GNUstepBase/NSString+GNUstepBase.h>
 
 //====================================================================
+// Constants for moving average sample counts
+static const int DefaultTransactionMovingAverageCount = 100;
+static const int DefaultSessionMovingAverageCount = 10;
+
+//====================================================================
 @implementation GSWStatisticsStore
 
 //--------------------------------------------------------------------
@@ -45,11 +50,23 @@
   //OK
   if ((self=[super init]))
     {
-      _transactionMovingAverageSampleCount = 100;
-      _sessionMovingAverageSampleCount = 10;
+      _transactionMovingAverageSampleCount = DefaultTransactionMovingAverageCount;
+      _sessionMovingAverageSampleCount = DefaultSessionMovingAverageCount;
       ASSIGN(_startDate, [NSDate date]);
-      //ASSIGN(_initializationMemory, [self _memoryUsage]);
+      ASSIGN(_lastStatsDate, [NSDate date]);
+      ASSIGN(_lastSessionStatisticsDate, [NSDate date]);
       _selfLock = [NSRecursiveLock new];
+      
+      // Initialize date formatter for ISO8601 format
+      _dateFormatter = [[NSDateFormatter alloc] init];
+      [_dateFormatter setTimeZone:[NSTimeZone timeZoneWithName:@"GMT"]];
+      [_dateFormatter setDateFormat:@"yyyy'-'MM'-'dd'T'HH':'mm':'ss'Z'"];
+      
+      // Initialize statistics dictionaries
+      _pagesStatistics = [[NSMutableDictionary alloc] init];
+      _pathsStatistics = [[NSMutableDictionary alloc] init];
+      _directActionStatistics = [[NSMutableDictionary alloc] init];
+      _webServiceStatistics = [[NSMutableDictionary alloc] init];
     };
   return self;
 };
@@ -62,6 +79,7 @@
   DESTROY(_lastSessionStatistics);
   DESTROY(_startDate);
   DESTROY(_lastStatsDate);
+  DESTROY(_lastSessionStatisticsDate);
   DESTROY(_initializationMemory);
   DESTROY(_pagesStatistics);
   DESTROY(_currentPage);
@@ -70,8 +88,20 @@
   DESTROY(_logCreationDate);
   DESTROY(_password);
   DESTROY(_directActionStatistics);
+  DESTROY(_webServiceStatistics);
+  DESTROY(_dateFormatter);
   [super dealloc];
 };
+
+//--------------------------------------------------------------------
+-(NSString*)_stringFromDate:(NSDate*)date
+{
+  if (date == nil) {
+    return nil;
+  }
+  
+  return [_dateFormatter stringFromDate:date];
+}
 
 //--------------------------------------------------------------------
 -(void)unlock
@@ -92,80 +122,170 @@
 };
 
 //--------------------------------------------------------------------
-/*
- should return this:
-
- 2002-10-26 13:50:19.825 foobarWO[3207] stats=<CFDictionary 0xf6fa0 [0x8016024c]>{count = 5, capacity = 6, pairs = (
-     0 : Pages = <CFDictionary 0xf98f0 [0x8016024c]>{count = 1, capacity = 3, pairs = (
-     1 : Main = <CFDictionary 0xfb040 [0x8016024c]>{count = 4, capacity = 6, pairs = (
-     1 : Min Resp. Time = 0.06496943533420562432
-     2 : Max Resp. Time = 0.4728142097592352768
-     3 : Avg Resp. Time = 0.2195588141679763968
-     7 : Served = 5
- )}
- )}
-     3 : StartedAt = 2002-10-26 13:49:05 +0200
-     5 : Transactions = <CFDictionary 0xf82a0 [0x8016024c]>{count = 11, capacity = 11, pairs = (
-     0 : Component Action Transactions = 6
-     2 : Transaction Rate = 0
-     4 : Direct Action Avg. Transaction Time = 0
-     5 : Transactions = 6
-     7 : Avg. Idle Time = 12.154283278932174848
-     9 : Moving Avg. Idle Time = 12.154283278932174848
-     10 : Direct Action Transactions = 0
-     11 : Component Action  Avg. Transaction Time = 0.2195588141679763456
-     12 : Moving Avg. Transaction Time = 0.2195588141679763456
-     13 : Avg. Transaction Time = 0.2195588141679763456
-     15 : Sample Size For Moving Avg. = 100
- )}
-     6 : Sessions = <CFDictionary 0xfd290 [0x8016024c]>{count = 11, capacity = 11, pairs = (
-     0 : Peak Active Sessions Date = 2002-10-26 13:50:17 +0200
-     1 : Current Active Sessions = 2
-     4 : Peak Active Sessions = 2
-     6 : Avg. Memory Per Session = <CFDictionary 0xf8b00 [0x8016024c]>{count = 2, capacity = 3, pairs = (
-     2 : Virtual = 1388544
-     3 : Resident Set Size = 264192
- )}
-     9 : Moving Avg. Transactions Per Session = 0
-     10 : Sample Size For Moving Avg. = 10
-     11 : Moving Avg. Session Life = 0
-     12 : Session Rate = 0
-     13 : Avg. Transactions Per Session = 0
-     14 : Avg. Session Life = 0
-     15 : Total Sessions Created = 2
- )}
-     7 : Memory = <CFDictionary 0xfafe0 [0x8016024c]>{count = 2, capacity = 3, pairs = (
-     2 : Virtual = 541458432
-     3 : Resident Set Size = 1622016
- )}
- )}
- */
-
 -(id)statistics
 {
-  NSMutableDictionary	*statDict = [NSMutableDictionary dictionary];
-  NSMutableDictionary	*sessionsDict = [NSMutableDictionary dictionary];
-
-  [statDict setObject:_startDate
+  NSMutableDictionary *statDict = [NSMutableDictionary dictionary];
+  
+  // StartedAt
+  [statDict setObject:[self _stringFromDate:_startDate]
                forKey:@"StartedAt"];
-
- // Sessions
-
-  [sessionsDict setObject:GSWIntToNSString(_sessionsCount)
-                   forKey:@"Current Active Sessions"];
-
-
-  [statDict setObject:sessionsDict
-               forKey:@"Sessions"];
-
+  
   // Pages
   if (_pagesStatistics) {
-  [statDict setObject:_pagesStatistics
-               forKey:@"Pages"];
+    [statDict setObject:_pagesStatistics forKey:@"Pages"];
   }
   
+  // Transactions
+  NSMutableDictionary *transactionsDict = [NSMutableDictionary dictionary];
   
-//  [self notImplemented: _cmd];	//TODOFN
+  // Transaction rate
+  NSTimeInterval lastTime = [_lastStatsDate timeIntervalSinceReferenceDate];
+  NSTimeInterval now = [[NSDate date] timeIntervalSinceReferenceDate];
+  NSTimeInterval timeSinceLastStats = now - lastTime;
+  
+  [transactionsDict setObject:GSWIntToNSString(_transactionsCount)
+                        forKey:@"Transactions"];
+  
+  if (timeSinceLastStats > 0) {
+    double rate = (_transactionsCount - _lastStatsTransactionsCount) / timeSinceLastStats;
+    [transactionsDict setObject:[NSNumber numberWithDouble:rate]
+                          forKey:@"Transaction Rate"];
+  } else {
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Transaction Rate"];
+  }
+  
+  [transactionsDict setObject:GSWIntToNSString(_transactionMovingAverageSampleCount)
+                        forKey:@"Sample Size For Moving Avg."];
+  
+  // Transaction counts
+  [transactionsDict setObject:GSWIntToNSString(_componentActionTransactionsCount)
+                        forKey:@"Component Action Transactions"];
+  
+  if (_componentActionTransactionsCount > 0) {
+    NSTimeInterval avgTime = _totalCATransactionTimeInterval / _componentActionTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:avgTime]
+                          forKey:@"Component Action  Avg. Transaction Time"];
+  } else {
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Component Action  Avg. Transaction Time"];
+  }
+  
+  [transactionsDict setObject:GSWIntToNSString(_directActionTransactionsCount)
+                        forKey:@"Direct Action Transactions"];
+  
+  if (_directActionTransactionsCount > 0) {
+    NSTimeInterval avgTime = _totalDATransactionTimeInterval / _directActionTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:avgTime]
+                          forKey:@"Direct Action Avg. Transaction Time"];
+  } else {
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Direct Action Avg. Transaction Time"];
+  }
+  
+  [transactionsDict setObject:GSWIntToNSString(_webServiceTransactionsCount)
+                        forKey:@"Web Service Transactions"];
+  
+  if (_webServiceTransactionsCount > 0) {
+    NSTimeInterval avgTime = _totalWSTransactionTimeInterval / _webServiceTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:avgTime]
+                          forKey:@"Web Service Avg. Transaction Time"];
+  } else {
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Web Service Avg. Transaction Time"];
+  }
+  
+  // Average and moving average idle time
+  if (_movingAverageTransactionsCount > 0) {
+    NSTimeInterval avgIdle = _totalIdleTimeInterval / _movingAverageTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:avgIdle]
+                          forKey:@"Avg. Idle Time"];
+    
+    NSTimeInterval movingIdle = _movingIdleTimeInterval / _movingAverageTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:movingIdle]
+                          forKey:@"Moving Avg. Idle Time"];
+  } else {
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Avg. Idle Time"];
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Moving Avg. Idle Time"];
+  }
+  
+  // Average and moving average transaction time
+  if (_movingAverageTransactionsCount > 0) {
+    NSTimeInterval avgTrans = _totalTransactionTimeInterval / _movingAverageTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:avgTrans]
+                          forKey:@"Avg. Transaction Time"];
+    
+    NSTimeInterval movingTrans = _movingTransactionTimeInterval / _movingAverageTransactionsCount;
+    [transactionsDict setObject:[NSNumber numberWithDouble:movingTrans]
+                          forKey:@"Moving Avg. Transaction Time"];
+  } else {
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Avg. Transaction Time"];
+    [transactionsDict setObject:[NSNumber numberWithDouble:0]
+                          forKey:@"Moving Avg. Transaction Time"];
+  }
+  
+  [statDict setObject:transactionsDict forKey:@"Transactions"];
+  
+  // Sessions
+  NSMutableDictionary *sessionsDict = [NSMutableDictionary dictionary];
+  
+  [sessionsDict setObject:GSWIntToNSString(_sessionsCount)
+                    forKey:@"Total Sessions Created"];
+  
+  int activeSessionsCount = [[GSWApplication application] _activeSessionsCount];
+  [sessionsDict setObject:GSWIntToNSString(activeSessionsCount)
+                    forKey:@"Current Active Sessions"];
+  
+  [sessionsDict setObject:GSWIntToNSString(_maxActiveSessionsCount)
+                    forKey:@"Peak Active Sessions"];
+  
+  if (_maxActiveSessionsDate != nil) {
+    [sessionsDict setObject:[self _stringFromDate:_maxActiveSessionsDate]
+                      forKey:@"Peak Active Sessions Date"];
+  } else {
+    [sessionsDict setObject:[self _stringFromDate:[NSDate date]]
+                      forKey:@"Peak Active Sessions Date"];
+  }
+  
+  // Session rates
+  if (timeSinceLastStats > 0) {
+    double sessionRate = (_sessionsCount - _lastStatsSessionsCount) / timeSinceLastStats;
+    [sessionsDict setObject:[NSNumber numberWithDouble:sessionRate]
+                      forKey:@"Session Rate"];
+  } else {
+    [sessionsDict setObject:[NSNumber numberWithDouble:0]
+                      forKey:@"Session Rate"];
+  }
+  
+  // Average session life
+  [sessionsDict setObject:[NSNumber numberWithDouble:_averageSessionLife]
+                    forKey:@"Avg. Session Life"];
+  
+  [sessionsDict setObject:[NSNumber numberWithDouble:_movingAverageSessionLife]
+                    forKey:@"Moving Avg. Session Life"];
+  
+  [sessionsDict setObject:GSWIntToNSString(_sessionMovingAverageSampleCount)
+                    forKey:@"Sample Size For Moving Avg."];
+  
+  // Average requests per session
+  [sessionsDict setObject:[NSNumber numberWithDouble:_averageRequestsPerSession]
+                    forKey:@"Avg. Transactions Per Session"];
+  
+  [sessionsDict setObject:[NSNumber numberWithDouble:_movingAverageRequestsPerSession]
+                    forKey:@"Moving Avg. Transactions Per Session"];
+  
+  // Memory usage
+  [sessionsDict setObject:[self _averageSessionMemory]
+                    forKey:@"Avg. Memory Per Session"];
+  
+  [statDict setObject:sessionsDict forKey:@"Sessions"];
+  
+  // Memory
+  [statDict setObject:[self _memoryUsage] forKey:@"Memory"];
+  
   return statDict;
 };
 
@@ -258,26 +378,65 @@
   NSDate* sessionBirthDate = nil;
   NSTimeInterval sessionTimeOut = 0;
   int sessionRequestCounter = 0;
-  //OK
-  activeSessionsCount=[GSWApp _activeSessionsCount];
-  statistics=[aSession statistics];
-  sessionBirthDate=nil;
-  sessionTimeOut=0;
-  sessionRequestCounter=0;
+  
+  activeSessionsCount = [[GSWApplication application] _activeSessionsCount];
+  statistics = [aSession statistics];
+  sessionBirthDate = [aSession _birthDate];
+  sessionTimeOut = [aSession timeOut];
+  sessionRequestCounter = [aSession _requestCounter];
+  
+  // Store last session statistics
+  if (statistics) {
+    _lastSessionStatistics = [statistics retain];
+    _lastSessionStatisticsDate = [NSDate date];
+  }
+  
+  // Update paths statistics
   [self _updatePathsStatisticsWithPaths:statistics];
-  sessionBirthDate=[aSession _birthDate];
-  sessionTimeOut=[aSession timeOut];
-  sessionRequestCounter=[aSession _requestCounter];
-
-  /* The persistent per-session history these figures were meant to feed
-     was never written; until it is, report them on the debug channel so
-     session churn and timeouts can be observed. Compiles away unless the
-     "statistics" debug key is enabled. */
+  
+  // Calculate session life
+  NSTimeInterval sessionLife = [[NSDate date] timeIntervalSinceReferenceDate] - [sessionBirthDate timeIntervalSinceReferenceDate];
+  if (sessionTimeOut > 0) {
+    sessionLife = MIN(sessionLife, sessionTimeOut);
+  }
+  
+  // Update averages
+  int sessionCount = _sessionsCount - 1;
+  if (sessionCount > 0) {
+    _averageSessionLife = ((_averageSessionLife * sessionCount) + sessionLife) / (sessionCount + 1);
+    _averageRequestsPerSession = ((_averageRequestsPerSession * sessionCount) + sessionRequestCounter) / (sessionCount + 1);
+  } else {
+    _averageSessionLife = sessionLife;
+    _averageRequestsPerSession = sessionRequestCounter;
+  }
+  
+  // Update moving average
+  if (_sessionMovingAverageSampleCount > 0) {
+    if (_movingAverageSessionsCount > 0) {
+      _movingAverageSessionLife = ((_movingAverageSessionLife * (_movingAverageSessionsCount - 1)) + sessionLife) / (double)_movingAverageSessionsCount;
+      _movingAverageRequestsPerSession = (((_movingAverageRequestsPerSession * (_movingAverageSessionsCount - 1)) + sessionRequestCounter) / (double)_movingAverageSessionsCount);
+    } else {
+      _movingAverageSessionLife = sessionLife;
+      _movingAverageRequestsPerSession = sessionRequestCounter;
+    }
+    
+    _movingAverageSessionsCount++;
+  }
+  
+  // Update session count
+  _sessionsCount++;
+  
+  // Update active sessions count
+  activeSessionsCount = [[GSWApplication application] _activeSessionsCount];
+  _maxActiveSessionsCount = MAX(_maxActiveSessionsCount, activeSessionsCount);
+  _maxActiveSessionsDate = [NSDate date];
+  
+  // Log session termination
   NSDebugMLLog(@"statistics",
                @"session terminating: active=%d birth=%@ timeout=%.0f "
                @"requests=%d",
                activeSessionsCount,
-               (sessionBirthDate!=nil)?sessionBirthDate:(id)@"(none)",
+               (sessionBirthDate != nil) ? sessionBirthDate : @"(none)",
                sessionTimeOut,
                sessionRequestCounter);
 };
@@ -764,59 +923,40 @@
 //--------------------------------------------------------------------
 -(NSDictionary*)_memoryUsage
 {
-  struct rusage rusageStruct;
-  int i=0;
-//Use NSRealMemoryAvailable ??
-  for(i=0;i<2;i++)
-    {
-      memset(&rusageStruct,0,sizeof(rusageStruct));
-      if (getrusage(i>0 ? RUSAGE_CHILDREN : RUSAGE_SELF,&rusageStruct)!=0)
-        {
-//          LOGError(@"getrusage faled %d",errno);
-        }
-      else
-        {
-//          NSTimeInterval userTime=NSTimeIntervalFromTimeVal(&rusageStruct.ru_utime);
-//          NSTimeInterval systemTime=NSTimeIntervalFromTimeVal(&rusageStruct.ru_stime);
-        };
-    };
+  struct rusage rusage;
+  memset(&rusage, 0, sizeof(rusage));
   
-  //{Committed = 14184448; Reserved = 19025920; }
-/*
- sysinfo(struct sysinfo *info);
-CONFORMING TO
-       This function is Linux-specific, and should not be used in
-       programs intended to be portable.
-
-DESCRIPTION
-       sysinfo returns information in the following structure:
-
-              struct sysinfo {
-                   long uptime;              // Seconds since boot 
-                   unsigned long loads[3];   // 1, 5, and 15 minute load average
-s 
-                   unsigned long totalram;   // Total usable main memory size 
-                   unsigned long freeram;    // Available memory size 
-                   unsigned long sharedram;  // Amount of shared memory 
-                   unsigned long bufferram;  // Memory used by buffers 
-                   unsigned long totalswap;  // Total swap space size 
-                   unsigned long freeswap;   // swap space still available 
-                   unsigned short procs;     // Number of current processes 
-                   char _f[22];              // Pads structure to 64 bytes 
-              };
-*/
-
-
-  [self notImplemented: _cmd];	//TODOFN
-  return nil;
-};
+  getrusage(RUSAGE_SELF, &rusage);
+  
+  NSMutableDictionary *memory = [NSMutableDictionary dictionary];
+  
+  // Add RSS (Resident Set Size)
+  [memory setObject:[NSNumber numberWithLong:rusage.ru_maxrss]
+            forKey:@"Resident Set Size"];
+  
+  return memory;
+}
 
 //--------------------------------------------------------------------
--(id)_averageSessionMemory
+-(NSDictionary*)_averageSessionMemory
 {
-  [self notImplemented: _cmd];	//TODOFN
-  return nil;
-};
+  if (_sessionsCount == 0) {
+    return [NSMutableDictionary dictionary];
+  }
+  
+  struct rusage rusage;
+  memset(&rusage, 0, sizeof(rusage));
+  
+  getrusage(RUSAGE_SELF, &rusage);
+  
+  NSUInteger memoryPerSession = rusage.ru_maxrss / _sessionsCount;
+  
+  NSMutableDictionary *avg = [NSMutableDictionary dictionary];
+  [avg setObject:[NSNumber numberWithLong:memoryPerSession]
+        forKey:@"Resident Set Size"];
+  
+  return avg;
+}
 
 //--------------------------------------------------------------------
 -(double)_movingAverageSessionLife
@@ -949,6 +1089,6 @@ s
   return nil;
 };
 
+
+//--------------------------------------------------------------------
 @end
-
-

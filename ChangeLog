@@ -1,3 +1,86 @@
+2026-12-20  David Wetzel <dave@turbocat.de>
+    * .clang-format
+      new file, clang-format configuration derived from the GNUstep style
+    * AGENTS.md
+      add memory management, WO component structure and application
+      architecture sections
+    * GSWAdaptors/Apache/AGENTS.md
+      new file, note that the Apache adaptor directory is outdated
+    * GSWTaskD/GSWTaskD_Architecture.md
+      new file, architecture documentation
+    * GSWTaskD/AGENTS.md
+      update instance identity, WOMP registration and REST API documentation
+    * GSWTaskD/Sources/HTTPStatusCodes.h
+      new file, named HTTP status code constants
+    * GSWTaskD/Sources/GNUmakefile
+      add HTTPStatusCodes.h to the build
+    * GSWTaskD/Sources/GSWTaskdApplication.h, GSWTaskdApplication.m
+      add monitor accessor, start statistics polling, use named status
+      constants, fix memory management in connection handling
+    * GSWTaskD/Sources/main.m
+      parse --statistics-interval and --logdir command-line arguments
+    * GSWTaskD/Sources/GSWLocalMonitor.h, GSWLocalMonitor.m
+      use NSRecursiveLock, look up instances by host and port, poll
+      statistics over WOMP, fix task lifecycle in start/stop/kill/restart,
+      copy parent environment to child tasks
+    * GSWTaskD/Sources/GSWTaskdRequestHandler.h, GSWTaskdRequestHandler.m
+      add sendResponse:withStatusCode:, close connection after sending
+    * GSWTaskD/Sources/GSWTaskdWOMPHandler.m
+      parse command and parameters from the request path
+    * GSWTaskD/Sources/GSWTaskdRESTHandler.m
+      return JSON responses with ISO8601 GMT dates, use named status
+      constants, document status-code logic for launch/terminate/restart/kill
+    * GSWTaskD/Sources/AppInstance.m
+      add debug logging to initializer
+    * GSWTaskD/test_gswtaskd.sh
+      rewrite to check server availability with curl before running tests
+    * GSWTaskD/quick_test.sh, GSWTaskD/run_tests.sh,
+      GSWTaskD/test_verbose_output.sh, GSWTaskD/test_config.json
+      new files, test scripts and configuration
+    * GSWeb/AGENTS.md
+      new file, development notes for the GSWeb library
+    * GSWeb/GSWAdminAction.m
+      take command and parameters from the query string instead of a JSON
+      request body, convert dates to ISO8601 strings in statistics replies
+    * GSWeb/GSWApplication.m
+      remove NSLog debug output
+    * GSWeb/GSWComponent.m
+      use "noid" as element id when none is given
+    * GSWeb/GSWComponentReference.h, GSWComponentReference.m
+      reformat to GNUstep style
+    * GSWeb/GSWConstants.h, GSWConstants.m
+      add Date, Last-Modified, ETag and Cache-Control header constants
+    * GSWeb/GSWHTTPIO.m
+      compress streamed responses with gzip when the client supports it,
+      handle EINTR and timeouts in readDataLine
+    * GSWeb/GSWLifebeatThread.m
+      remove NSLog debug output
+    * GSWeb/GSWResourceManager.m
+      remove NSLog debug output
+    * GSWeb/GSWResourceURL.m
+      add private interface declaration for _imageURL:
+    * GSWeb/GSWResponse.h, GSWResponse.m
+      add _contentData and _shouldCompressContentForRequest:, decide
+      compression from the content type and the browser Accept-Encoding
+    * GSWeb/GSWSession.m
+      add _lifeInMillis
+    * GSWeb/GSWStatisticsStore.h, GSWStatisticsStore.m
+      track last session statistics, report transactions, sessions, pages
+      and memory usage, format dates as ISO8601 GMT
+    * GSWeb/GSWTemporaryElement.m
+      remove NSLog debug output
+    * GSWeb/GSWWebServerResourcesRequestHandler.m
+      handle conditional requests (If-None-Match, If-Modified-Since) with
+      304 responses, send ETag/Cache-Control/Date/Last-Modified headers,
+      look up resources in framework bundles with path-traversal checks
+    * GSWeb/GSWWorkerThread.m
+      change max socket idle time to 30 seconds, fix timeout computation
+    * GSWeb/NSData+Compress.m
+      rewrite deflate as single-pass gzip with proper header and trailer
+    * Tests/gsweb/GSWDictionary/GNUmakefile,
+      Tests/gsweb/WebSocketFrameCodec/GNUmakefile
+      include gsweb_wo.make from the source tree
+
 2026-12-10  David Wetzel <dave@turbocat.de>
     * GSWTaskD/Sources/GSWTaskdRequestHandler.h, GSWTaskdRequestHandler.m
       new files, base class for protocol handlers with shared HTTP response generation

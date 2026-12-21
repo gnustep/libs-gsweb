@@ -24,7 +24,7 @@
 
 include $(GNUSTEP_MAKEFILES)/common.make
 
-include $(GNUSTEP_MAKEFILES)/Auxiliary/gsweb_wo.make
+include ../../../gsweb_wo.make
 
 ADDITIONAL_INCLUDE_DIRS+=-I$(GNUSTEP_MAKEFILES)/TestFramework
 

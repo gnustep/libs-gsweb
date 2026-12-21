@@ -173,6 +173,10 @@ GSWEB_EXPORT NSString* GSWHTTPHeader_Upgrade;
 GSWEB_EXPORT NSString* GSWHTTPHeader_WebSocketKey;
 GSWEB_EXPORT NSString* GSWHTTPHeader_WebSocketVersion;
 GSWEB_EXPORT NSString* GSWHTTPHeader_WebSocketProtocol;
+GSWEB_EXPORT NSString* GSWHTTPHeader_Date;
+GSWEB_EXPORT NSString* GSWHTTPHeader_LastModified;
+GSWEB_EXPORT NSString* GSWHTTPHeader_ETag;
+GSWEB_EXPORT NSString* GSWHTTPHeader_CacheControl;
 
 GSWEB_EXPORT NSString* GSWHTTPHeader_Response_OK;
 GSWEB_EXPORT NSString* GSWHTTPHeader_Response_HeaderLineEnd[2];

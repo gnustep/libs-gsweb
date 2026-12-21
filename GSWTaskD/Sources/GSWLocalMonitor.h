@@ -37,7 +37,7 @@
 @interface GSWLocalMonitor : NSObject
 {
     NSMutableArray *_instances;
-    NSLock *_instancesLock;
+    NSRecursiveLock *_instancesLock;
     
     NSString *_logDirectory;
     
@@ -94,7 +94,7 @@
 /**
  * Get an instance by name and port.
  */
-- (AppInstance *)instanceForName:(NSString *)appName port:(NSString *)port;
+- (AppInstance *)instanceForHost:(NSString *)host port:(NSString *)port;
 
 /**
  * Get all managed instances.
@@ -107,6 +107,16 @@
 - (NSDictionary *)sendCommand:(NSString *)command
                      toInstance:(NSString *)appName
                        withArgs:(NSArray *)args;
+
+/**
+ * Set the statistics polling interval in seconds.
+ */
+- (void)setStatisticsInterval:(int)seconds;
+
+/**
+ * Get the statistics polling interval.
+ */
+- (int)statisticsInterval;
 
 /**
  * Start statistics polling timer.
@@ -132,5 +142,15 @@
  * Redirect output to log file for an instance.
  */
 - (void)redirectOutputToLog:(AppInstance *)instance;
+
+/**
+  * Log an informational message.
+  */
+- (void)logMessage:(NSString *)message;
+
+/**
+  * Log an error message.
+  */
+- (void)logError:(NSString *)error;
 
 @end

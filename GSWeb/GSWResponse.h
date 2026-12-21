@@ -108,6 +108,8 @@ escapingHTMLAttributeValue:(BOOL)escape;
 -(BOOL)_hasStreamedContent;
 -(unsigned long)_streamedContentLength;
 -(NSData*)_readNextChunk;
+-(NSData*)_contentData;
+-(BOOL)_shouldCompressContentForRequest:(GSWRequest*)request;
 
 //NDFN
 //Last cHance Response

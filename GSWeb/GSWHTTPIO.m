@@ -22,6 +22,7 @@
  Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  **/
 
+#include "config.h"
 #include "GSWHTTPIO.h"
 #include <Foundation/NSString.h>
 #include <Foundation/NSFileHandle.h>
@@ -31,6 +32,10 @@
 #include <Foundation/NSException.h>
 #include <Foundation/NSDictionary.h>
 #include <Foundation/Foundation.h>
+
+#ifdef HAVE_LIBZ
+#include "NSData+Compress.h"
+#endif
 
 #include "GSWDefines.h"
 #include "GSWConstants.h"
@@ -49,6 +54,9 @@
 #include <string.h>
 
 #define READ_SIZE 2048
+
+static const NSUInteger GSWStreamCompressionMinSize = 150;
+static const NSUInteger GSWStreamCompressionMaxSize = 1048576; // 1MB
 
 static NSString *URIResponseString = @" GNUstep Web\r\n";
 static NSString *CONTENT_LENGTHCOLON = @"Content-Length: ";
@@ -104,23 +112,40 @@ static BOOL      _alwaysAppendContentLength = YES;
   int   fileDescriptor = [self fileDescriptor];
   
   d = [NSMutableData dataWithCapacity: READ_SIZE];
-  do {
+  while (YES) {
     got = recv(fileDescriptor, &buf[pos], 1, 0);
-    if (got > 0) {
-      if (buf[pos] != 0xd) {           // CR
-        if (buf[pos] == 0xa) {         // NL
-           break;
-        }
-        pos++;
+    if (got < 0) {
+      if (errno == EINTR) {
+        /* A signal interrupted the read before any data was consumed.
+           This is not an error; retry the read. */
+        continue;
       }
-    } else if (got < 0) {
-      [NSException raise: NSFileHandleOperationException
-                  format: @"unable to read from descriptor - %@",
-       [NSError _last]];
+      /* Any other negative return (e.g. EAGAIN from the SO_RCVTIMEO
+         timeout, or ECONNABORTED) ends the read. An EAGAIN timeout is
+         a normal "no request" condition: the client opened the
+         connection but has not sent anything (e.g. a browser
+         preconnect, or an idle connection). Return what we have read
+         so far (empty if nothing), which the callers treat as "no
+         request". */
+      break;
     }
-  } while ((got > 0) && (pos < READ_SIZE));
+    if (got == 0) {
+      /* The peer closed the connection (EOF). */
+      break;
+    }
+    /* got > 0: a byte was read into buf[pos]. */
+    if (buf[pos] == 0xa) {            // NL ends the line
+      break;
+    }
+    if (buf[pos] != 0xd) {           // CR is a line terminator, not data
+      pos++;
+    }
+    if (pos >= READ_SIZE) {
+      break;
+    }
+  }
   
-  if (pos>0) {
+  if (pos > 0) {
     [d appendBytes: buf length: pos];
   }
   return d;
@@ -240,10 +265,45 @@ void _sendMessage(GSWResponse * message,
   int  contentLength = 0;
   //BOOL keepAlive = NO;
   BOOL requestIsHead = NO;
+  NSData *compressedContent = nil;
 
   if (message) {
     if ([message _hasStreamedContent]) {
       contentLength = [message _streamedContentLength];
+      // Check if we should compress the file
+      if ((contentLength >= GSWStreamCompressionMinSize) && 
+          (contentLength < GSWStreamCompressionMaxSize)) {
+        #ifdef HAVE_LIBZ
+        // Check if the message should be compressed for this request
+        if ([message _shouldCompressContentForRequest:request]) {
+          // Read entire file and compress
+          NSMutableData *rawData = [NSMutableData data];
+          NSData *chunk;
+          BOOL done = NO;
+          while (done == NO) {
+            NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
+            chunk = [message _readNextChunk];
+            if (chunk == nil) {
+              done = YES;
+            } else {
+              [rawData appendData:chunk];
+            }
+            [pool release];
+          }
+          
+          if ([rawData length] > 0) {
+            compressedContent = [rawData deflate];
+            if (compressedContent) {
+              contentLength = [compressedContent length];
+            } else {
+              // Compression failed, use raw data
+              compressedContent = rawData;
+              contentLength = [compressedContent length];
+            }
+          }
+        }
+        #endif
+      }
     } else {
       contentLength = [message _contentLength];
     }
@@ -257,6 +317,13 @@ void _sendMessage(GSWResponse * message,
     }
     */
     requestIsHead = [[request method] isEqualToString:HEAD];
+  }
+  
+  // If we compressed, update headers
+  if (compressedContent) {
+    [message setHeader:@"gzip" forKey:GSWHTTPHeader_ContentEncoding];
+    [message setHeader:GSWIntToNSString(contentLength) 
+               forKey:GSWHTTPHeader_ContentLength];
   }
   
   [headers appendString:GSWIntToNSString([message status])];
@@ -286,12 +353,23 @@ void _sendMessage(GSWResponse * message,
   
   if (((requestIsHead == NO) && (contentLength > 0)) && 
       ([message status] != 304)) {    
-    if ([message _hasStreamedContent]) {
+    if (compressedContent) {
+      // Write compressed content
+      [fh writeData: compressedContent];
+    } else if ([message _hasStreamedContent]) {
       // Stream from file handle in chunks
       NSData* chunk;
-      while ((chunk = [message _readNextChunk]) != nil) {
-        [fh writeData: chunk];
-      }
+        BOOL done = NO;
+        while (done == NO) {
+          NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
+          chunk = [message _readNextChunk];
+          if (chunk == nil) {
+            done = YES;
+          } else {
+            [fh writeData: chunk];
+          }
+          [pool release];
+        }
     } else {
       [fh writeData: [message content]];    
     }

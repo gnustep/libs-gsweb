@@ -19,7 +19,8 @@ GSWTaskD_HEADER_FILES = \
 	GSWTaskdWOMPHandler.h \
 	GSWTaskdRESTHandler.h \
 	GSWTaskDConfig.h \
-	AppInstance.h
+	AppInstance.h \
+	HTTPStatusCodes.h
 
 GSWTaskD_TOOL_LIBS = \
 	-lgnustep-base

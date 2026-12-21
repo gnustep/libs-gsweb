@@ -89,7 +89,7 @@ static NSString *REQUEST_ID = @"x-webobjects-request-id";
     _mtAdaptor = (GSWDefaultAdaptor*)adaptor;
     ASSIGN(_serverSocket,stream);
     _keepAlive=NO;
-    _maxSocketIdleTime=900; // 300 ms
+    _maxSocketIdleTime=30000; // 30 s, expressed in milliseconds
     _isMultiThreadEnabled = [adaptor isMultiThreadEnabled];
     
     if (_isMultiThreadEnabled) {
@@ -160,9 +160,9 @@ static NSString *REQUEST_ID = @"x-webobjects-request-id";
   }
   
   _errorOnRead = NO;
-  // _maxSocketIdleTime is milisecs!
-  timeout.tv_sec = 0;
-  timeout.tv_usec = _maxSocketIdleTime * 1000;
+  // _maxSocketIdleTime is in milliseconds.
+  timeout.tv_sec = _maxSocketIdleTime / 1000;
+  timeout.tv_usec = (_maxSocketIdleTime % 1000) * 1000;
   
   NS_DURING {
     setsockopt([_serverSocket fileDescriptor], SOL_SOCKET, SO_RCVTIMEO, &timeout,sizeof(timeout));

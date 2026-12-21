@@ -313,9 +313,6 @@ May raise exception if element can't be created
             }
 
           // Create element
-          NSLog(@"%s: elementType:%@ name:%@ template:%@ languages:%@",
-                __PRETTY_FUNCTION__, elementType, name, template, languages);
-
           element =
             [GSWApp dynamicElementWithName:elementType // Important: Using name
                                                        // here will break it.

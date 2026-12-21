@@ -73,114 +73,95 @@
       return response;
     }
   
-  // Parse JSON command from request body
-  NSDictionary* commandDict=[self _commandFromRequest:request];
+  // Extract command from query string
+  NSString* command=[request stringFormValueForKey:@"command"];
   
-  if (!commandDict)
+  // Fallback to URL path
+  if (!command || [command length]==0)
     {
-      response=[self _errorResponse:@"Invalid command JSON in request"];
+      NSString* path=[request uri];
+      NSArray* components=[path componentsSeparatedByString:@"/"];
+      if ([components count] >= 3)
+        {
+          command=components[2];
+        }
+    }
+  
+  if (!command || [command length]==0)
+    {
+      response=[self _errorResponse:@"Missing command parameter"];
       return response;
     }
   
-  // Get command and command arguments
-  NSString* command=[commandDict objectForKey:@"command"];
-  NSDictionary* commandParams=[commandDict objectForKey:@"commandInstance"];
+  command=[command lowercaseString];
   
-  if (!command)
+  // Handle commands
+  if ([command isEqual:@"accept"])
     {
-      response=[self _errorResponse:@"Missing 'command' key in JSON"];
-      return response;
+      [GSWApp refuseNewSessions:NO];
+      
+      NSMutableDictionary* successDict=[NSMutableDictionary dictionary];
+      [successDict setObject:[NSNumber numberWithBool:YES] forKey:@"success"];
+      
+      NSMutableDictionary* replyDict=[NSMutableDictionary dictionary];
+      [replyDict setObject:successDict forKey:@"commandInstanceResponse"];
+      
+      response=[self _replyWithJSON:replyDict];
     }
-  
-  if (!commandParams)
+  else if ([command isEqual:@"refuse"])
     {
-      response=[self _errorResponse:@"Missing 'commandInstance' key in JSON"];
-      return response;
+      [GSWApp refuseNewSessions:YES];
+      
+      NSMutableDictionary* successDict=[NSMutableDictionary dictionary];
+      [successDict setObject:[NSNumber numberWithBool:YES] forKey:@"success"];
+      
+      NSMutableDictionary* replyDict=[NSMutableDictionary dictionary];
+      [replyDict setObject:successDict forKey:@"commandInstanceResponse"];
+      
+      response=[self _replyWithJSON:replyDict];
     }
-  
-  // Get client dictionary from commandInstance
-  NSDictionary* clientDict=[commandDict objectForKey:@"commandInstance"];
-  
-  if (!clientDict)
+  else if ([command isEqual:@"terminate"])
     {
-      response=[self _errorResponse:@"Missing 'commandInstance' dict in JSON"];
-      return response;
+      [GSWApp _terminateFromMonitor];
+      
+      NSMutableDictionary* successDict=[NSMutableDictionary dictionary];
+      [successDict setObject:[NSNumber numberWithBool:YES] forKey:@"success"];
+      
+      NSMutableDictionary* replyDict=[NSMutableDictionary dictionary];
+      [replyDict setObject:successDict forKey:@"commandInstanceResponse"];
+      
+      response=[self _replyWithJSON:replyDict];
     }
-  
-  // Extract client arguments (name, port, host)
-  NSString* clientName=[clientDict objectForKey:@"name"];
-  NSString* clientPortString=[clientDict objectForKey:@"port"];
-  NSString* clientHost=[clientDict objectForKey:@"host"];
-  NSString* baseURL=[clientDict objectForKey:@"base"];
-  
-  // Default base URL if none provided
-  if (!baseURL || [baseURL length]==0) {
-    baseURL=@"/";
-  }
-  
-  // Create client dictionary for sending back to client
-  NSMutableDictionary* clientResponse=[NSMutableDictionary dictionary];
-  
-  // Set response keys
-  [clientResponse setObject:clientName forKey:@"name"];
-  [clientResponse setObject:clientPortString forKey:@"port"];
-  [clientResponse setObject:clientHost forKey:@"host"];
-  [clientResponse setObject:baseURL forKey:@"base"];
-  
-  // Handle the actual command
-  if ([command isEqual:@"REFUSE"]) {
-    // Set minimum active sessions count if provided
-    NSNumber* minSessions = [clientDict objectForKey:@"minimumActiveSessionsCount"];
-    if (minSessions) {
-      [GSWApp setMinimumActiveSessionsCount:[minSessions intValue]];
+  else if ([command isEqual:@"statistics"])
+    {
+      // Return statistics
+      NSDictionary* stats = [GSWApp statistics];
+      
+      // Convert NSDate objects to ISO8601 strings for JSON serialization
+      NSMutableDictionary* statsDict=[NSMutableDictionary dictionary];
+      for (NSString* key in [stats keyEnumerator]) {
+        id value=[stats objectForKey:key];
+        if ([value isKindOfClass:[NSDate class]]) {
+          NSDateFormatter* dateFormat=[[NSDateFormatter alloc] init];
+          [dateFormat setTimeZone:[NSTimeZone timeZoneWithName:@"GMT"]];
+          [dateFormat setDateFormat:@"yyyy'-'MM'-'dd'T'HH':'mm':'ss'Z'"];
+          NSString* dateStr=[dateFormat stringFromDate:value];
+          [dateFormat release];
+          [statsDict setObject:dateStr forKey:key];
+        } else {
+          [statsDict setObject:value forKey:key];
+        }
+      }
+      
+      NSMutableDictionary* replyDict=[NSMutableDictionary dictionary];
+      [replyDict setObject:statsDict forKey:@"queryInstanceResponse"];
+      
+      response=[self _replyWithJSON:replyDict];
     }
-    [GSWApp refuseNewSessions:YES];
-    
-    NSMutableDictionary* successDict=[NSMutableDictionary dictionary];
-    [successDict setObject:[NSNumber numberWithBool:YES] forKey:@"success"];
-    [clientResponse setObject:successDict forKey:@"commandInstanceResponse"];
-    
-  } else if ([command isEqual:@"ACCEPT"]) {
-    [GSWApp refuseNewSessions:NO];
-    
-    NSMutableDictionary* successDict=[NSMutableDictionary dictionary];
-    [successDict setObject:[NSNumber numberWithBool:YES] forKey:@"success"];
-    [clientResponse setObject:successDict forKey:@"commandInstanceResponse"];
-    
-  } else if ([command isEqual:@"TERMINATE"]) {
-    [GSWApp _terminateFromMonitor];
-    
-    NSMutableDictionary* successDict=[NSMutableDictionary dictionary];
-    [successDict setObject:[NSNumber numberWithBool:YES] forKey:@"success"];
-    [clientResponse setObject:successDict forKey:@"commandInstanceResponse"];
-    
-  } else if ([command isEqual:@"STATISTICS"]) {
-    // Return statistics
-    NSDictionary* stats = [GSWApp statistics];
-    [clientResponse setObject:stats forKey:@"queryInstanceResponse"];
-    
-  } else {
-    // Unknown command
-    NSMutableDictionary* errorDict=[NSMutableDictionary dictionary];
-    [errorDict setObject:[NSNumber numberWithBool:NO] forKey:@"success"];
-    [errorDict setObject:[NSString stringWithFormat:@"Invalid Command: %@", command] forKey:@"errorMessage"];
-    [clientResponse setObject:errorDict forKey:@"commandInstanceResponse"];
-  }
-  
-  // Create reply dictionary
-  NSMutableDictionary* replyDict=[NSMutableDictionary dictionary];
-  [replyDict setObject:clientResponse forKey:@"clientResponse"];
-  
-  // Create and return response object
-  response=[self _replyWithJSON:replyDict];
-  
-  // Set appropriate status code based on command success
-  if ([command isEqual:@"REFUSE"] || [command isEqual:@"ACCEPT"] || 
-      [command isEqual:@"TERMINATE"] || [command isEqual:@"STATISTICS"]) {
-    [response setStatus:200];
-  } else {
-    [response setStatus:400];
-  }
+  else
+    {
+      response=[self _errorResponse:@"Invalid command"];
+    }
   
   return response;
 }
@@ -208,21 +189,6 @@
   }
   
   return isLocal;
-}
-
-//--------------------------------------------------------------------
--(NSDictionary*)_commandFromRequest:(GSWRequest*)request
-{
-  NSData* body=[request content];
-  NSDictionary* dict=nil;
-  
-  if (body) {
-    dict=[NSJSONSerialization JSONObjectWithData:body
-                                         options:0
-                                           error:nil];
-  }
-  
-  return dict;
 }
 
 //--------------------------------------------------------------------

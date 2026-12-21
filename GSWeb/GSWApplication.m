@@ -610,9 +610,6 @@ GSWApplicationMain(NSString *applicationClassName, int argc, const char *argv[])
 
   resourceRequestHandlerKey = [[self class] resourceRequestHandlerKey];
 
-  NSLog(@"GSWApplication: Registering resource request handler with key '%@'",
-        resourceRequestHandlerKey);
-
   // DirectAction Handler
   directActionRequestHandler
     = (GSWDirectActionRequestHandler *) [GSWDirectActionRequestHandler handler];
@@ -681,16 +678,10 @@ GSWApplicationMain(NSString *applicationClassName, int argc, const char *argv[])
       // WebServerResources handler
       NSString *webServerResourcesKey =
         [[self class] resourceRequestHandlerKey];
-      NSLog(@"GSWApplication: Registering GSWWebServerResourcesRequestHandler "
-            @"for key '%@'",
-            webServerResourcesKey);
       GSWWebServerResourcesRequestHandler *webServerResourcesHandler =
         [GSWWebServerResourcesRequestHandler handler];
       [self registerRequestHandler:webServerResourcesHandler
                             forKey:webServerResourcesKey];
-      NSLog(
-        @"GSWApplication: WebServerResources handler registered for key '%@'",
-        webServerResourcesKey);
     };
 
   // WebSocket Handler
@@ -2921,7 +2912,7 @@ to another instance **/
 - (bycopy NSDictionary *)statistics
 {
   return [[[[self statisticsStore] statistics] copy] autorelease];
-};
+}
 
 // statisticsStore
 - (GSWStatisticsStore *)statisticsStore
@@ -3049,7 +3040,6 @@ to another instance **/
 - (void)registerRequestHandler:(GSWRequestHandler *)handler
                         forKey:(NSString *)aKey
 {
-  NSLog(@"app handler:%@ (%@)", handler, aKey);
   [self lock];
   NS_DURING
   {
@@ -3097,9 +3087,6 @@ to another instance **/
 
   handler = [_requestHandlers objectForKey:aKey];
 
-  NSLog(@"GSWApplication: requestHandlerForKey: key='%@', handler='%@'", aKey,
-        handler);
-
   return handler;
 };
 
@@ -3111,13 +3098,8 @@ to another instance **/
   requestHandlerKey = [aRequest requestHandlerKey];
   if (!requestHandlerKey || [requestHandlerKey isEqualToString:@"wr"])
     {
-      NSLog(@"GSWApplication: requestHandlerKey is nil request: '%@'",
-            aRequest);
     }
-  NSLog(@"GSWApplication: handlerForRequest: requestHandlerKey='%@'",
-        requestHandlerKey);
   handler = [self requestHandlerForKey:requestHandlerKey];
-  NSLog(@"GSWApplication: handlerForRequest: handler='%@'", handler);
 
   return handler;
 };

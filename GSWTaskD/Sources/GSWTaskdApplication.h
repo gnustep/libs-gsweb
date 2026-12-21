@@ -50,6 +50,11 @@
 }
 
 /**
+ * Get the local monitor
+ */
+- (GSWLocalMonitor *)monitor;
+
+/**
  * Initialize the application
  */
 - (id)init;

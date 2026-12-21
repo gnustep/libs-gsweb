@@ -1,0 +1,14 @@
+{
+  "password": "test123",
+  "applications": [
+    {
+      "name": "DynamicElements",
+      "instances": [
+        {
+          "id": 1,
+          "port": 8080
+        }
+      ]
+    }
+  ]
+}

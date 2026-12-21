@@ -58,6 +58,11 @@
 - (void)sendResponse:(NSString *)body;
 
 /**
+ * Send HTTP response with specific status code.
+ */
+- (void)sendResponse:(NSString *)body withStatusCode:(int)statusCode;
+
+/**
  * Send HTTP error response.
  */
 - (void)sendError:(int)statusCode message:(NSString *)message;
@@ -90,6 +95,6 @@
 /**
  * Log informational message.
  */
-- (void)logMessage:(NSString *)format, ...;
+- (void)logMessage:(NSString *)message;
 
 @end

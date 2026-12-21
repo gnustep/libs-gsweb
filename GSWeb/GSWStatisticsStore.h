@@ -76,7 +76,21 @@
   NSString* _password;
   NSMutableDictionary* _directActionStatistics;
   NSMutableDictionary* _webServiceStatistics;
-};
+  
+  // Last session tracking
+  NSDate* _lastSessionStatisticsDate;
+  NSTimeInterval _lastSessionLoadTime;
+  int _lastSessionRequests;
+  int _lastSessionTransactionsCount;
+  NSTimeInterval _lastSessionIdleTime;
+  NSTimeInterval _lastSessionActiveTime;
+  NSTimeInterval _lastSessionTransactionTime;
+  NSTimeInterval _lastSessionComponentTime;
+  NSTimeInterval _lastSessionServiceTime;
+  
+  // Date formatter for statistics
+  NSDateFormatter* _dateFormatter;
+}
 
 -(id)init;
 -(void)dealloc;
