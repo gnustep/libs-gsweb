@@ -84,3 +84,4 @@ Testing/DynamicElements/DynamicElements.gswa/
 obj/
 *.core
 *.framework
+GSWMonitor/Sources/GSWMonitor.gswa
