@@ -1,0 +1,58 @@
+NavPage: NavigationPage {
+}
+
+ErrorMessage: WOConditional {
+    condition = hasError;
+}
+
+ErrorMessageText: WOString {
+    value = errorMessage;
+}
+
+NoticeMessage: WOConditional {
+    condition = hasNotice;
+}
+
+NoticeMessageText: WOString {
+    value = noticeMessage;
+}
+
+HostsRepetition: WORepetition {
+    list = hosts;
+    item = currentHost;
+}
+
+HostName: WOString {
+    value = currentHost;
+}
+
+Availability: WOString {
+    value = availabilityForCurrentHost;
+}
+
+AddHostForm: WOForm {
+}
+
+NewHostField: WOTextField {
+    value = newHost;
+    name = "newHost";
+    size = 40;
+    autocomplete = "off";
+}
+
+AddHostButton: WOSubmitButton {
+    value = "Add Host";
+    action = addHost;
+}
+
+DeleteHostForm: WOForm {
+}
+
+InstanceCount: WOString {
+    value = instanceCountForCurrentHost;
+}
+
+DeleteButton: WOSubmitButton {
+    action = removeHost;
+    value = "Delete";
+}

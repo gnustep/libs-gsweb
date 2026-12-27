@@ -1,0 +1,197 @@
+/* GSWMonitor CSS */
+
+body {
+    font-family: Helvetica, Arial, Geneva, sans-serif;
+    font-size: 90%;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+h1, h2, h3, h4 {
+    margin: 0;
+    padding: 0;
+}
+
+ul {
+    margin: 5px;
+    padding: 0 0 0 20px;	
+}
+
+table, td, tr, th {
+    border-collapse: collapse;
+    font-size: 100%;
+}
+
+td, th {
+    padding: 4px;
+    border: 1px solid #666;
+}
+
+th {
+    background-color: #ccc;
+    color: #000;
+}
+
+td {
+    background-color: #fff;
+}
+
+.TotalsLabel {
+    font-weight: bold;
+    text-align: right;
+}
+
+.InlineField {
+    display: inline-block;
+    margin-right: 15px;
+    white-space: nowrap;
+}
+
+.InlineField label {
+    float: none;
+    width: auto;
+    display: inline;
+    padding-right: 4px;
+}
+
+.Box {
+    background-color: #eee;
+    padding: 10px 20px;
+    margin: 10px 0 20px 0;
+    overflow: hidden;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.LoginBox {
+    margin: 50px auto;
+    width: 350px;
+}
+
+.SectionHeading {
+    margin-bottom: 10px;
+}
+
+label {
+    float: left;
+    width: 80px;
+    text-align: right;
+    line-height: 20px;
+    padding-right: 10px;
+}
+
+.button_bar {
+    padding-top: 10px;
+    padding-left: 290px;
+    overflow: hidden;
+}
+
+.NavigationBox {
+    overflow: hidden;
+    padding-bottom: 0;
+}
+
+.NavigationBox h1 {
+    float: left;
+    margin: 0;
+    padding: 0;
+}
+
+.NavigationBox ul {
+    float: left;
+    margin: 15px 20px 0px 20px;
+    padding: 0;
+}
+
+.NavigationBox li {
+    list-style-type: none;
+    float: left;
+    text-align: center;
+}
+
+.NavigationTabs {
+}
+
+.NavigationTabs a {
+    float: left;
+    padding: 5px 10px;
+    margin: 0 2px;
+    border: 1px solid #666;
+    border-bottom: none;
+    color: #fff;
+    background-color: #666;
+    text-decoration: none;
+    font-weight: bold;
+    border-top-right-radius: 6px;
+    border-top-left-radius: 6px;
+}
+
+.Button {
+    display: inline-block;
+    padding: 4px 6px;
+    border: 1px solid #666;
+    text-decoration: none;
+    color: #fff;
+    font-size: 80%;
+    background-color: #999;
+    text-align: center;
+    border-radius: 6px;
+}
+
+.DeleteButton {
+    background-color: red;
+}
+
+.ConfigureButton {
+    background-color: #999;
+}
+
+.Notes {
+    margin-top: 10px;
+}
+
+.Notes li {
+    color: #666;
+    font-size: 90%;
+}
+
+.HostListBox {
+    overflow-x: auto;
+}
+
+.AddHostBox {
+    margin-top: 20px;
+}
+
+.error {
+    text-align: center;
+    color: red;
+    margin: 10px;
+    display: block;
+    font-weight: bold;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .NavigationBox ul {
+        margin: 10px 0 0 0;
+    }
+    
+    .NavigationBox li {
+        display: block;
+        float: none;
+        margin: 2px 0;
+    }
+    
+    .NavigationTabs a {
+        display: block;
+        border-radius: 0;
+        border: 1px solid #666;
+    }
+}

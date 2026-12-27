@@ -1,0 +1,88 @@
+NavPage: NavigationPage {
+}
+
+ErrorMessage: WOConditional {
+    condition = hasError;
+}
+
+ErrorMessageText: WOString {
+    value = errorMessage;
+}
+
+NoticeMessage: WOConditional {
+    condition = hasNotice;
+}
+
+NoticeMessageText: WOString {
+    value = noticeMessage;
+}
+
+ApplicationsRepetition: WORepetition {
+    list = applications;
+    item = currentApplication;
+}
+
+AppIsRunning: WOConditional {
+    condition = isRunningForCurrentApplication;
+}
+
+AppIsNOTRunning: WOConditional {
+    condition = isRunningForCurrentApplication;
+    negate = YES;
+}
+
+ApplicationNameLink: WOHyperlink {
+    action = appDetails;
+    string = currentApplication.name;
+}
+
+ApplicationName: WOString {
+    value = currentApplication.name;
+}
+
+RunningInstancesCount: WOString {
+    value = runningInstancesCountForCurrentApplication;
+}
+
+ConfiguredInstanceCount: WOString {
+    value = configuredInstancesCountForCurrentApplication;
+}
+
+ViewDetailsLink: WOHyperlink {
+    action = appDetails;
+}
+
+ConfigureLink: WOHyperlink {
+    action = configureApplication;
+}
+
+AddApplicationForm: WOForm {
+}
+
+ApplicationNameTextField: WOTextField {
+    value = newApplicationName;
+    name = "newApplicationName";
+    size = 40;
+    autocomplete = "off";
+}
+
+AddApplicationSubmitButton: WOSubmitButton {
+    value = "Add Application";
+    action = addApplication;
+}
+
+DeleteApplicationForm: WOForm {
+}
+
+DeleteButton: WOSubmitButton {
+    value = "Delete";
+    action = deleteApplication;
+}
+
+TotalsRunningInstanceCount: WOString {
+    value = totalInstancesRunning;
+}
+
+TotalsConfiguredInstanceCount: WOString {
+    value = totalInstancesConfigured;
+}

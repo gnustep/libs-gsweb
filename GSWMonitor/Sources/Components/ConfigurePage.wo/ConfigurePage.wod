@@ -1,0 +1,6 @@
+NavPage: NavigationPage {
+}
+
+CurrentApplicationName: WOString {
+    value = currentApplication.name;
+}

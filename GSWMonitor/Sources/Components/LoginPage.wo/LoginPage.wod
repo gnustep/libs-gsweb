@@ -1,0 +1,21 @@
+StyleSheetURL: WOResourceURL {
+    filename = "gswmonitor.css";
+}
+
+HasError: WOConditional {
+    condition = hasError;
+}
+
+ErrorText: WOString {
+    value = errorMessage;
+}
+
+LoginForm: WOForm {
+    href = loginURL;
+    method = "post";
+}
+
+UsernameField: WOTextField {
+    name = "username";
+    value = username;
+}

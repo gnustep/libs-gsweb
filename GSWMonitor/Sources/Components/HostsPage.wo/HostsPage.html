@@ -1,0 +1,49 @@
+<webobject name="NavPage">
+<webobject name="ErrorMessage">
+  <div class="error">
+    <webobject name="ErrorMessageText"></webobject>
+  </div>
+</webobject>
+<webobject name="NoticeMessage">
+  <div class="notice">
+    <webobject name="NoticeMessageText"></webobject>
+  </div>
+</webobject>
+<div class="Box HostListBox">
+<h2 class="SectionHeading">Hosts</h2>
+  <table>
+    <tr>
+      <th>Host</th>
+      <th>Available</th>
+      <th>Instances</th>
+      <th></th>
+    </tr>
+    <webobject name="HostsRepetition">
+      <tr>
+        <td><webobject name="HostName" /></td>
+        <td class="HostAvailability"><webobject name="Availability" /></td>
+        <td><webobject name = "InstanceCount" /></td>
+        <td>
+          <webobject name="DeleteHostForm">
+            <webobject name="DeleteButton"></webobject>
+          </webobject>
+        </td>
+      </tr>
+    </webobject>
+  </table>
+</div>
+<div class="Box AddHostBox">
+  <webobject name="AddHostForm">
+    Add Host: <webobject name="NewHostField"></webobject>
+    <webobject name="AddHostButton"></webobject>
+  </webobject>
+  <div class="Notes">
+  	<h4>Notes</h4>
+    <ul>
+    	<li>Hosts may be added as either hostnames or IP addresses (IPv4 or IPv6).</li>
+    	<li>* A host is available if it is running the <b>GSWTaskD</b> service/daemon.</li>
+    	<li>Each host may appear only once in the list.</li>
+    </ul>
+  </div>
+</div>
+</webobject>

@@ -1,0 +1,24 @@
+{
+  NSExecutable = "GSWMonitor";
+  NSPrincipalClass = "GSWMonitor";
+  HasGSWComponents = "YES";
+  defaults = {
+    GSWAdaptor = GSWDefaultAdaptor;
+    GSWDebugSetConfigFilePath = "/etc/gsweb/GSWMonitor.logstate";
+    GSWHost = "localhost";
+    GSWPort = 1086;
+    GSWApplicationBaseURL = "/GSW";
+    GSWFrameworksBaseURL = "/GSW/frameworks";
+    GSWLoadFrameworks = (
+      "GSWExtensionsGSW",
+      "GSWExtensions"
+    );
+    GSWMonitorAppConfFilePath = "/etc/httpd/conf/GSWMonitor.conf";
+    GSWSessionTimeOut = 1200;
+  };
+  hosts = (
+    "localhost"
+  );
+  applications = (
+  );
+}

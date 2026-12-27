@@ -1,0 +1,147 @@
+# GSWMonitor
+
+GSWMonitor is a web-based administration interface for managing GSWeb applications across multiple machines via REST API communication with GSWTaskD daemons.
+
+## Overview
+
+GSWMonitor replaces the Java-based JavaMonitor with a modern, REST-based architecture:
+
+- **REST API communication** with GSWTaskD (no XML/WOMP)
+- **Responsive web UI** with modern CSS styling
+- **Multi-machine support** via REST calls to GSWTaskD on each host
+- **JSON-based configuration** management
+
+## Architecture
+
+### Core Classes
+
+- **GSWMonitor** - Main application class (WOApplication subclass)
+- **GSWMonitorConfig** - Configuration management (JSON-based)
+- **GSWMonitorController** - REST client for GSWTaskD communication
+- **GSWMonitorSession** - User session and authentication (WOSession subclass)
+- **GSWMonitorComponent** - Base component class
+
+### Components
+
+Each component is a directory under Sources/Components/ containing:
+- **ComponentName.html** - HTML template
+- **ComponentName.wod** - WebObjects declarations
+
+Components:
+- **Main.wo** - Login page and main entry point
+- **NavigationPage.wo** - Top navigation bar with tabs
+- **HostsPage.wo** - Manage GSWTaskD hosts
+- **ApplicationsPage.wo** - List all applications across hosts
+- **AppDetailPage.wo** - Detailed view for single application
+- **ConfigurePage.wo** - Site-wide configuration
+- **HelpPage.wo** - Built-in help system
+
+## REST API Integration
+
+GSWMonitor communicates with GSWTaskD via REST:
+
+**GET Endpoints:**
+- `/list` - List all instances on that host
+- `/details/<app>/<port>` - Get details for specific instance
+
+**POST Endpoints:**
+- `/launch/<app>/<port>` - Launch new instance
+- `/terminate/<app>/<port>` - Terminate instance
+- `/restart/<app>/<port>` - Restart instance
+- `/kill/<app>/<port>` - Kill instance
+
+**Authentication:**
+- Password-based via HTTP header
+- Configured per GSWTaskD instance
+
+## Configuration
+
+GSWMonitor maintains its own configuration:
+- `~/.GNUstep/GSWMonitor/config.json` - Main configuration file
+
+## Building
+
+```bash
+cd GSWMonitor/Sources
+make
+make install
+```
+
+## Deployment
+
+1. Build GSWMonitor
+2. Copy to target system
+3. Configure hosts and applications
+4. Start GSWMonitor service on port 1086
+
+## Differences from JavaMonitor
+
+### Architecture Changes
+
+1. **REST vs XML/WOMP**
+   - JavaMonitor: XML-based WOMP protocol
+   - GSWMonitor: REST API with JSON
+
+2. **Multi-machine Support**
+   - JavaMonitor: Direct connection to wotaskd
+   - GSWMonitor: REST calls to GSWTaskD on each host
+
+3. **Configuration**
+   - JavaMonitor: XML-based SiteConfig
+   - GSWMonitor: JSON-based configuration
+
+### UI Changes
+
+1. **Modern CSS**
+   - Responsive design
+   - CSS variables for theming
+   - Modern form controls
+
+2. **Improved Navigation**
+   - Clearer tab structure
+   - Better mobile experience
+
+3. **Enhanced Feedback**
+   - Loading indicators
+   - Error messages
+   - Success notifications
+
+## Security Considerations
+
+1. **Authentication**
+   - Password-based authentication
+   - Session management
+   - Secure password storage
+
+2. **Authorization**
+   - Host-based access control
+   - Operation permissions
+
+3. **Transport Security**
+   - HTTP only (use reverse proxy for HTTPS)
+   - No direct HTTPS support in GSWeb
+
+## References
+
+- JavaMonitor source: `/Users/dave/dev/wonder/Applications/JavaMonitor`
+- GSWTaskD API: `/Volumes/media/stuff/libs-gsweb/GSWTaskD`
+- GNUstep Web documentation
+- WebObjects deployment guide
+
+## License
+
+Copyright (C) 2026 Free Software Foundation, Inc.
+
+This library is free software; you can redistribute it and/or
+modify it under the terms of the GNU Library General Public
+License as published by the Free Software Foundation; either
+version 2 of the License, or (at your option) any later version.
+
+This library is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Library General Public License for more details.
+
+You should have received a copy of the GNU Library General Public
+License along with this library; if not, write to the Free
+Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.

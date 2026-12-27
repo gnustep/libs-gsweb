@@ -1,0 +1,148 @@
+<webobject name="NavPage">
+<webobject name="ErrorMessage">
+  <div class="error">
+    <webobject name="ErrorMessageText"></webobject>
+  </div>
+</webobject>
+<webobject name="NoticeMessage">
+  <div class="notice">
+    <webobject name="NoticeMessageText"></webobject>
+  </div>
+</webobject>
+
+<div class="Box ApplicationDetailsBox">
+<h2 class="SectionHeading">Application Details: <webobject name="CurrentApplicationName" /></h2>
+
+<webobject name="HasInstancesConditional">
+<webobject name="InstanceTableForm">
+<table class="InstanceTable">
+  <tr>
+    <th>Select</th>
+    <th>Instance</th>
+    <th>Host:Port</th>
+    <th>Status</th>
+    <th>Start/Stop</th>
+    <th>Auto-Recover</th>
+    <th>Refuse New Sessions</th>
+    <th>Scheduling</th>
+    <th>Next Shutdown</th>
+    <webobject name="ShowStatistics">
+      <th>Transactions</th>
+      <th>Active Sessions</th>
+      <th>Avg Transaction</th>
+      <th>Avg Idle</th>
+    </webobject>
+    <webobject name="NotShowStatistics">
+      <th>WOStats</th>
+    </webobject>
+    <th>Configure</th>
+    <th>Delete</th>
+  </tr>
+  <webobject name="InstancesRepetition">
+  <tr>
+    <td><webobject name="InstanceSelect" /></td>
+    <td><webobject name="InstanceName" /></td>
+    <td><webobject name="InstanceHostPort" /></td>
+    <td>
+      <webobject name="InstanceStatusImage" />
+      <webobject name="InstanceStatusText" />
+    </td>
+    <td>
+      <webobject name="StartInstanceLink">Start</webobject>
+      <webobject name="StopInstanceLink">Stop</webobject>
+    </td>
+    <td><webobject name="AutoRecoverLabel" /></td>
+    <td><webobject name="RefuseNewSessionsLabel" /></td>
+    <td><webobject name="SchedulingLabel" /></td>
+    <td><webobject name="NextShutdown" /></td>
+    <webobject name="ShowStatistics">
+      <td><webobject name="InstTransactions" /></td>
+      <td><webobject name="InstActiveSessions" /></td>
+      <td><webobject name="InstAverageTransaction" /></td>
+      <td><webobject name="InstAverageIdle" /></td>
+    </webobject>
+    <webobject name="NotShowStatistics">
+      <td><webobject name="LinkToWOStats">WOStats</webobject></td>
+    </webobject>
+    <td><webobject name="InstConfigureLink">Configure</webobject></td>
+    <td><webobject name="InstDeleteLink">Delete</webobject></td>
+  </tr>
+  </webobject>
+  <tr>
+    <td colspan="9" class="TotalsLabel">Totals</td>
+    <webobject name="ShowStatistics">
+      <td><webobject name="TotalTransactions" /></td>
+      <td><webobject name="TotalActiveSessions" /></td>
+      <td><webobject name="TotalAverageTransaction" /></td>
+      <td><webobject name="TotalAverageIdleTime" /></td>
+    </webobject>
+    <webobject name="NotShowStatistics">
+      <td><webobject name="ActualRatePerMinute" /> TPM</td>
+    </webobject>
+    <td colspan="2"></td>
+  </tr>
+  <tr>
+    <webobject name="ShowStatistics">
+      <td colspan="15">
+    </webobject>
+    <webobject name="NotShowStatistics">
+      <td colspan="12">
+    </webobject>
+      <webobject name="StartAllLink">Start All</webobject>
+      <webobject name="StopAllLink">Stop All</webobject>
+      <webobject name="AutoRecoverEnableAllLink">Auto-Recover All</webobject>
+      <webobject name="AutoRecoverDisableAllLink">Disable Auto-Recover</webobject>
+      <webobject name="RefuseNewSessionsAllLink">Refuse Sessions All</webobject>
+      <webobject name="AcceptNewSessionsAllLink">Accept Sessions All</webobject>
+      <webobject name="SchedulingEnableAllLink">Scheduling All</webobject>
+      <webobject name="SchedulingDisableAllLink">Disable Scheduling</webobject>
+      <webobject name="ClearDeathsLink">Clear Deaths</webobject>
+      <webobject name="InstDeleteAllLink">Delete All</webobject>
+    </td>
+  </tr>
+</table>
+</webobject>
+</webobject>
+
+<webobject name="AddHasNOHostsConditional">
+  <p>No hosts are configured. Add a host on the Hosts page before adding instances.</p>
+</webobject>
+
+<webobject name="HasHostsConditional">
+  <webobject name="AddInstanceForm">
+    <p>
+      <span class="InlineField"><label>Port:</label> <webobject name="AddPortField" /></span>
+      <span class="InlineField"><label>Host:</label> <webobject name="AddHostPopUp" /></span>
+      <webobject name="AddInstanceSubmitButton" />
+    </p>
+  </webobject>
+</webobject>
+
+</div>
+
+<div class="Box SelectionBox">
+<h2 class="SectionHeading">Selection</h2>
+<p>
+  <webobject name="SelectAllLink">Select All</webobject>
+  <webobject name="SelectNoneLink">Select None</webobject>
+  <webobject name="SelectRunning">Select Running</webobject>
+  <webobject name="SelectNotRunning">Select Not Running</webobject>
+</p>
+<webobject name="FormToFilter">
+  <p>
+    <label>Filter:</label> <webobject name="FilterByInstanceName" />
+    <webobject name="FilterButton" />
+  </p>
+  <webobject name="FilterByInstanceNameError" />
+</webobject>
+</div>
+
+<div class="Box RefreshBox">
+<p>
+  <webobject name="RefreshLink">Refresh</webobject>
+  (auto-refresh every <webobject name="RefreshRate" /> seconds)
+</p>
+</div>
+
+<webobject name="RefreshScript" />
+</webobject>

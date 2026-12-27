@@ -1,0 +1,35 @@
+
+Title: WOString {
+    value = "GSWMonitor";
+}
+
+Content: WOComponentContent {
+}
+
+StyleSheetURL: WOResourceURL {
+    filename = "gswmonitor.css";
+}
+
+ApplicationsLink: WOHyperlink {
+    pageName = "ApplicationsPage";
+}
+
+HostsLink: WOHyperlink {
+    pageName = "HostsPage";
+}
+
+SiteLink: WOHyperlink {
+    pageName = "ConfigurePage";
+}
+
+PreferencesLink: WOHyperlink {
+    pageName = "PreferencesPage";
+}
+
+HelpLink: WOHyperlink {
+    pageName = "HelpPage";
+}
+
+LogoutLink: WOHyperlink {
+    action = logOut;
+}

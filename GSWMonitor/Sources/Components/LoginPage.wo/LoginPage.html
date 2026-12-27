@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>GSWMonitor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="<webobject name=StyleSheetURL></webobject>">
+</head>
+<body>
+    <div class="Box LoginBox">
+        <h1>GSWMonitor</h1>
+        <p>A password is required to access this application</p>
+        <webobject name=HasError>
+            <p class="error"><webobject name=ErrorText></webobject></p>
+        </webobject>
+        <webobject name=LoginForm>
+            <p><label for="username">Username:</label><webobject name=UsernameField></webobject></p>
+            <p><label for="password">Password:</label><input type="password" id="password" name="password" size="20"></p>
+            <p class="button_bar">
+                <input type="submit" value="Log In">
+            </p>
+        </webobject>
+    </div>
+</body>
+</html>

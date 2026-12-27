@@ -1,0 +1,187 @@
+<webobject name="NavPage"></webobject>
+<div class="Box HelpContent">
+<h1><a name="00">Help</a></h1>
+<ul>
+<li><a href="#01"><b>What are Monitor and wotaskd?</b></a></li>
+<li><a href="#02"><b>What is the difference between Direct Connect and Deployment?</b></a></li>
+<li><a href="#03"><b>What is Load-balancing?</b></a></li>
+<li><a href="#04"><b>How do I set up an application for deployment?</b></a></li>
+<li><a href="#05"><b>How does wotaskd know if an instance is alive?</b></a></li>
+<li><a href="#06"><b>How does wotaskd control instances?</b></a></li>
+<li><a href="#07"><b>What are the instance defaults and settings?</b></a></li>
+<li><a href="#08"><b>What are the application settings?</b></a></li>
+</ul>
+
+<p>&nbsp;</p>
+<hr size="5">
+<p>&nbsp;</p>
+
+<p><a name="01"><font size="+2"><b>What are Monitor and wotaskd?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <p>Monitor and wotaskd are part of the WebObjects
+    deployment strategy. Each machine that is running a
+    WebObjects application should have the WebObjects Task Daemon
+    (wotaskd) running on it. To configure these applications for
+    deployment, the Monitor application should be run, but
+    once configured, only the wotaskds need remain running. Each
+    wotaskd is only responsible for all WebObjects applications
+    running on the same host. The Web server adaptor (or
+    WebObjects HTTP adaptor) communicates with the wotaskds on
+    each host to discover what WebObjects applications are
+    available. Instances communicate their state to wotaskd
+    through the use of TCP lifebeats, while wotaskd controls
+    instances through special DirectActions.</p>
+    <p><b>Monitor MUST be run from a machine that is both
+    running wotaskd AND is a "managed" host. </b></p>
+    <p><b>NEVER run more than one Monitor for a set of Hosts.</b></p>
+    <p><b>ALWAYS run Monitor and wotaskd behind a firewall.</b></p>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="02"><font size="+2"><b>What is the difference between Direct Connect and Deployment?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    A WebObjects application can be accessed 3 ways: <br />
+    The first is Direct Connect. <br />
+    The second is through the Web server as a Deployment application. <br />
+    The third is through the Web server as a Development application.<br />
+    <br />
+    <ul>
+        <li>In Direct Connect, the browser is sending requests and receiving responses directly from the application; the Web server is not involved at all. Resources for the application (images, etc) are served by the application itself. The browser is connected directly to the port of the application.</li>
+        <li>When accessing a Deployment application through the Web server, a browser sends a request to the Web server (typically port 80). The Web server gives the request to the WebObjects HTTP adaptor, which passes it on to the application. The application's response is returned to the adaptor, which gives it to the Web server, which sends it to the browser.</li>
+        <li>Accessing a Development application through the Web server is similar to accessing a Deployment application, except that load-balancing between instances does not occur.</li>
+    </ul>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="03"><font size="+2"><b>What is Load-balancing?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <p>Requests to an application through the Web server are load-balanced
+    by the adaptor. In load-balancing, if the request is not
+    directed at a specific instance of an application, it is assigned to an
+    instance of that application chosen by the adaptor. Load-balancing takes
+    place between instances with the same name.</p>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="04"><font size="+2"><b>How do I set up an application for deployment?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <ol>
+        <li>Make sure the applications have been split-installed.</li>
+        <li>Start Monitor.</li>
+        <li>Go to the Hosts page.</li>
+        <li>Add the host that the WebObjects application(s) are on.</li>
+        <li>Go to the Site page.</li>
+        <li>Set the HTTP adaptor URL to the Web server adaptor URL.</li>
+        <li>Go to Applications page.</li>
+        <li>Enter the application name and click Add.</li>
+        <li>In the Application Configure page, choose the path to
+            the application, and any other defaults.</li>
+        <li>Click Detail View.</li>
+        <li>Add instances on the hosts.</li>
+        <li>Running instances are now accessible through the
+            Web server.</li>
+    </ol>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="05"><font size="+2"><b>How does wotaskd know if an instance is alive?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <p>Instances update their status with their wotaskd by the
+    use of lifebeats. Lifebeats are sent through a TCP/IP
+    connection, and are sent every 30 seconds by default. wotaskd
+    considers an instance "dead" when it has failed to
+    send a lifebeat for 120 seconds (by default).</p>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="06"><font size="+2"><b>How does wotaskd control instances?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <p>Each wotaskd communicates with and controls its instances
+    through the use of special DirectActions. There is a
+    RequestHandler for each application, registered under the key
+    "womp" that handles these administrative
+    DirectActions.</p>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="07"><font size="+2"><b>What are the instance defaults and settings?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <dl>
+        <dt>Path </dt>
+        <dd>The path to the application executable.</dd>
+        <dt>Auto Recover </dt>
+        <dd>If the instance crashes or is shut down, Monitor
+            restarts it. Defaults to <code>true</code>. </dd>
+        <dt>Lifebeat Interval </dt>
+        <dd>How often should lifebeats be sent back to wotaskd.
+            Defaults to <code>30</code> seconds. </dd>
+    </dl>
+</blockquote>
+
+<p><br /><br /></p>
+
+<hr>
+
+<p><br /><br /></p>
+
+<p><a name="08"><font size="+2"><b>What are the application settings?</b></font></a> <a href="#00"><font size="-1">(top)</font></a><br />
+</p>
+
+<blockquote>
+    <dl>
+        <dt>Name </dt>
+        <dd>Application names may only contain alphanumeric
+            characters. </dd>
+        <dt>Starting Port </dt>
+        <dd>New instances are assigned the next port number
+            higher than the starting port that doesn't conflict
+            with another instance. Defaults to <code>2001</code>. </dd>
+    </dl>
+</blockquote>
+
+</div>
+

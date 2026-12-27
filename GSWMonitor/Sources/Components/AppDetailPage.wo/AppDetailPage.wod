@@ -1,0 +1,251 @@
+NavPage: NavigationPage {
+}
+
+CurrentApplicationName: WOString {
+    value = currentApplication.name;
+}
+
+ErrorMessage: WOConditional {
+    condition = hasError;
+}
+
+ErrorMessageText: WOString {
+    value = errorMessage;
+}
+
+NoticeMessage: WOConditional {
+    condition = hasNotice;
+}
+
+NoticeMessageText: WOString {
+    value = noticeMessage;
+}
+
+InstanceTableForm: WOForm {
+}
+
+InstancesRepetition: WORepetition {
+    list = instances;
+    item = currentInstance;
+}
+
+InstanceSelect: WOCheckBox {
+    checked = isSelectedInstance;
+}
+
+InstanceName: WOString {
+    value = instanceDisplayName;
+}
+
+InstanceHostPort: WOString {
+    value = instanceHostPort;
+}
+
+InstanceStatusImage: WOImage {
+    filename = instanceStatusImage;
+}
+
+InstanceStatusText: WOString {
+    value = instanceStatusImageText;
+}
+
+StartInstanceLink: WOHyperlink {
+    action = startInstance;
+}
+
+StopInstanceLink: WOHyperlink {
+    action = stopInstance;
+}
+
+AutoRecoverLabel: WOString {
+    value = autoRecoverLabel;
+}
+
+RefuseNewSessionsLabel: WOString {
+    value = refuseNewSessionsLabel;
+}
+
+SchedulingLabel: WOString {
+    value = schedulingLabel;
+}
+
+NextShutdown: WOString {
+    value = nextShutdown;
+}
+
+InstTransactions: WOString {
+    value = transactionsForCurrentInstance;
+}
+
+InstActiveSessions: WOString {
+    value = activeSessionsForCurrentInstance;
+}
+
+InstAverageTransaction: WOString {
+    value = averageTransactionTimeForCurrentInstance;
+}
+
+InstAverageIdle: WOString {
+    value = averageIdleTimeForCurrentInstance;
+}
+
+LinkToWOStats: WOHyperlink {
+    href = woStatsURL;
+    target = "_blank";
+}
+
+InstConfigureLink: WOHyperlink {
+    action = configureInstance;
+}
+
+InstDeleteLink: WOHyperlink {
+    action = deleteInstance;
+}
+
+ShowStatistics: WOConditional {
+    condition = showDetailStatistics;
+}
+
+NotShowStatistics: WOConditional {
+    condition = showDetailStatistics;
+    negate = YES;
+}
+
+SelectAllLink: WOHyperlink {
+    action = selectAllAction;
+}
+
+SelectNoneLink: WOHyperlink {
+    action = selectNoneAction;
+}
+
+SelectRunning: WOHyperlink {
+    action = selectRunning;
+}
+
+SelectNotRunning: WOHyperlink {
+    action = selectNotRunning;
+}
+
+FormToFilter: WOForm {
+}
+
+FilterByInstanceName: WOTextField {
+    value = instanceNameFilterValue;
+    name = "instanceNameFilter";
+    size = 30;
+}
+
+FilterButton: WOSubmitButton {
+    value = "Filter";
+    action = selectInstanceNamesMatchingFilter;
+}
+
+FilterByInstanceNameError: WOString {
+    value = filterErrorMessage;
+}
+
+StartAllLink: WOHyperlink {
+    action = startAllClicked;
+}
+
+StopAllLink: WOHyperlink {
+    action = stopAllClicked;
+}
+
+AutoRecoverEnableAllLink: WOHyperlink {
+    action = autoRecoverEnableAllClicked;
+}
+
+AutoRecoverDisableAllLink: WOHyperlink {
+    action = autoRecoverDisableAllClicked;
+}
+
+RefuseNewSessionsAllLink: WOHyperlink {
+    action = refuseNewSessionsAllClicked;
+}
+
+AcceptNewSessionsAllLink: WOHyperlink {
+    action = acceptNewSessionsAllClicked;
+}
+
+SchedulingEnableAllLink: WOHyperlink {
+    action = schedulingEnableAllClicked;
+}
+
+SchedulingDisableAllLink: WOHyperlink {
+    action = schedulingDisableAllClicked;
+}
+
+ClearDeathsLink: WOHyperlink {
+    action = clearAllDeathsClicked;
+}
+
+InstDeleteAllLink: WOHyperlink {
+    action = deleteAllInstancesClicked;
+}
+
+TotalTransactions: WOString {
+    value = totalTransactions;
+}
+
+TotalActiveSessions: WOString {
+    value = totalActiveSessions;
+}
+
+TotalAverageTransaction: WOString {
+    value = totalAverageTransaction;
+}
+
+TotalAverageIdleTime: WOString {
+    value = totalAverageIdleTime;
+}
+
+ActualRatePerMinute: WOString {
+    value = actualRatePerMinute;
+}
+
+AddInstanceForm: WOForm {
+}
+
+AddPortField: WOTextField {
+    value = portToAdd;
+    name = "portToAdd";
+    size = 6;
+}
+
+AddHostPopUp: WOPopUpButton {
+    list = hostArray;
+    item = currentHost;
+    selection = selectedHost;
+}
+
+AddInstanceSubmitButton: WOSubmitButton {
+    value = "Add";
+    action = addInstanceClicked;
+}
+
+HasHostsConditional: WOConditional {
+    condition = hasHosts;
+}
+
+AddHasNOHostsConditional: WOConditional {
+    condition = hasHosts;
+    negate = YES;
+}
+
+HasInstancesConditional: WOConditional {
+    condition = hasInstances;
+}
+
+RefreshLink: WOHyperlink {
+    action = refreshClicked;
+}
+
+RefreshRate: WOString {
+    value = refreshRate;
+}
+
+RefreshScript: WOJavaScript {
+    scriptString = refreshScript;
+}
