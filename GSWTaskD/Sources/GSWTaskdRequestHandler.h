@@ -1,7 +1,8 @@
-/** GSWTaskdRequestHandler.h - <title>GSWTaskD: Class GSWTaskdRequestHandler</title>
+/** GSWTaskdRequestHandler.h - <title>GSWTaskD: Class
+   GSWTaskdRequestHandler</title>
 
    Copyright (C) 2026 Free Software Foundation, Inc.
-   
+
    Written by:	David Wetzel <dave@turbocat.de>
    Date: 	Dec 2026
 
@@ -14,12 +15,12 @@
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
    version 2 of the License, or (at your option) any later version.
-   
+
    This library is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
    Library General Public License for more details.
-   
+
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
@@ -32,20 +33,21 @@
 
 /**
  * GSWTaskdRequestHandler is the base class for protocol handlers.
- * It provides shared HTTP response generation and request parsing functionality.
+ * It provides shared HTTP response generation and request parsing
+ * functionality.
  */
 @interface GSWTaskdRequestHandler : NSObject
 {
-    NSFileHandle *_connection;
-    NSMutableDictionary *_params;
-    GSWLocalMonitor *_monitor;
+  NSFileHandle        *_connection;
+  NSMutableDictionary *_params;
+  GSWLocalMonitor     *_monitor;
 }
 
 /**
  * Initialize the request handler with connection and monitor.
  */
 - (instancetype)initWithConnection:(NSFileHandle *)connection
-                            monitor:(GSWLocalMonitor *)monitor;
+                           monitor:(GSWLocalMonitor *)monitor;
 
 /**
  * Process the incoming request.

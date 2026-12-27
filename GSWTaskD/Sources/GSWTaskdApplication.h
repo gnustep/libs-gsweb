@@ -1,7 +1,7 @@
 /** GSWTaskdApplication.h - <title>GSWTaskD: Class GSWTaskdApplication</title>
 
    Copyright (C) 2026 Free Software Foundation, Inc.
-   
+
    Written by:	David Wetzel <dave@turbocat.de>
    Date: 	Dec 2026
 
@@ -14,12 +14,12 @@
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
    version 2 of the License, or (at your option) any later version.
-   
+
    This library is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
    Library General Public License for more details.
-   
+
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
@@ -36,23 +36,35 @@
  */
 @interface GSWTaskdApplication : NSObject
 {
-    NSFileHandle *_serverFileHandle;
-    NSMutableArray *_listeningThreads;
-    NSLock *_selfLock;
-    
-    NSString *_siteConfigPath;
-    NSMutableDictionary *_siteConfig;
-    NSMutableDictionary *_connections;
-    
-    GSWLocalMonitor *_monitor;
-    
-    BOOL _isRunning;
+  NSFileHandle   *_serverFileHandle;
+  NSMutableArray *_listeningThreads;
+  NSLock         *_selfLock;
+
+  NSString            *_siteConfigPath;
+  NSMutableDictionary *_siteConfig;
+  NSMutableDictionary *_connections;
+
+  GSWLocalMonitor *_monitor;
+
+  NSString      *_monitorHost;
+  NSMutableSet  *_allowedAddresses;
+
+  BOOL _isRunning;
 }
 
 /**
  * Get the local monitor
  */
 - (GSWLocalMonitor *)monitor;
+
+/**
+ * Get or set the WOMonitorHost. This is the only remote address allowed to
+ * connect, besides loopback and the machine's own local addresses. May be a
+ * name or an IP (v4/v6); it is resolved when the allowed-address set is
+ * built. Set this before -start.
+ */
+- (NSString *)monitorHost;
+- (void)setMonitorHost:(NSString *)host;
 
 /**
  * Initialize the application
@@ -80,6 +92,14 @@
 - (void)saveSiteConfig:(NSString *)configPath;
 
 /**
+ * Create a listening server socket for one address family and start
+ * accepting connections on it. @param address is nil for IPv4 (binds to
+ * INADDR_ANY) or @"::" for IPv6 (binds to IN6ADDR_ANY). Returns the
+ * listening handle, or nil on failure.
+ */
+- (NSFileHandle *)startListeningOnAddress:(NSString *)address;
+
+/**
  * Handle connection timeout
  */
 - (void)connectionTimedOut:(NSTimer *)timer;
@@ -92,6 +112,7 @@
 /**
  * Process request data and generate response
  */
-- (void)processRequestData:(NSData *)requestData onConnection:(NSFileHandle *)connection;
+- (void)processRequestData:(NSData *)requestData
+              onConnection:(NSFileHandle *)connection;
 
 @end

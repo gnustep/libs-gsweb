@@ -1,7 +1,7 @@
 /** AppInstance.h - <title>GSWTaskD: Class AppInstance</title>
 
    Copyright (C) 2026 Free Software Foundation, Inc.
-   
+
    Written by:	David Wetzel <dave@turbocat.de>
    Date: 	Dec 2026
 
@@ -14,12 +14,12 @@
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
    version 2 of the License, or (at your option) any later version.
-   
+
    This library is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
    Library General Public License for more details.
-   
+
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
@@ -29,38 +29,38 @@
 #import <Foundation/Foundation.h>
 
 /**
- * AppInstance represents a GSWeb application instance managed by the task daemon.
- * This is a data container that holds instance configuration and state.
+ * AppInstance represents a GSWeb application instance managed by the task
+ * daemon. This is a data container that holds instance configuration and state.
  */
 @interface AppInstance : NSObject
 {
-    NSString *_appName;
-    NSString *_appPath;
-    int _port;
-    NSInteger _instanceID;
-    
-    BOOL _refuseNewSessions;
-    int _activeSessions;
-    int _maxSessions;
-    int _totalTransactions;
-    
-    NSMutableArray *_deaths;
-    NSDate *_nextShutdown;
-    
-    NSMutableDictionary *_statistics;
-    NSDate *_statisticsTimestamp;
-    
-    NSTask *_task;
-    NSString *_state;
-    NSDate *_lastActivity;
-    NSString *_commandPath;
+  NSString *_appName;
+  NSString *_appPath;
+  NSString *_host;
+  int       _port;
+  NSInteger _instanceID;
+
+  BOOL _refuseNewSessions;
+  int  _activeSessions;
+  int  _maxSessions;
+  int  _totalTransactions;
+
+  NSMutableArray *_deaths;
+  NSDate         *_nextShutdown;
+
+  NSMutableDictionary *_statistics;
+  NSDate              *_statisticsTimestamp;
+
+  NSTask   *_task;
+  NSString *_state;
+  NSDate   *_lastActivity;
+  NSString *_commandPath;
 }
 
 /**
  * Initialize with application name and path.
  */
-- (instancetype)initWithName:(NSString *)appName
-                       atPath:(NSString *)appPath;
+- (instancetype)initWithName:(NSString *)appName atPath:(NSString *)appPath;
 
 /**
  * Get the application name.
@@ -71,6 +71,16 @@
  * Get the application path.
  */
 - (NSString *)appPath;
+
+/**
+ * Get the host (network interface/address) the instance is bound to.
+ */
+- (NSString *)host;
+
+/**
+ * Set the host (network interface/address) the instance is bound to.
+ */
+- (void)setHost:(NSString *)host;
 
 /**
  * Get the port number.

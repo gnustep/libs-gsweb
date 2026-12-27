@@ -2,6 +2,14 @@
 
 This document outlines the coding standards and memory management practices for GSWTaskD development.
 
+> **Read the parent [AGENTS.md](../AGENTS.md) first.** It covers the shared
+> memory-management and code-style rules for the whole repository, plus the
+> "GSWTaskD's listen address vs. an app's bind host" section that explains how
+> GSWTaskD binds to all interfaces but only accepts loopback, local, and
+> WOMonitorHost connections, and why an application's bind host is a valid REST
+> target. The notes below are GSWTaskD-specific and assume you have read the
+> parent.
+
 ## Memory Management
 
 GSWTaskD uses GNUstep Base with manual retain/release memory management. Follow these guidelines:
@@ -176,11 +184,12 @@ Without ARC: release every owned object ivar, free memory you obtained directly,
 ### Instance Identity and Uniqueness
 
 - GSWTaskD maintains an in-memory array of AppInstance objects
-- Each AppInstance is uniquely identified by: **appName + appPath + port**
+- Each AppInstance is uniquely identified by: **host + appName + port**
 - Multiple instances of the same application are supported (e.g., "MyApp" on ports 8080, 8081, 8082)
-- Instance matching uses the combination of appName + host + port
+- Instance matching uses the combination of host + appName + port
 - Same app on different ports = different instances (tracked separately)
-- **Different apps on same port = conflict** (only one app can bind to a port at a time)
+- Same port on different hosts = different instances: a machine with multiple interfaces can bind the same port on different addresses (e.g., 172.16.3.1:8080 and 172.16.3.2:8080)
+- The appPath is tracked per instance but is not part of the identity
 
 ### Command-Line Interface
 
@@ -189,6 +198,10 @@ GSWTaskD supports the following command-line flags:
 - `--port <number>` - Port to listen on (default: 1085)
 - `--statistics-interval <seconds>` - Statistics collection interval (default: 60)
 - `--logdir <directory>` - Directory for log files
+- `--monitor-host <host>` - WOMonitorHost: the only remote source address
+  allowed to connect (besides loopback and local-machine addresses). May be a
+  name or IP (v4/v6). Falls back to the `WOMonitorHost` environment variable
+  when the flag is absent.
 
 ### Configuration File Format
 
@@ -275,17 +288,12 @@ When GSWTaskD launches an instance:
 - Actually: currentDirectoryPath = /usr/local/GNUstep/Local/Library/WebApplications
 - Relative paths in args would resolve from this location
 
-**Command Line Arguments:**
-- Arguments passed via POST body with JSON: `{"arguments": {"key1": "value1"}}`
-- GSWTaskD passes these arguments to the launched application
-
 **Application Path Structure:**
 - WebApplications directory: /usr/local/GNUstep/Local/Library/WebApplications
 - Each app has a subdirectory: <name>.gswa/<name>
-- Binary is at: <name>.gswa/<name>/<name> (executable)
+- Binary is at: <name>.gswa/<name> (executable)
 - CurrentDirectoryPath = WebApplications directory
-- launchPath = <name>.gswa/<name>/<name>
-- setLaunchPath uses ??? to resolve the binary
+- launchPath = <WebApplications>/<name>.gswa/<name>
 
 ### Statistics and Monitoring
 
@@ -308,17 +316,17 @@ Note: "Redirect" command is NOT supported (wotaskd doesn't have it either).
 ### REST API Response Format
 
 - `/list` endpoint returns JSON with "instances" array
-- `/details/<app>/<port>` endpoint returns JSON with detailed instance information
+- `/details/<app>/<host>/<port>` endpoint returns JSON with detailed instance information
 - All responses use Content-Type: application/json
 - All dates in JSON responses are formatted as ISO8601 strings in GMT (Z timezone)
 - Nil values are handled properly when building JSON dictionaries
 
 ### Instance Tracking
 
-- Instance uniqueness is determined by: appName + host + port
+- Instance uniqueness is determined by: host + appName + port
 - Multiple instances of same app on different ports = different instances
 - Instance records are stored in _instances array
-- Access via instanceForName:port: method
+- Access via allInstances; matching is done on (host, appName, port)
 - State and activity tracking via updateInstance: method
 
 ### Health Monitoring
@@ -333,25 +341,26 @@ GSWTaskD provides a REST API with the following endpoints:
 
 **URL Format:**
 - `/list` - List all instances (GET)
-- `/details/<app>/<port>` - Get details for specific instance (GET)
-- `/launch/<app>/<port>` - Launch new instance (POST)
-- `/terminate/<app>/<port>` - Terminate instance (POST)
-- `/restart/<app>/<port>` - Restart instance (POST)
-- `/kill/<app>/<port>` - Kill instance (POST)
+- `/details/<app>/<host>/<port>` - Get details for specific instance (GET)
+- `/launch/<app>/<host>/<port>` - Launch new instance (POST)
+- `/terminate/<app>/<host>/<port>` - Terminate instance (POST)
+- `/restart/<app>/<host>/<port>` - Restart instance (POST)
+- `/kill/<app>/<host>/<port>` - Kill instance (POST)
+
+The host is a mandatory part of every instance command: a machine with
+multiple interfaces can bind the same port on different addresses, so an
+instance is only fully identified by (host, appName, port).
 
 **HTTP Methods:**
 - GET for list and details operations
 - POST for all other operations (launch, terminate, restart, kill)
 
 **Instance Identity:**
-- Instances are uniquely identified by: **appName + host + port**
+- Instances are uniquely identified by: **host + appName + port**
 - No separate instance ID needed
 - Same app on different ports = different instances
+- Same port on different hosts = different instances
 - Multiple instances of same app can run simultaneously
-
-**Command Line Arguments:**
-- Arguments passed via POST body with JSON: `{"arguments": {"key1": "value1"}}`
-- GSWTaskD passes these arguments to the launched application
 
 **Instance Launch Command:**
 - Format: `<appPath>/<appName>.gswa/<appName> -WOHost <host> -WOPort <port>`
@@ -366,9 +375,15 @@ GSWTaskD provides a REST API with the following endpoints:
 
 - Authentication required for all management commands
 - Only HTTP or HTTPS with reverse proxy secured (mail and webobjects do not support HTTPS)
-- If no WOMonitorHost is provided, only localhost access is allowed
+- The daemon listens on all interfaces but filters by **source address**: only
+  loopback (`127.0.0.1`, `::1`), addresses assigned to the local machine, and
+  the configured WOMonitorHost are accepted; everything else is dropped at
+  connection time
+- If no WOMonitorHost is provided, only loopback and local-machine access is
+  allowed (a remote monitor is then unreachable)
 - Default password: "W0rldWith3fU1n" (for docs and selfsign tool only; production must change)
-- Single WOMonitorHost: name or IP (v4/v6)
+- Single WOMonitorHost: name or IP (v4/v6), set via `--monitor-host` or the
+  `WOMonitorHost` environment variable
 
 ### Multi-Machine Support
 
@@ -376,6 +391,23 @@ GSWTaskD provides a REST API with the following endpoints:
 - GSWTaskD gets status updates from all apps on that machine
 - WOMonitor talks via REST to each GSWTaskD
 - No direct connection between WOMonitor and GSWTaskD instances
+
+### Host roles (see parent AGENTS.md)
+
+GSWTaskD binds to **all interfaces** (`INADDR_ANY`) on port 1085, but only
+accepts connections from loopback (`127.0.0.1`, `::1`), any address assigned to
+the local machine, and the configured **WOMonitorHost** (the `--monitor-host`
+flag or the `WOMonitorHost` environment variable; a name or IP, resolved at
+startup). Connections from anywhere else are dropped at accept time.
+
+The `host` in an instance's REST command path (`/<command>/<app>/<host>/<port>`)
+and in `/list` output is the **application's bind host**, which can be any
+interface (e.g. `172.16.3.1`). Because the taskd listens on all interfaces and
+accepts local sources, the bind host is **also a valid REST target**: GSWMonitor
+running on the same machine may connect to `http://<bindHost>:1085` to query or
+control that instance. A remote monitor must be the configured WOMonitorHost.
+See the "GSWTaskD's listen address vs. an app's bind host" section in the parent
+[AGENTS.md](../AGENTS.md).
 
 ## Copyright and Attribution
 

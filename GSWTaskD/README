@@ -61,19 +61,23 @@ GSWTaskD [options]
 
 ## REST API
 
-GSWTaskD provides a REST API with the following endpoints:
+GSWTaskD provides a REST API with the following endpoints. The host is a
+mandatory part of every instance command: a machine with multiple
+interfaces can bind different apps (or the same app) to the same port on
+different addresses, so an instance is only fully identified by the
+combination (host, appName, port).
 
 ### GET Endpoints
 
 - `/list` - List all instances
-- `/details/<app>/<port>` - Get details for specific instance
+- `/details/<app>/<host>/<port>` - Get details for specific instance
 
 ### POST Endpoints
 
-- `/launch/<app>/<port>` - Launch new instance
-- `/terminate/<app>/<port>` - Terminate instance
-- `/restart/<app>/<port>` - Restart instance
-- `/kill/<app>/<port>` - Kill instance
+- `/launch/<app>/<host>/<port>` - Launch new instance
+- `/terminate/<app>/<host>/<port>` - Terminate instance
+- `/restart/<app>/<host>/<port>` - Restart instance
+- `/kill/<app>/<host>/<port>` - Kill instance
 
 ### Authentication
 
@@ -83,7 +87,10 @@ All requests except `/list` require authentication via the `password` header.
 
 ### Instance Identity
 
-Instances are uniquely identified by: **appName + port**
+Instances are uniquely identified by: **host + appName + port**
+
+The same app on different ports, or the same port on different hosts, are
+different instances.
 
 ### Instance Lifecycle States
 
@@ -124,14 +131,13 @@ When GSWTaskD launches an instance:
 - Location: `<logdir>/<appName>-<port>.log`
 - Each instance has its own log file
 
-**Command Line Arguments:**
-- Arguments passed via POST body with JSON: `{"arguments": {"key1": "value1"}}`
-- GSWTaskD passes these arguments to the launched application
-
 ## Security Model
 
 - **Authentication**: Password-based authentication via HTTP header
-- **Access Control**: Only allow requests from configured WOMonitorHost (or localhost if not configured)
+- **Access Control**: The daemon listens on all interfaces but only accepts
+  requests from loopback, local-machine addresses, and the configured
+  WOMonitorHost (`--monitor-host` or the `WOMonitorHost` environment variable);
+  if no WOMonitorHost is configured, only loopback and local access is allowed
 - **Transport**: HTTP only (use reverse proxy for HTTPS)
 
 ## Multi-Machine Support
@@ -161,6 +167,58 @@ make
 3. Create configuration file at `/etc/GSWTaskd/config.json`
 4. Create log directory (e.g., `/var/log/GSWTaskd`)
 5. Start the daemon
+
+## Running the Test Scripts
+
+The test scripts live in the GSWTaskD directory and talk to a running
+GSWTaskD instance over HTTP. They are plain `/bin/sh` scripts and only
+need `curl`.
+
+Start a test daemon first (it listens on port 1085 by default):
+
+```bash
+cd Sources
+make
+./obj/GSWTaskD --config ../test_config.json --port 1085
+```
+
+Then run the tests from the GSWTaskD directory:
+
+```bash
+./run_tests.sh              # checks the server is up, then runs the full suite
+./run_tests.sh --verbose    # full suite with per-request output
+```
+
+`run_tests.sh` is a thin wrapper around `test_gswtaskd.sh`, which can
+also be run directly with individual test selectors:
+
+```bash
+./test_gswtaskd.sh --list           # REST /list endpoint
+./test_gswtaskd.sh --details        # REST /details endpoint
+./test_gswtaskd.sh --launch         # REST /launch endpoint
+./test_gswtaskd.sh --terminate      # REST /terminate endpoint
+./test_gswtaskd.sh --restart        # REST /restart endpoint
+./test_gswtaskd.sh --kill           # REST /kill endpoint
+./test_gswtaskd.sh --lifebeat       # WOMP lifebeat endpoint
+./test_gswtaskd.sh --hasStarted     # WOMP hasStarted endpoint
+./test_gswtaskd.sh --willStop       # WOMP willStop endpoint
+./test_gswtaskd.sh --willCrash      # WOMP willCrash endpoint
+./test_gswtaskd.sh --security       # request size limit and timeout behavior
+./test_gswtaskd.sh --performance    # statistics polling and instance lifecycle
+./test_gswtaskd.sh --already-running # 202 Accepted for a running instance
+./test_gswtaskd.sh --all            # everything
+./test_gswtaskd.sh --verbose --all  # everything, with request/response output
+```
+
+The target host and port can be overridden with environment variables:
+
+```bash
+GSWTASKD_HOST=172.16.3.1 GSWTASKD_PORT=1085 ./test_gswtaskd.sh --all
+```
+
+Note: the launch/terminate/restart/kill/lifecycle tests actually start
+and stop application instances, so run them against a test daemon, not a
+production one.
 
 ## Copyright and License
 

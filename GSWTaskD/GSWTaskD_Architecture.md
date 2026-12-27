@@ -4,11 +4,13 @@
 
 GSWTaskD maintains an in-memory array of AppInstance objects. Each AppInstance is uniquely identified by the combination of:
 
+- **host**: The address the instance is bound to (e.g., "localhost", "172.16.3.1")
 - **appName**: The application name (e.g., "DynamicElements")
-- **appPath**: The full path to the application executable (host parameter from WOMP)
 - **port**: The network port the instance is listening on
 
-This allows multiple instances of the same application to run simultaneously on different ports.
+This allows multiple instances of the same application to run simultaneously on different ports, and — because the bind host is part of the identity — different apps (or the same app) to share the same port on different network interfaces of the same machine.
+
+The `appPath` (the full path to the application executable) is tracked per instance but is not part of the identity.
 
 ## Multiple Instance Support
 
@@ -16,6 +18,10 @@ The same application (on disk) can run multiple times on different ports:
 - Port 8080: `/usr/local/GNUstep/Local/Library/WebApplications/DynamicElements.gswa/DynamicElements`
 - Port 8081: `/usr/local/GNUstep/Local/Library/WebApplications/DynamicElements.gswa/DynamicElements`
 - Port 8082: `/usr/local/GNUstep/Local/Library/WebApplications/DynamicElements.gswa/DynamicElements`
+
+The same port can also be reused on different interfaces:
+- `172.16.3.1:8080`: DynamicElements bound to the first interface
+- `172.16.3.2:8080`: Another app bound to the second interface
 
 Each instance is tracked separately in the `_instances` array.
 
@@ -41,12 +47,17 @@ When an application sends a WOMP message (lifebeat, hasStarted, willStop, willCr
 ## REST API Design
 
 ### Instance Management Commands
+
+The host is a mandatory part of every instance command, because a machine
+with multiple interfaces can bind different apps to the same port on
+different addresses:
+
 - `GET /list` - List all instances (returns JSON)
-- `GET /details/<app>/<port>` - Get details for specific instance (returns JSON)
-- `POST /launch/<app>/<port>` - Launch new instance
-- `POST /terminate/<app>/<port>` - Terminate instance
-- `POST /restart/<app>/<port>` - Restart instance
-- `POST /kill/<app>/<port>` - Kill instance
+- `GET /details/<app>/<host>/<port>` - Get details for specific instance (returns JSON)
+- `POST /launch/<app>/<host>/<port>` - Launch new instance
+- `POST /terminate/<app>/<host>/<port>` - Terminate instance
+- `POST /restart/<app>/<host>/<port>` - Restart instance
+- `POST /kill/<app>/<host>/<port>` - Kill instance
 
 ### HTTP Status Codes
 - **200 OK**: Successful operation
@@ -84,7 +95,7 @@ Where:
 
 Each launched instance receives these environment variables:
 - `WOApplicationName`: The application name
-- `WOHost`: The bind address (localhost)
+- `WOHost`: The bind address (the host from the command path)
 - `WOPort`: The port number
 - All parent environment variables (for library access, etc.)
 
@@ -113,7 +124,7 @@ Each launched instance receives these environment variables:
 ## Instance Launch Behavior
 
 When launching an instance:
-1. Check if instance is already running (appName + port combination)
+1. Check if instance is already running (host + appName + port combination)
 2. If already running, return 202 Accepted
 3. If not running, create new AppInstance record
 4. Launch the executable with proper command line and environment
