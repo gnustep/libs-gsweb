@@ -53,6 +53,89 @@ To add a new class `GSWAdminAction` with a WO compatibility header:
 
 4. The makefile will create `WOAdminAction.h -> WebObjects.h` automatically
 
+## GSWAdminAction — the application's admin endpoint
+
+`GSWAdminAction` (`GSWAdminAction.h/.m`, WO name `WOAdminAction`) is a
+`GSWDirectAction` subclass that handles administrative requests from
+wotaskd/gswtaskd: application lifecycle control (terminate, refuse/accept
+new sessions) and statistics. Every GSWeb application exposes it
+automatically — no app-side wiring is needed.
+
+### Registration and dispatch
+
+`GSWApplication` registers a dedicated "ping" request handler
+(`GSWApplication.m`): a `GSWDirectActionRequestHandler` created with
+`handlerWithDefaultActionClassName:GSWAdminAction defaultActionName:@"ping"`,
+registered under the request handler key `womp` (both naming conventions —
+`GSWPingActionRequestHandlerKey`).
+
+The action name is taken from the request handler path:
+
+| URL | Action |
+|-----|--------|
+| `/womp` | `pingAction` (the default action) |
+| `/womp/<actionName>` | `<actionName>Action` (e.g. `/womp/instanceRequest`) |
+
+These URLs use the **direct-connect form** (no `/WebObjects/App.woa/0`
+prefix): `-[GSWDynamicURLString _parse]` accepts a URL without an
+application-name component and treats the first non-empty path component as
+the request handler key. This is the form GSWTaskD uses to talk to
+instances.
+
+### Endpoints
+
+**`GET /womp`** — health check. Responds `ALIVE` (`text/plain`).
+
+**`/womp/instanceRequest`** — instance management. The command is read from
+the `command` query/form parameter, falling back to the third `/`-separated
+path component. Commands are case-insensitive:
+
+| Command | Effect | Response |
+|---------|--------|----------|
+| `accept` | `[GSWApp refuseNewSessions:NO]` — resume accepting new sessions | `{"commandInstanceResponse":{"success":true}}` |
+| `refuse` | `[GSWApp refuseNewSessions:YES]` — refuse new sessions (graceful drain) | same |
+| `terminate` | `[GSWApp _terminateFromMonitor]` → sends `willStop` to taskd and terminates the application | same |
+| `statistics` | `[GSWApp statistics]` | `{"queryInstanceResponse":{...}}` |
+
+`statistics` values are made JSON-safe recursively (`_jsonSafeValue:`):
+`NSDate` becomes an ISO8601 GMT string (`yyyy-MM-dd'T'HH:mm:ss'Z'`);
+dictionaries and arrays are traversed, all other values pass through.
+
+JSON responses carry `Content-Type: application/json`,
+`Cache-Control: no-cache`, a fixed `Expires` header and status 200. Errors
+(`Missing command parameter`, `Invalid command`) are JSON
+`{"errorMessage":"..."}` with status 400.
+
+### Security: local requests only
+
+Both actions first call `_isLocalRequest:`; a non-local request gets 403
+(`{"errorMessage":"Unauthorized: local requests only"}`). A request counts
+as local when its originating address is:
+
+- loopback: `localhost`, `127.0.0.1`, `::1`; or
+- any address assigned to this machine's own interfaces — enumerated via
+  `getifaddrs` (IPv4 and IPv6), not via `NSHost`, because `NSHost`'s address
+  list depends on hostname resolution and may miss local interfaces.
+
+If a `remote_addr` header is present (the request came through a reverse
+proxy), the request is always treated as non-local — the true client IP is
+in that header, not the connecting IP.
+
+This mirrors GSWTaskD's source-address filtering (loopback, local-machine
+addresses, configured WOMonitorHost); see the "Host roles" section in the
+parent AGENTS.md.
+
+### Consumers
+
+- **GSWTaskD** polls each instance's statistics via
+  `http://<bindHost>:<appPort>/womp/instanceRequest?command=statistics`
+  (`GSWLocalMonitor.m`, `pollInstanceStatistics:`). The instance's bind host
+  is a valid target because the app listens on it directly.
+- The `terminate` command is the mechanism by which a monitor or taskd can
+  gracefully stop an instance — including instances that registered through
+  a lifebeat and that taskd did not launch itself (taskd has no task pointer
+  for those, so it cannot signal the process).
+
 ## Code Style
 
 - Method bodies should end with `}`, not `};`
@@ -62,6 +145,33 @@ To add a new class `GSWAdminAction` with a WO compatibility header:
 
 The .woo files are essentially unused beyond encoding detection. The original WebObjects framework likely used them for more (component metadata, associations, etc.), but the GNUstep Web implementation only extracts the encoding.
 And because we are defaulting to UTF-8 we do not need them.
+
+## Component declaration syntax (`.gswd` / `.wod`)
+
+Association values are parsed by `+[GSWAssociation associationFromString:]`
+(`GSWAssociation.m`):
+
+| Syntax | Meaning |
+|--------|---------|
+| `name = "text"` | constant string |
+| `name = keyPath` | KVC key path into the component (`valueForKeyPath:`) |
+| `name = ^bindingName` | reference the component's own binding of that name (`GSWBindingNameAssociation`); if the binding is absent the attribute is omitted |
+| `name = 2` | bare number → integer constant (first char must be a digit or sign) |
+| `name = YES` / `NO` | boolean constant (`NSTYES` / `NSTNO`) |
+| `name = !keyPath` | negated key path |
+| `name = #ff0000` | hex constant |
+
+Consequences:
+
+- GNUstep's KVC boxes primitive return values, so `- (BOOL)` accessors work
+  for conditions (e.g. `GSWCompletionBar.inProgress`). Accessors whose value
+  is rendered as a string or number (width, bgcolor, …) return
+  NSNumber/NSString.
+- Java WO accepts `negate = true`; GSWeb does **not** — use `negate = YES`
+  (or a quoted constant like `"1"`).
+- An unimplemented `^binding` evaluates to nil and the HTML attribute is
+  skipped (`_appendAttributesFromAssociationsToResponse:` in
+  `GSWHTMLDynamicElement.m`), so optional pass-through bindings are safe.
 
 ## URL Structure, Session IDs and Request Handlers
 
