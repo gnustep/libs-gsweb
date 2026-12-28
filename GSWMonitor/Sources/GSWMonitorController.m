@@ -294,8 +294,7 @@ static GSWMonitorController *_sharedController = nil;
 // The ?format=json argument is accepted but not required (the endpoint
 // always answers JSON); we pass it explicitly so the intent is clear.
 
-- (NSDictionary *)apache2InstanceNumbersOnHost:(NSString *)host
-                                          port:(int)port
+- (NSDictionary *)apache2InstanceNumbersOnHost:(NSString *)host port:(int)port
 {
   if (host == nil || port <= 0)
     {
@@ -310,8 +309,8 @@ static GSWMonitorController *_sharedController = nil;
   // page render.
   NSDictionary *cached = [_apache2Status objectForKey:cacheKey];
   NSDate       *cachedAt = [cached objectForKey:@"timestamp"];
-  if (cached != nil && cachedAt != nil &&
-      -[cachedAt timeIntervalSinceNow] < GSWMonitorControllerRefreshInterval)
+  if (cached != nil && cachedAt != nil
+      && -[cachedAt timeIntervalSinceNow] < GSWMonitorControllerRefreshInterval)
     {
       return [cached objectForKey:@"instanceNumbers"];
     }
@@ -326,22 +325,22 @@ static GSWMonitorController *_sharedController = nil;
                         timeoutInterval:GSWMonitorControllerTimeout];
   [request setHTTPMethod:@"GET"];
 
-  NSData        *responseData = [self sendDataWithRequest:request
-                                                   onHost:host];
+  NSData       *responseData = [self sendDataWithRequest:request onHost:host];
   NSDictionary *instanceNumbers = nil;
 
   if (responseData)
     {
       NSError *jsonError = nil;
       id       result = [NSJSONSerialization JSONObjectWithData:responseData
-                                                        options:0
-                                                          error:&jsonError];
+                                                  options:0
+                                                    error:&jsonError];
 
       if (jsonError != nil || ![result isKindOfClass:[NSDictionary class]])
         {
-          [self logError:[NSString stringWithFormat:
-                                      @"Apache2 status response from %@ "
-                                      @"was not JSON - %@", host, jsonError]];
+          [self logError:[NSString
+                           stringWithFormat:@"Apache2 status response from %@ "
+                                            @"was not JSON - %@",
+                                            host, jsonError]];
         }
       else
         {
@@ -495,8 +494,8 @@ static GSWMonitorController *_sharedController = nil;
   NSUInteger i;
   for (i = 0; i < [hosts count]; i++)
     {
-      NSString       *cacheHost = [hosts objectAtIndex:i];
-      NSDictionary   *status = [_hostStatus objectForKey:cacheHost];
+      NSString     *cacheHost = [hosts objectAtIndex:i];
+      NSDictionary *status = [_hostStatus objectForKey:cacheHost];
       if (status == nil)
         {
           continue;
@@ -517,8 +516,8 @@ static GSWMonitorController *_sharedController = nil;
           id            livePort = [instance objectForKey:@"port"];
 
           if ([instance isKindOfClass:[NSDictionary class]] &&
-              [[instance objectForKey:@"appName"] isEqual:appName] &&
-              livePort != nil &&
+              [[instance objectForKey:@"appName"] isEqual:appName]
+              && livePort != nil &&
               [livePort integerValue] == [port integerValue])
             {
               if (updatedInstances == nil)
@@ -603,8 +602,8 @@ static GSWMonitorController *_sharedController = nil;
     {
       NSError *jsonError = nil;
       id       result = [NSJSONSerialization JSONObjectWithData:jsonData
-                                                        options:0
-                                                          error:&jsonError];
+                                                  options:0
+                                                    error:&jsonError];
 
       if (jsonError == nil && [result isKindOfClass:[NSDictionary class]])
         {
@@ -788,8 +787,8 @@ static GSWMonitorController *_sharedController = nil;
           id livePort = [instance objectForKey:@"port"];
 
           if ([instance isKindOfClass:[NSDictionary class]] &&
-              [[instance objectForKey:@"appName"] isEqual:appName] &&
-              livePort != nil &&
+              [[instance objectForKey:@"appName"] isEqual:appName]
+              && livePort != nil &&
               [livePort integerValue] == [port integerValue])
             {
               return instance;

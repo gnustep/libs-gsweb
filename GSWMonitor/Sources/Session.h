@@ -37,6 +37,7 @@
 {
   NSString *_username;
   BOOL      _justCreated;
+  BOOL      _isAdmin;
 }
 
 /**
@@ -72,5 +73,15 @@
  * Set the username for this session
  */
 - (void)setUserName:(NSString *)username;
+
+/**
+ * Whether the logged-in user has the admin flag (may edit users)
+ */
+- (BOOL)isAdmin;
+
+/**
+ * Set the admin flag for this session
+ */
+- (void)setIsAdmin:(BOOL)isAdmin;
 
 @end

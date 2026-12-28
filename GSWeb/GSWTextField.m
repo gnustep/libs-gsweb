@@ -30,9 +30,26 @@
 #include "config.h"
 
 #include "GSWeb.h"
+#import "ThreadSafeDictionary.h"
+
+// Formatter caches: one formatter instance per format string.
+static ThreadSafeDictionary *cachedNumberFormatters = nil;
+static ThreadSafeDictionary *cachedDateFormatters = nil;
 
 //====================================================================
 @implementation GSWTextField
+
+//--------------------------------------------------------------------
++ (void)initialize
+{
+  if (self == [GSWTextField class])
+    {
+      if (cachedNumberFormatters == nil)
+        cachedNumberFormatters = [ThreadSafeDictionary new];
+      if (cachedDateFormatters == nil)
+        cachedDateFormatters = [ThreadSafeDictionary new];
+    }
+}
 
 //--------------------------------------------------------------------
 -(id)initWithName:(NSString*)aName
@@ -83,37 +100,69 @@
 
 
 //--------------------------------------------------------------------
-// TODO: put that into a superclass, bulid a cache?
+- (NSFormatter *)_numberFormatterForFormatString:(NSString *)formatString
+{
+  NSNumberFormatter *formatter =
+    [cachedNumberFormatters objectForKey:formatString];
+  if (formatter == nil && formatString != nil)
+    {
+      formatter = [[[NSNumberFormatter alloc] init] autorelease];
+      /* GSWeb formats and parses numbers from Cocoa-style format strings
+       * such as "0.000", "0,000,000" and "#,##0.00;-(#,##0.00)".  The
+       * default 10_4 behavior formats through ICU and honours these format
+       * strings: the digit positions set the (zero-padded) integer and
+       * fraction digits, the grouping separators enable thousands grouping,
+       * literal text around the digits is kept as a prefix or suffix (so
+       * "0%" keeps its "%") and the ";negative" section supplies the
+       * negative affixes (so "-(#,##0.00)" keeps its parentheses).  The
+       * same format string is used to parse user input back into a number.
+       * No special formatter behavior is needed. */
+      [formatter setFormat:formatString];
+      [cachedNumberFormatters setObject:formatter forKey:formatString];
+    }
+  return formatter;
+}
+
+//--------------------------------------------------------------------
+- (NSFormatter *)_dateFormatterForFormatString:(NSString *)formatString
+{
+  NSDateFormatter *formatter = [cachedDateFormatters objectForKey:formatString];
+  if (formatter == nil && formatString != nil)
+    {
+      formatter = [[[NSDateFormatter alloc] init] autorelease];
+      /* The format string is an ICU date pattern (for example
+       * "HH:mm:ss (Z z) 'on' EEE, MMM dd yyyy").  The default formatter
+       * behavior formats through ICU and parses user input back into a
+       * date with the same pattern. */
+      [formatter setDateFormat:formatString];
+      [cachedDateFormatters setObject:formatter forKey:formatString];
+    }
+  return formatter;
+}
+
+//--------------------------------------------------------------------
 -(NSFormatter*)formatterForComponent:(GSWComponent*)component
 {
-  //OK
   id formatValue = nil;
   id formatter = nil;
   if (_dateFormat)
     {
-      formatValue=[_dateFormat valueInComponent:component];
+      formatValue = [_dateFormat valueInComponent:component];
       if (formatValue)
-        formatter=[[[NSDateFormatter alloc]initWithDateFormat:formatValue
-                                           allowNaturalLanguage:YES]autorelease];
+        formatter = [self _dateFormatterForFormatString:formatValue];
     }
   else if (_numberFormat)
     {
-      formatValue=[_numberFormat valueInComponent:component];
+      formatValue = [_numberFormat valueInComponent:component];
       if (formatValue)
-        {
-          //TODO
-          /*
-            formatter=[[NSNumberFormatter new]autorelease];
-            [formatter setFormat:formatValue];
-          */
-        };
+        formatter = [self _numberFormatterForFormatString:formatValue];
     }
   else
     {
-      formatter=[_formatter valueInComponent:component];
-    };
+      formatter = [_formatter valueInComponent:component];
+    }
   return formatter;
-};
+}
 
 
 //--------------------------------------------------------------------

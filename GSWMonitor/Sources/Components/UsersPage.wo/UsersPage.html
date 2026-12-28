@@ -1,0 +1,128 @@
+<webobject name="OpenMode">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>GSWMonitor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="<webobject name=StyleSheetURL></webobject>">
+</head>
+<body>
+    <div class="Box LoginBox">
+        <h1>GSWMonitor</h1>
+        <p>No users are configured yet. Create the first user; it becomes the
+        administrator and the application will require a login from now on.</p>
+        <webobject name="HasError">
+            <p class="error"><webobject name="ErrorText"></webobject></p>
+        </webobject>
+        <webobject name="FirstUserForm">
+            <p><label for="firstUsername">Username:</label><webobject name="FirstUsernameField"></webobject></p>
+            <p><label for="firstPassword">Password:</label><input type="password" id="firstPassword" name="firstPassword" size="20"></p>
+            <p><label for="firstPassword2">Confirm:</label><input type="password" id="firstPassword2" name="firstPassword2" size="20"></p>
+            <p class="button_bar">
+                <webobject name="CreateFirstUserButton"></webobject>
+            </p>
+        </webobject>
+    </div>
+</body>
+</html>
+</webobject>
+<webobject name="LoggedIn">
+<webobject name="NavPage">
+<webobject name="HasError">
+  <div class="error">
+    <webobject name="ErrorText"></webobject>
+  </div>
+</webobject>
+<webobject name="HasNotice">
+  <div class="notice">
+    <webobject name="NoticeText"></webobject>
+  </div>
+</webobject>
+<webobject name="IsAdmin">
+<div class="Box UsersListBox">
+<h2 class="SectionHeading">Users</h2>
+<table>
+  <tr>
+    <th>User</th>
+    <th>Role</th>
+    <th>New Password</th>
+    <th>Admin</th>
+    <th>&nbsp;</th>
+  </tr>
+  <webobject name="UsersRepetition">
+    <tr class="user">
+      <td class="userName"><webobject name="UsernameText" /></td>
+      <td class="userRole">
+        <webobject name="IsUserAdmin">
+          Administrator
+        </webobject>
+        <webobject name="IsUserNormal">
+          User
+        </webobject>
+      </td>
+      <td class="userPassword">
+        <webobject name="RowPasswordForm">
+          <span class="InlineField"><input type="password" name="rowPassword1" size="12"></span>
+          <span class="InlineField"><input type="password" name="rowPassword2" size="12"></span>
+          <webobject name="RowPasswordButton"></webobject>
+        </webobject>
+      </td>
+      <td class="userAdmin">
+        <webobject name="ToggleAdminForm">
+          <webobject name="ToggleAdminButton"></webobject>
+        </webobject>
+      </td>
+      <td class="userDelete">
+        <webobject name="DeleteUserForm">
+          <webobject name="DeleteUserButton"></webobject>
+        </webobject>
+      </td>
+    </tr>
+  </webobject>
+</table>
+</div>
+<div class="Box AddUserBox">
+  <webobject name="AddUserForm">
+    Add User Named: <webobject name="NewUsernameField"></webobject>
+    Password: <input type="password" name="newPassword" size="20">
+    Confirm: <input type="password" name="newPassword2" size="20">
+    <webobject name="AddUserButton"></webobject>
+  </webobject>
+  <div class="Notes">
+    <h4>Notes:</h4>
+    <ul>
+      <li>New users are added as normal users; grant the admin flag on a
+      user's row afterwards.</li>
+      <li>The last remaining administrator can neither be deleted nor
+      demoted.</li>
+    </ul>
+  </div>
+</div>
+</webobject>
+<webobject name="IsNormalUser">
+<div class="Box OwnPasswordBox">
+<h2 class="SectionHeading">Change My Password</h2>
+<webobject name="OwnPasswordForm">
+  <table class="FormFieldTable">
+    <tr>
+      <th>Current Password:</th>
+      <td><input type="password" name="oldPassword" size="20"></td>
+    </tr>
+    <tr>
+      <th>New Password:</th>
+      <td><input type="password" name="ownNewPassword" size="20"></td>
+    </tr>
+    <tr>
+      <th>Confirm New Password:</th>
+      <td><input type="password" name="ownNewPassword2" size="20"></td>
+    </tr>
+  </table>
+  <p class="button_bar">
+    <webobject name="ChangeOwnPasswordButton" />
+  </p>
+</webobject>
+</div>
+</webobject>
+</webobject>
+</webobject>

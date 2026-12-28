@@ -68,9 +68,11 @@
   GSWResponse         *response = [[[GSWResponse alloc] init] autorelease];
   GSWDynamicURLString *url;
 
-  url = [aContext directActionURLForActionNamed:@"default"
-                                queryDictionary:[NSDictionary dictionaryWithObject:@"1"
-                                                                            forKey:@"expired"]];
+  url =
+    [aContext directActionURLForActionNamed:@"default"
+                            queryDictionary:[NSDictionary
+                                              dictionaryWithObject:@"1"
+                                                            forKey:@"expired"]];
   [response setStatus:302];
   [response setHeader:url forKey:GSWHTTPHeader_Location];
 

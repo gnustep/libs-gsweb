@@ -27,34 +27,44 @@
   */
 
 #import "SecurePage.h"
+#import "GSWMonitorConfig.h"
 #import "Session.h"
 
 @implementation SecurePage
 
 - (BOOL)isLoggedIn
 {
+  // Open mode: no users are configured, so the application is unauthenticated
+  // and every page is accessible without a login.
+  if (![[GSWMonitorConfig sharedConfig] hasUsers])
+    {
+      return YES;
+    }
+
   // hasSession first, so the check never creates a session
-  return [self hasSession] && [(Session *)[self session] isLoggedIn];
+  return [self hasSession] && [(Session *) [self session] isLoggedIn];
 }
 
 // Don't run actions for logged-out users
-- (id <WOActionResults>)invokeActionForRequest:(WORequest *)request
-                                     inContext:(WOContext *)context
+- (id<WOActionResults>)invokeActionForRequest:(WORequest *)request
+                                    inContext:(WOContext *)context
 {
-  if (![self isLoggedIn]) return nil;
+  if (![self isLoggedIn])
+    return nil;
   return [super invokeActionForRequest:request inContext:context];
 }
 
 // Send a redirect instead of the page
 - (void)appendToResponse:(WOResponse *)response inContext:(WOContext *)context
 {
-  if (![self isLoggedIn]) {
-    [response setStatus:302];
-    [response setHeader:[context directActionURLForActionNamed:@"default"
-                                               queryDictionary:nil]
-                 forKey:@"location"];
-    return;
-  }
+  if (![self isLoggedIn])
+    {
+      [response setStatus:302];
+      [response setHeader:[context directActionURLForActionNamed:@"default"
+                                                 queryDictionary:nil]
+                   forKey:@"location"];
+      return;
+    }
   [super appendToResponse:response inContext:context];
 }
 

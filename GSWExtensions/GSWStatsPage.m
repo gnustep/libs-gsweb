@@ -1,12 +1,9 @@
 /** GSWStatsPage.m - <title>GSWeb: Class GSWStatsPage</title>
 
-   Copyright (C) 1999-2003 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
    
    Written by:	Manuel Guesdon <mguesdon@orange-concept.com>
    Date: 	Apr 1999
-   
-   $Revision$
-   $Date$
    
    <abstract></abstract>
 
@@ -54,6 +51,7 @@
 
 - (void) awake
 {
+    [self _initIvars];
 /*
   NSString* tmpKey;
   NSString* tmpItem;
@@ -95,6 +93,29 @@ NSLog(_sessionStats);
 NSLog(@"sessionsDict");
 NSLog(_sessionsDict);
 */
+    NSLog(@"_statsDict: %@",_statsDict);
+    [self _logClasses:_statsDict withPrefix:@"statsDict"];
+}
+
+- (void)_logClasses:(id)obj withPrefix:(NSString *)prefix
+{
+    if ([obj isKindOfClass:[NSDictionary class]])
+    {
+        for (NSString *key in obj)
+            [self _logClasses:[obj objectForKey:key]
+                    withPrefix:[NSString stringWithFormat:@"%@[%@]", prefix, key]];
+    }
+    else if ([obj isKindOfClass:[NSArray class]])
+    {
+        NSUInteger i = 0;
+        for (id item in obj)
+            [self _logClasses:item
+                    withPrefix:[NSString stringWithFormat:@"%@[%lu]", prefix, (unsigned long)i++]];
+    }
+    else
+    {
+        NSLog(@"%@ = %@ (%@)", prefix, obj, [obj class]);
+    }
 }
 
 -(id)instance
@@ -116,7 +137,7 @@ NSLog(_sessionsDict);
   NSEnumerator* anEnum = [aDictionary objectEnumerator];
   while ((page = [anEnum nextObject]))
     {
-      tmpCount = [[page objectForKey:@"Served"] intValue];
+      tmpCount = [[page objectForKey:GSWStatisticsKeyServed] intValue];
       maxServedCount = max(maxServedCount,tmpCount);
     };
   return [NSNumber numberWithInt:maxServedCount];
@@ -125,22 +146,22 @@ NSLog(_sessionsDict);
 -(id)_initIvars
 {
   _statsDict = [[self application] statistics];
-  _pagesDict = [_statsDict objectForKey:@"Pages"];
-  _directActionsDict = [_statsDict objectForKey:@"DirectActions"];
-  _detailsDict = [_statsDict objectForKey:@"Details"];
-  _transactions = [_statsDict objectForKey:@"Transactions"];
-  _memoryDict = [_statsDict objectForKey:@"Memory"];
+  _pagesDict = [_statsDict objectForKey:GSWStatisticsKeyPages];
+  _directActionsDict = [_statsDict objectForKey:GSWStatisticsKeyDirectActions];
+  _detailsDict = [_statsDict objectForKey:GSWStatisticsKeyDetails];
+  _transactions = [_statsDict objectForKey:GSWStatisticsKeyTransactions];
+  _memoryDict = [_statsDict objectForKey:GSWStatisticsKeyMemory];
   _sessionsDict = [[[NSMutableDictionary alloc] initWithDictionary:
-                                                  [_statsDict objectForKey:@"Sessions"]]
+                                                  [_statsDict objectForKey:GSWStatisticsKeySessions]]
 				   autorelease];
-  _sessionMemoryDict = [_sessionsDict objectForKey:@"Avg. Memory Per Session"];
-  [_sessionsDict removeObjectForKey:@"Avg. Memory Per Session"];
+  _sessionMemoryDict = [_sessionsDict objectForKey:GSWStatisticsKeyAvgMemoryPerSession];
+  [_sessionsDict removeObjectForKey:GSWStatisticsKeyAvgMemoryPerSession];
   
-  _sessionStats = [_sessionsDict objectForKey:@"Last Session's Statistics"];
-  [_sessionsDict removeObjectForKey:@"Last Session's Statistics"];
+  _sessionStats = [_sessionsDict objectForKey:GSWStatisticsKeyLastSessionStatistics];
+  [_sessionsDict removeObjectForKey:GSWStatisticsKeyLastSessionStatistics];
   
-  _maxSessionsDate = [_sessionsDict objectForKey:@"Peak Active Sessions Date"];
-  [_sessionsDict removeObjectForKey:@"Peak Active Sessions Date"];
+  _maxSessionsDate = [_sessionsDict objectForKey:GSWStatisticsKeyPeakActiveSessionsDate];
+  [_sessionsDict removeObjectForKey:GSWStatisticsKeyPeakActiveSessionsDate];
   
   _maxPageCount = 0;
   _maxActionCount = 0;
@@ -153,8 +174,6 @@ NSLog(_sessionsDict);
 -(void)appendToResponse:(GSWResponse*)aResponse
               inContext:(GSWContext*)aContext
 {
-  // ** This should probably be somewhere else.
-  [self _initIvars];
   [super appendToResponse:aResponse
          inContext:aContext];
 };
@@ -167,7 +186,7 @@ NSLog(_sessionsDict);
 -(NSNumber*)detailPercent
 {
   int detailPercent=0;
-  id aTransactionsCount = [_transactions objectForKey:@"Transactions"];
+  id aTransactionsCount = [_transactions objectForKey:GSWStatisticsKeyTransactions];
   int aDetailCount = [[self detailCount] intValue];
   if (aTransactionsCount > 0)
 	  detailPercent=(aDetailCount / [aTransactionsCount intValue]) * 100;
@@ -176,8 +195,8 @@ NSLog(_sessionsDict);
 
 -(id)runningTime
 {
-  NSTimeInterval aRunningTime = (-1.0 * [[_statsDict objectForKey:@"StartedAt"] timeIntervalSinceNow]);
-  NSString* aRunningTimeString = [GSWStatisticsStore timeIntervalDescription:aRunningTime];
+  NSTimeInterval aRunningTime = (-1.0 * [[_statsDict objectForKey:GSWStatisticsKeyStartedAt] timeIntervalSinceNow]);
+  NSString* aRunningTimeString = [self _timeIntervalDescription:aRunningTime];
   return aRunningTimeString;
 }
 
@@ -186,5 +205,22 @@ NSLog(_sessionsDict);
   return [_detailsDict objectForKey:_tmpKey];
 }
 
+- (NSString *)_timeIntervalDescription:(NSTimeInterval)aTimeInterval
+{
+    long timeInterval = (long)aTimeInterval;
 
+    long days = timeInterval / (60 * 60 * 24);
+    timeInterval -= days * (60 * 60 * 24);
+
+    long hours = timeInterval / (60 * 60);
+    timeInterval -= hours * (60 * 60);
+
+    long minutes = timeInterval / 60;
+    timeInterval -= minutes * 60;
+
+    long seconds = timeInterval;
+
+    return [NSString stringWithFormat:@"%ld days, %ld hours, %ld minutes, %ld seconds",
+            days, hours, minutes, seconds];
+}
 @end

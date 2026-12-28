@@ -5,8 +5,8 @@ ALLOWED: GSWConditional
 
 ActionAvg: GSWString
 {
-    numberformat = "0.000";
-    value = tmpItem."Avg Resp. Time";
+    numberformat = "0.000000";
+    value = tmpItem.Avg_Resp_Time;
 }
 
 ActionBar: GSWCompletionBar
@@ -19,14 +19,14 @@ ActionBar: GSWCompletionBar
 
 ActionMax: GSWString
 {
-    numberformat = "0.000";
-    value = tmpItem."Max Resp. Time";
+    numberformat = "0.000000";
+    value = tmpItem.Max_Resp_Time;
 }
 
 ActionMin: GSWString
 {
-    numberformat = "0.000";
-    value = tmpItem."Min Resp. Time";
+    numberformat = "0.000000";
+    value = tmpItem.Min_Resp_Time;
 }
 
 ActionName: GSWString
@@ -44,25 +44,25 @@ ActionsRepetition: GSWDictionaryRepetition
 AvgComponentActionTransactions: GSWString
 {
     numberformat = "0.000";
-    value = transactions."Component Action  Avg. Transaction Time";
+    value = transactions.Component_Action_Avg_Transaction_Time;
 }
 
 AvgDirectActionTransactions: GSWString
 {
     numberformat = "0.000";
-    value = transactions."Direct Action Avg. Transaction Time";
+    value = transactions.Direct_Action_Avg_Transaction_Time;
 }
 
 AvgIdleTime: GSWString
 {
     numberformat = "0.000";
-    value = transactions."Avg. Idle Time";
+    value = transactions.Avg_Idle_Time;
 }
 
 AvgTransactionTime: GSWString
 {
     numberformat = "0.000";
-    value = transactions."Avg. Transaction Time";
+    value = transactions.Avg_Transaction_Time;
 }
 
 PageCountBar: GSWCompletionBar
@@ -87,7 +87,7 @@ Conditional2: GSWConditional
 
 ComponentActionTransactions: GSWString
 {
-    value = transactions."Component Action Transactions";
+    value = transactions.Component_Action_Transactions;
 }
 
 DetailCount: GSWString
@@ -109,7 +109,7 @@ DetailsRepetition: GSWDictionaryRepetition
 
 DirectActionTransactions: GSWString
 {
-    value = transactions."Direct Action Transactions";
+    value = transactions.Direct_Action_Transactions;
 }
 
 Form1: GSWForm
@@ -143,7 +143,7 @@ LOGPATH: GSWString
 
 MaxSessions: GSWString
 {
-    dateformat = "%H:%M:%S (%z %Z) on %a, %b %d %Y";
+    dateformat = "HH:mm:ss (Z z) 'on' EEE, MMM dd yyyy";
     value = maxSessionsDate;
 }
 
@@ -161,25 +161,25 @@ MemoryRepetition: GSWDictionaryRepetition
 
 MemoryValueCell: GSWString
 {
-    numberformat = "0,000,000";
+    numberformat = "#,##0";
     value = tmpItem;
 }
 
 MovingAvgIdleTime: GSWString
 {
     numberformat = "0.000";
-    value = transactions."Moving Avg. Idle Time";
+    value = transactions.Moving_Avg_Idle_Time;
 }
 
 MovingAvgSampleSize: GSWString
 {
-    value = transactions."Sample Size For Moving Avg.";
+    value = transactions.Sample_Size_For_Moving_Avg;
 }
 
 MovingAvgTransactionTime: GSWString
 {
     numberformat = "0.000";
-    value = transactions."Moving Avg. Transaction Time";
+    value = transactions.Moving_Avg_Transaction_Time;
 }
 
 PASSWORD: GSWPasswordField
@@ -190,20 +190,20 @@ PASSWORD: GSWPasswordField
 
 PageAvg: GSWString
 {
-    numberformat = "0.000";
-    value = tmpItem."Avg Resp. Time";
+    numberformat = "0.000000";
+    value = tmpItem.Avg_Resp_Time;
 }
 
 PageMax: GSWString
 {
-    numberformat = "0.000";
-    value = tmpItem."Max Resp. Time";
+    numberformat = "0.000000";
+    value = tmpItem.Max_Resp_Time;
 }
 
 PageMin: GSWString
 {
-    numberformat = "0.000";
-    value = tmpItem."Min Resp. Time";
+    numberformat = "0.000000";
+    value = tmpItem.Min_Resp_Time;
 }
 
 PageName: GSWString
@@ -263,7 +263,7 @@ SessionMemoryRepetition: GSWDictionaryRepetition
 
 SessionMemoryValueCell: GSWString
 {
-    numberformat = "000,000";
+    numberformat = "#,##0";
     value = tmpItem;
 }
 
@@ -303,7 +303,7 @@ String11: GSWString
 
 String21: GSWString
 {
-    dateformat = "%H:%M:%S (%z %Z) on %a, %b %d %Y";
+    dateformat = "HH:mm:ss (Z z) 'on' EEE, MMM dd yyyy";
     value = statsDict.StartedAt;
 }
 

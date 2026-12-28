@@ -30,24 +30,4 @@
 
 @implementation PreferencesPage
 
-- (NSString *)adminPassword1
-{
-  return adminPassword1;
-}
-
-- (void)setAdminPassword1:(NSString *)value
-{
-  ASSIGN(adminPassword1, value);
-}
-
-- (NSString *)adminPassword2
-{
-  return adminPassword2;
-}
-
-- (void)setAdminPassword2:(NSString *)value
-{
-  ASSIGN(adminPassword2, value);
-}
-
 @end

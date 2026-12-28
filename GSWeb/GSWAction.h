@@ -5,9 +5,6 @@
    Written by:	Manuel Guesdon <mguesdon@orange-concept.com>
    Date: 	Feb 1999
 
-   $Revision$
-   $Date$
-
    This file is part of the GNUstep Web Library.
 
    <license>
@@ -26,8 +23,6 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
    </license>
 **/
-
-// $Id$
 
 #ifndef _GSWAction_h__
 	#define _GSWAction_h__

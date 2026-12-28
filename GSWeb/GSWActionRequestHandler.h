@@ -84,9 +84,11 @@
 
 /**
  * Registers that an action request has been handled with the
- * specified action name for monitoring and statistics purposes.
+ * specified action name and action class name for monitoring and
+ * statistics purposes.
  */
--(void)registerDidHandleActionRequestWithActionNamed:(NSString*)actionName;
+-(void)registerDidHandleActionRequestWithActionNamed:(NSString*)actionName
+                                 fromActionClassNamed:(NSString*)actionClassName;
 
 /**
  * Main entry point for handling incoming requests. This method

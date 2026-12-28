@@ -101,9 +101,11 @@
 
 //--------------------------------------------------------------------
 -(void)registerDidHandleActionRequestWithActionNamed:(NSString*)actionName
+                                 fromActionClassNamed:(NSString*)actionClassName
 {
   [[[GSWApplication application]statisticsStore]
-    applicationDidHandleDirectActionRequestWithActionNamed:actionName];
+    applicationDidHandleDirectActionRequestWithActionNamed:actionName
+                                      fromActionClassNamed:actionClassName];
 }
 
 //--------------------------------------------------------------------

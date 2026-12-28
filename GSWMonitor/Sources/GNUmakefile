@@ -42,6 +42,7 @@ GSWMonitor_WEBSERVER_RESOURCE_FILES = \
 GSWMonitor_OBJC_FILES = \
 GSWMonitor_main.m \
 GSWMonitorApplication.m \
+GSWMonitorAuth.m \
 GSWMonitorConfig.m \
 GSWMonitorController.m \
 Session.m \
@@ -57,6 +58,7 @@ AppDetailPage.m \
 ConfigurePage.m \
 HelpPage.m \
 PreferencesPage.m \
+UsersPage.m \
 
 GSWMonitor_COMPONENTS = \
 Components/Main.wo \
@@ -68,6 +70,7 @@ Components/AppDetailPage.wo \
 Components/ConfigurePage.wo \
 Components/HelpPage.wo \
 Components/PreferencesPage.wo \
+Components/UsersPage.wo \
 
 -include Makefile.preamble
 

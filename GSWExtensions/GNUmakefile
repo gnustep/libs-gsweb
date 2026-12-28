@@ -64,8 +64,8 @@ IFrame \
 MetaRefresh \
 Redirect \
 KeyValueConditional \
+CompletionBar \
 
-#CompletionBar 
 #AnyField 
 #SimpleArrayDisplay 
 #AppleScript 
@@ -78,11 +78,7 @@ KeyValueConditional \
 #PageRestorationErrorPage 
 #ToOneRelationship 
 
-Extensions_LOCALIZED_RESOURCE_FILES = \
-ExceptionPage \
-PageRestorationErrorPage \
-SessionCreationErrorPage \
-SessionRestorationErrorPage
+Extensions_LOCALIZED_RESOURCE_FILES =
 
 GSWExtensions_COMPONENTS = $(addprefix GSW, \
 			     $(addsuffix .gswc, $(Extensions_COMPONENTS)))
@@ -146,8 +142,8 @@ GSWIFrame.m \
 GSWMetaRefresh.m \
 GSWLongResponsePage.m \
 GSWKeyValueConditional.m \
+GSWCompletionBar.m
 
-#GSWCompletionBar.m
 WOExtensions_OBJC_FILES = $(GSWExtensions_OBJC_FILES)
 
 # The header files to be installed
@@ -166,8 +162,8 @@ GSWSessionRestorationErrorPage.h \
 GSWStatsPage.h \
 GSWLongResponsePage.h \
 GSWKeyValueConditional.h \
+GSWCompletionBar.h
 
-#GSWCompletionBar.h
 #GSWThresholdColoredNumber.h
 #GSWSortOrder.h
 #GSWSortOrderManyKey.h

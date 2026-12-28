@@ -1,3 +1,124 @@
+2026-12-28  David Wetzel <dave@turbocat.de>
+    * GNUmakefile
+      build only the libraries by default, add a 'tests' target and an
+      exhaustive internal-clean target covering tests, examples, the
+      monitoring tools, the Apache adaptor and the documentation
+    * Doc/GNUmakefile
+      include rules.make without doc=yes so the directory can be cleaned
+      from the top level
+    * Tests/gsweb/GSWDictionary/GNUmakefile
+      link the auxiliary GSWeb libraries via ADDITIONAL_TOOL_LIBS, the
+      per-tool general_LIBS variable is ignored for tools
+    * GSWeb/ThreadSafeDictionary.h, GSWeb/ThreadSafeDictionary.m
+      new file, thread-safe dictionary based on a pthread read-write lock
+    * GSWeb/GNUmakefile
+      add ThreadSafeDictionary to the build
+    * GSWeb/GSWConstants.h, GSWeb/GSWConstants.m
+      add GSWStatisticsKey* constants for the statistics dictionary keys
+      (keys no longer contain spaces or dots), add GSWClassName_Redirect
+      and GSWStatsPageName
+    * GSWeb/GSWStatisticsStore.h, GSWeb/GSWStatisticsStore.m
+      use the GSWStatisticsKey* constants, store counts as numbers instead
+      of strings, keep StartedAt and Peak Active Sessions Date as NSDate
+      objects, include DirectActions, Details and the last session
+      statistics in the statistics dictionary, key direct action
+      statistics by action class and action name, implement
+      _lastSessionStatistics, fall back to the Redirect class name when
+      describing a response without a current page
+    * GSWeb/GSWString.m, GSWeb/GSWTextField.m
+      cache formatters per format string in a ThreadSafeDictionary, apply
+      number formats through NSNumberFormatter (previously a no-op TODO),
+      treat date formats as ICU patterns, fall back to default formatting
+      for non-string values in GSWString
+    * GSWeb/GSWAction.m
+      _isActionNamed:actionOfClass: checks that the action class responds
+      to the selector and handles a Nil class
+    * GSWeb/GSWActionRequestHandler.h, GSWeb/GSWActionRequestHandler.m
+      pass the action class name when registering a handled action
+      request, resolve the action class for single-element request paths,
+      report missing action classes as ClassNotFoundError
+    * GSWeb/GSWDirectActionRequestHandler.m
+      forward the action class name to the statistics store
+    * GSWeb/GSWAdminAction.m
+      convert dates recursively to ISO8601 strings in JSON statistics
+      replies, accept requests from any of the machine's interface
+      addresses (and ::1) as local
+    * GSWeb/GSWHTTPIO.m
+      handle IPv6 peer addresses in _getConnectionInfoFromHandle,
+      normalise IPv4-mapped IPv6 addresses to dotted-quad form
+    * GSWeb/GSWComponent.m
+      hasSession delegates to the context's session
+    * GSWeb/GSWComponentRequestHandler.m
+      reject apple-touch-icon probes along with favicon.ico
+    * GSWeb/GSWDirectAction.m
+      raise when the action method does not exist, new exception format
+    * GSWeb/GSWStats.m
+      use the GSWStatsPageName constant
+    * GSWExtensions/GSWCompletionBar.h, GSWExtensions/GSWCompletionBar.m,
+      GSWExtensions/GSWCompletionBar.api,
+      GSWExtensions/GSWCompletionBar.gswc/
+      new file, GSWCompletionBar dynamic element, enabled in the build
+    * GSWExtensions/GSWStatsPage.gswc/GSWStatsPage.html
+      rewrite the template with a modern XHTML/CSS card layout
+    * GSWExtensions/GSWStatsPage.gswc/GSWStatsPage.gswd
+      use the new statistics key names and ICU number/date formats
+    * GSWExtensions/GSWStatsPage.m
+      use the GSWStatisticsKey* constants, initialise in awake, add a
+      local time interval description
+    * GSWExtensions/GSW*.gswc/*.gswi, *.woo, French.lproj error pages
+      remove legacy component info and encoding files and the localized
+      error page components, they are unused (UTF-8 is the default)
+    * GSWExtensions/Makefile.postamble, GSWExtensionsGSW/Makefile.postamble
+      generate WO component rules per component depending on the
+      individual files of the GSW source bundle, always clean the
+      generated components, keep GSWWOReplaceScript.sed
+    * GSWExtensions/GSWWOReplaceScript.sed,
+      GSWExtensionsGSW/GSWWOReplaceScript.sed
+      new file, GSW to WO name replacement script for generating the WO
+      components
+    * GSWExtensions/WOLongResponsePage.h, GSWExtensions/WORedirect.h
+      new file, WO compatibility headers
+    * GSWExtensions/AGENTS.md
+      new file, development guidelines for GSWExtensions
+    * GSWMonitor/Sources/GSWMonitorAuth.h, GSWMonitor/Sources/GSWMonitorAuth.m
+      new file, salted iterated SHA-1 password hashing and verification
+    * GSWMonitor/Sources/GSWMonitorConfig.h, GSWMonitor/Sources/GSWMonitorConfig.m
+      manage users (username, password hash, admin flag) in site.json,
+      derive isPasswordRequired from the user list
+    * GSWMonitor/Sources/UsersPage.h, GSWMonitor/Sources/UsersPage.m,
+      GSWMonitor/Sources/Components/UsersPage.wo/
+      new file, users page: first-run admin setup, add/remove users,
+      change passwords, toggle the admin flag, protect the last admin
+    * GSWMonitor/Sources/Session.h, GSWMonitor/Sources/Session.m
+      track the admin flag of the logged-in user
+    * GSWMonitor/Sources/SecurePage.m
+      open mode: without configured users every page is accessible
+    * GSWMonitor/Sources/Main.m, GSWMonitor/Sources/DirectAction.m
+      redirect to the users page in open mode, validate login credentials
+      against the configured users
+    * GSWMonitor/Sources/PreferencesPage.h, GSWMonitor/Sources/PreferencesPage.m,
+      GSWMonitor/Sources/Components/PreferencesPage.wo/
+      remove the admin password form, user management moved to the Users
+      page
+    * GSWMonitor/Sources/Components/NavigationPage.wo/
+      add the Users link
+    * GSWMonitor/Sources/Components/LoginPage.wo/LoginPage.wod
+      disable autocomplete on the username field
+    * GSWMonitor/Sources/AppDetailPage.m
+      build the WOStats URL from the incoming request (adaptor prefix,
+      public host, server_port fallback), also for direct connect mode
+    * GSWMonitor/Sources/WebServerResources/gswmonitor.css
+      flexbox navigation, responsive breakpoints
+    * GSWMonitor/Sources/GNUmakefile
+      add GSWMonitorAuth.m, UsersPage.m and Components/UsersPage.wo
+    * GSWTaskD/Sources/AppInstance.m, GSWTaskD/Sources/GSWLocalMonitor.m,
+      GSWTaskD/Sources/GSWTaskdApplication.m,
+      GSWTaskD/Sources/GSWTaskdRESTHandler.m,
+      GSWTaskD/Sources/GSWTaskdWOMPHandler.m
+      remove debug NSLog output, log relevant events through logMessage
+    * README
+      security note about blocking internet traffic to GSWTaskD
+
 2026-12-20  David Wetzel <dave@turbocat.de>
     * .clang-format
       new file, clang-format configuration derived from the GNUstep style

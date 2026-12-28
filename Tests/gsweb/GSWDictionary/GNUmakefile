@@ -28,6 +28,9 @@ ADDITIONAL_INCLUDE_DIRS+=-I$(GNUSTEP_MAKEFILES)/TestFramework
 
 TOOL_NAME = general
 general_OBJC_FILES = general.m
-general_LIBS = $(AUXILIARY_GSW_LIBS)
+# NB: for tools the libraries must go into ADDITIONAL_TOOL_LIBS; the
+# per-tool general_LIBS variable is only honored for libraries and would
+# be silently ignored here.
+ADDITIONAL_TOOL_LIBS += $(AUXILIARY_GSW_LIBS)
 
 include $(GNUSTEP_MAKEFILES)/tool.make

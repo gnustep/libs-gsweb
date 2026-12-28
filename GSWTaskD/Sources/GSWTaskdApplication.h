@@ -46,8 +46,8 @@
 
   GSWLocalMonitor *_monitor;
 
-  NSString      *_monitorHost;
-  NSMutableSet  *_allowedAddresses;
+  NSString     *_monitorHost;
+  NSMutableSet *_allowedAddresses;
 
   BOOL _isRunning;
 }

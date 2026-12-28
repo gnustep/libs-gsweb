@@ -1,0 +1,7 @@
+{
+    /*
+      GSWCompletionBar.gswc - GSWExtensions framework
+    */
+    Required = (value);
+    Optional = (align, backgroundColor, barColor, border, numberformat, valueMax, valueMin, width);
+}

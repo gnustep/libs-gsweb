@@ -455,18 +455,49 @@ void _sendMessage(GSWResponse * message,
   *rAddress = nil;
   *rPort = 0;
   
-  int                  fileDescriptor = [fh fileDescriptor];
-  struct sockaddr_in   sockAddress;
-  socklen_t            address_len = sizeof(sockAddress);
-  char                 str[INET_ADDRSTRLEN]; 
-  
-  if (getpeername(fileDescriptor, (struct sockaddr *) &sockAddress,  &address_len) == 0) {
-    
-    inet_ntop(AF_INET, &sockAddress.sin_addr, str, sizeof(str));
-    
-    *rAddress = [NSString stringWithUTF8String:str];
-    
-    *rPort = ntohs(sockAddress.sin_port);
+  int                     fileDescriptor = [fh fileDescriptor];
+  struct sockaddr_storage sockAddress;
+  socklen_t               address_len = sizeof(sockAddress);
+  char                    str[INET6_ADDRSTRLEN];
+
+  if (getpeername(fileDescriptor, (struct sockaddr *) &sockAddress, &address_len) == 0) {
+
+    if (sockAddress.ss_family == AF_INET) {
+      struct sockaddr_in *sin = (struct sockaddr_in *) &sockAddress;
+
+      inet_ntop(AF_INET, &sin->sin_addr, str, sizeof(str));
+
+      *rAddress = [NSString stringWithUTF8String:str];
+      *rPort = ntohs(sin->sin_port);
+    }
+#ifdef AF_INET6
+    else if (sockAddress.ss_family == AF_INET6) {
+      struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *) &sockAddress;
+
+      /* An IPv4-mapped IPv6 address (::ffff:a.b.c.d) is really an IPv4
+         peer; normalise it to its dotted-quad form so it matches the
+         IPv4 interface addresses used by the local-request checks. */
+      if (IN6_IS_ADDR_V4MAPPED(&sin6->sin6_addr)) {
+        struct in_addr v4;
+        memcpy(&v4.s_addr, &sin6->sin6_addr.s6_addr[12], 4);
+
+        inet_ntop(AF_INET, &v4, str, sizeof(str));
+
+        *rAddress = [NSString stringWithUTF8String:str];
+        *rPort = ntohs(sin6->sin6_port);
+      }
+      else {
+        inet_ntop(AF_INET6, &sin6->sin6_addr, str, sizeof(str));
+
+        *rAddress = [NSString stringWithUTF8String:str];
+        *rPort = ntohs(sin6->sin6_port);
+      }
+    }
+#endif
+    else {
+      NSLog(@"_getConnectionInfoFromHandle: unknown address family %d",
+            (int) sockAddress.ss_family);
+    }
   } else {
     NSLog(@"_getConnectionInfoFromHandle: getpeername failed");
   }

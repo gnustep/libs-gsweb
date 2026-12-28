@@ -35,9 +35,6 @@
 
 - (void)handleRESTRequest:(NSString *)path
 {
-  [self
-    logMessage:[NSString stringWithFormat:@"Handling REST request: %@", path]];
-
   // Parse the REST API path
   NSArray *pathComponents = [path componentsSeparatedByString:@"/"];
   if ([pathComponents count] < 2)
@@ -89,8 +86,6 @@
 
 - (void)handleListCommand
 {
-  [self logMessage:[NSString stringWithFormat:@"Handling list command"]];
-
   NSArray        *instances = [_monitor allInstances];
   NSMutableArray *instancesArray = [NSMutableArray array];
 
@@ -101,9 +96,6 @@
       NSString *appName = [instance appName];
       NSString *appPath = [instance appPath];
       int       port = [instance port];
-
-      NSLog(@"GSWTaskD: Processing instance: appName='%@' appPath='%@' port=%d",
-            appName, appPath, port);
 
       if (appName != nil)
         {
@@ -141,7 +133,7 @@
       // so the monitor can display the live state in its instance table.
       [instanceDict
         setObject:[NSNumber numberWithBool:[instance refuseNewSessions]]
-             forKey:@"refuseNewSessions"];
+           forKey:@"refuseNewSessions"];
 
       NSDate *lastActivity = [instance lastActivity];
       if (lastActivity != nil)
@@ -176,9 +168,9 @@
                                                  forKey:@"instances"];
     }
 
-  NSData   *jsonData = [NSJSONSerialization dataWithJSONObject:responseDict
-                                                       options:0
-                                                         error:nil];
+  NSData *jsonData = [NSJSONSerialization dataWithJSONObject:responseDict
+                                                     options:0
+                                                       error:nil];
   // sendResponse: does not take ownership of the body, so hand the string to
   // the current autorelease pool instead of leaking it.
   NSString *jsonString
@@ -190,8 +182,6 @@
 
 - (void)handleDetailsCommand:(NSArray *)pathComponents
 {
-  [self logMessage:[NSString stringWithFormat:@"Handling details command"]];
-
   // Path layout: /details/<app>/<host>/<port>
   if ([pathComponents count] < 5)
     {
@@ -259,9 +249,8 @@
     }
 
   // Whether the instance refuses new sessions (see handleListCommand).
-  [instanceDict
-    setObject:[NSNumber numberWithBool:[instance refuseNewSessions]]
-           forKey:@"refuseNewSessions"];
+  [instanceDict setObject:[NSNumber numberWithBool:[instance refuseNewSessions]]
+                   forKey:@"refuseNewSessions"];
 
   NSDate *lastActivity = [instance lastActivity];
   if (lastActivity != nil)
@@ -281,9 +270,9 @@
       [instanceDict setObject:[instance statistics] forKey:@"statistics"];
     }
 
-  NSData   *jsonData = [NSJSONSerialization dataWithJSONObject:instanceDict
-                                                       options:0
-                                                         error:nil];
+  NSData *jsonData = [NSJSONSerialization dataWithJSONObject:instanceDict
+                                                     options:0
+                                                       error:nil];
   // sendResponse: does not take ownership of the body, so hand the string to
   // the current autorelease pool instead of leaking it.
   NSString *jsonString
@@ -303,8 +292,6 @@
   //
   // Note: 504 Gateway Timeout is NOT used for launch because it indicates
   // an instance failure, not a communication timeout with an external app.
-
-  [self logMessage:[NSString stringWithFormat:@"Handling launch command"]];
 
   // Path layout: /launch/<app>/<host>/<port>
   if ([pathComponents count] < 5)
@@ -335,9 +322,8 @@
         }
     }
 
-  if (instance
-      && [[instance state] caseInsensitiveCompare:@"not running"]
-           != NSOrderedSame)
+  if (instance &&
+      [[instance state] caseInsensitiveCompare:@"not running"] != NSOrderedSame)
     {
       NSString *responseBody = [NSString
         stringWithFormat:@"GSWTaskD: Instance %@ already running on %@:%@",
@@ -387,16 +373,11 @@
   // Note: 504 is used when the external app doesn't respond, indicating
   // a communication timeout rather than an instance failure.
 
-  [self logMessage:@"Handling terminate command"];
-  NSLog(@"path is %@", pathComponents != nil ? pathComponents : @"nil");
-
   // Path layout: /terminate/<app>/<host>/<port>
   if ([pathComponents count] < 5)
     {
-      [self logMessage:@"sendError..."];
       [self sendError:HTTP_BAD_REQUEST
               message:@"Missing application name, host or port"];
-      [self logMessage:@"sendError done"];
       return;
     }
 
@@ -404,31 +385,23 @@
   NSString *host = [pathComponents objectAtIndex:3];
   NSString *port = [pathComponents objectAtIndex:4];
 
-  NSLog(@"appName: %@", appName);
-  NSLog(@"host: %@", host);
-  NSLog(@"port: %@", port);
-
   BOOL success = [_monitor stopInstance:appName host:host port:port];
 
   if (success)
     {
-      NSLog(@"GSWTaskD: Terminated %@ on %@:%@\r\n", appName, host, port);
+      [self logMessage:[NSString stringWithFormat:@"Terminated %@ on %@:%@",
+                                                  appName, host, port]];
       NSString *responseBody =
         [NSString stringWithFormat:@"GSWTaskD: Terminated %@ on %@:%@\r\n",
                                    appName, host, port];
-      NSLog(@"send...");
       [self sendResponse:responseBody];
-      NSLog(@"send done");
     }
   else
     {
-      NSLog(@"send sendErr 1");
       NSString *responseBody = [NSString
         stringWithFormat:@"GSWTaskD: Failed to terminate %@ on %@:%@\r\n",
                          appName, host, port];
-      NSLog(@"send sendError...");
       [self sendError:HTTP_GATEWAY_TIMEOUT message:responseBody];
-      NSLog(@"send sendError...done");
     }
 }
 
@@ -441,8 +414,6 @@
   //
   // Note: 504 is used when the external app doesn't respond, indicating
   // a communication timeout rather than an instance failure.
-
-  [self logMessage:[NSString stringWithFormat:@"Handling restart command"]];
 
   // Path layout: /restart/<app>/<host>/<port>
   if ([pathComponents count] < 5)
@@ -484,8 +455,6 @@
   // Note: 504 is used when the external app doesn't respond, indicating
   // a communication timeout rather than an instance failure.
 
-  [self logMessage:[NSString stringWithFormat:@"Handling kill command"]];
-
   // Path layout: /kill/<app>/<host>/<port>
   if ([pathComponents count] < 5)
     {
@@ -524,8 +493,6 @@
   //
   // The command is forwarded to the application's GSWeb admin endpoint
   // (http://<host>:<port>/womp/instanceRequest?command=refuse).
-
-  [self logMessage:@"Handling refuse command"];
 
   // Path layout: /refuse/<app>/<host>/<port>
   if ([pathComponents count] < 5)
@@ -568,8 +535,6 @@
   //
   // The command is forwarded to the application's GSWeb admin endpoint
   // (http://<host>:<port>/womp/instanceRequest?command=accept).
-
-  [self logMessage:@"Handling accept command"];
 
   // Path layout: /accept/<app>/<host>/<port>
   if ([pathComponents count] < 5)

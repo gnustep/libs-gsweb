@@ -88,30 +88,34 @@ label {
 
 .button_bar {
     padding-top: 10px;
-    padding-left: 290px;
+    text-align: right;
     overflow: hidden;
 }
 
 .NavigationBox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     overflow: hidden;
     padding-bottom: 0;
 }
 
 .NavigationBox h1 {
-    float: left;
     margin: 0;
     padding: 0;
+    flex: 0 0 auto;
 }
 
 .NavigationBox ul {
-    float: left;
-    margin: 15px 20px 0px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    margin: 15px 20px 0 20px;
     padding: 0;
+    flex: 1 1 auto;
 }
 
 .NavigationBox li {
     list-style-type: none;
-    float: left;
     text-align: center;
 }
 
@@ -119,7 +123,7 @@ label {
 }
 
 .NavigationTabs a {
-    float: left;
+    display: block;
     padding: 5px 10px;
     margin: 0 2px;
     border: 1px solid #666;
@@ -130,6 +134,7 @@ label {
     font-weight: bold;
     border-top-right-radius: 6px;
     border-top-left-radius: 6px;
+    white-space: nowrap;
 }
 
 .Button {
@@ -179,19 +184,30 @@ label {
 
 /* Responsive design */
 @media (max-width: 768px) {
+    .NavigationBox {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .NavigationBox h1 {
+        flex: 1 0 100%;
+        margin-bottom: 6px;
+    }
+
     .NavigationBox ul {
-        margin: 10px 0 0 0;
+        margin: 0;
     }
-    
-    .NavigationBox li {
-        display: block;
-        float: none;
-        margin: 2px 0;
-    }
-    
+
     .NavigationTabs a {
-        display: block;
-        border-radius: 0;
-        border: 1px solid #666;
+        padding: 6px 9px;
+        font-size: 90%;
+    }
+}
+
+@media (max-width: 400px) {
+    .NavigationTabs a {
+        padding: 6px 7px;
+        margin: 0 1px;
+        font-size: 85%;
     }
 }

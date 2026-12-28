@@ -17,6 +17,15 @@ Initial reading
    * The file `WebSocketAuthoringGuide.md' gives instructions for
      writing WebSocket endpoints for your GSWeb application.
 
+Security note
+=============
+
+GSWTaskD listens on port 1085/tcp, which is the `webobjects' service
+in /etc/services. GSWTaskD only accepts connections from the local
+machine and from the configured WOMonitorHost, but users should still
+block internet traffic to GSWTaskD on webobjects 1085/tcp at their
+firewall.
+
 URL scheme with WO Names
 ========================
 

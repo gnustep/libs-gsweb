@@ -125,8 +125,7 @@
  * The result is cached for GSWMonitorControllerRefreshInterval seconds, so
  * repeated calls during a page render do not re-query the adaptor.
  */
-- (NSDictionary *)apache2InstanceNumbersOnHost:(NSString *)host
-                                          port:(int)port;
+- (NSDictionary *)apache2InstanceNumbersOnHost:(NSString *)host port:(int)port;
 
 //--------------------------------------------------------------------
 // Instance management

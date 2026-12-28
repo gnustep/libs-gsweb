@@ -68,10 +68,15 @@ gsdocs:
 # Things to do before cleaning
 # before-clean::
 
-# Things to do after cleaning
-ifneq ($(gswnames),gsw)
+# Things to do after cleaning.
+# The WO components are generated from the GSW components (see
+# WO_component_rule above), so clean removes them regardless of the
+# gswnames setting: a tree built with wo/all names must not leave
+# generated components behind when it is cleaned with gsw names.
+# WO-components-clean only removes generated paths (the WO*.wo
+# directories and GSWWOReplaceScript.sed); the canonical GSW*.gswc
+# sources and the legacy .woo files inside them are never touched.
 after-clean:: WO-components-clean
-endif
 
 # Things to do before distcleaning
 # before-distclean::
@@ -102,33 +107,46 @@ GSWWOReplaceScript.sed: ../GSWeb/GSWWOCompatibility.h
 # The script is copied instead of referenced as the relative path
 # from the $@ directory is unknown.  Keep this rule in sync with
 # GSWExtensionsGSW/Makefile.postamble
-$(WOExtensions_COMPONENTS) $(WO_LOCALIZED_COMPONENTS): GSWWOReplaceScript.sed
-	$(ECHO_NOTHING)cp -r $(subst .wo,.gswc,$(subst WO,GSW, $@)) $@ && \
-	cp GSWWOReplaceScript.sed $@ && \
-	cd $@ && ( \
+#
+# Each WO component depends on the individual files of its GSW source
+# bundle, so editing any .gswd/.html/.gswi file regenerates the
+# corresponding .wo directory.  Depending on the .gswc directory itself
+# does not work: editing a file inside it does not change the directory's
+# mtime, so make would consider the .wo up to date.  The rules are
+# generated per component with eval so that the wildcard over the bundle's
+# contents is expanded once the component name (the former pattern-rule
+# stem) is known.
+define WO_component_rule
+$(1): $$(wildcard $(patsubst WO%.wo,GSW%.gswc/*,$(1))) GSWWOReplaceScript.sed
+	$(ECHO_NOTHING)rm -rf $$@ && \
+	mkdir -p $$@ && \
+	cp -R $(patsubst WO%.wo,GSW%.gswc,$(1))/. $$@/ && \
+	cp GSWWOReplaceScript.sed $$@ && \
+	cd $$@ && ( \
 	  for I in *.gswd __done ; do \
-	    if [ $$I != __done ] ; then \
-	      sed -f GSWWOReplaceScript.sed $$I > \
-	        `echo $$I | sed "s/gswd$$/wod/"` \
-	        && rm -f $$I ; \
+	    if [ $$$$I != __done ] ; then \
+	      sed -f GSWWOReplaceScript.sed $$$$I > \
+	        `echo $$$$I | sed "s/gswd$$$$/wod/"` \
+	        && rm -f $$$$I ; \
 	    fi ; \
 	  done ; \
 	  rm -rf CVS GSWWOReplaceScript.sed ; \
-	  for I in *.gswi __done ; do \
-	    if [ $$I != __done ] ; then \
-	      mv $$I `echo $$I | sed "s/gswi$$/woo/"` ; \
-	    fi ; \
-	  done ; \
 	  for I in GSW* __done ; do \
-	    if [ $$I != __done ] ; then \
-	      mv $$I `echo $$I | sed "s/^GSW/WO/"` ; \
+	    if [ $$$$I != __done ] ; then \
+	      mv $$$$I `echo $$$$I | sed "s/^GSW/WO/"` ; \
 	    fi ; \
 	  done ) ;$(END_ECHO)
+endef
 
+$(foreach component,$(WOExtensions_COMPONENTS),\
+  $(eval $(call WO_component_rule,$(component))))
+
+# GSWWOReplaceScript.sed is kept: it is needed to (re)generate the WO
+# components and is regenerated from ../GSWeb/GSWWOCompatibility.h
+# whenever that header changes.
 WO-components-clean:
 	$(ECHO_NOTHING)rm -rf $(WOExtensions_COMPONENTS) ; \
-	rm -rf $(WO_LOCALIZED_COMPONENTS) ; \
-	rm -f GSWWOReplaceScript.sed ;$(END_ECHO)
+	rm -rf $(WO_LOCALIZED_COMPONENTS) ;$(END_ECHO)
 
 $(WO_HEADER_FILES): WOExtensions.h
 	$(ECHO_NOTHING)$(LN_S) WOExtensions.h $@;$(END_ECHO)

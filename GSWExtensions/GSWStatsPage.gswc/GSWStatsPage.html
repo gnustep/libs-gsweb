@@ -1,272 +1,264 @@
-<html>
-<head>
-	<title></title>
-</head>
-<body BGcolor="#FFFFFF">
-	<gsweb name="REFUSED">
-		<center>
-			<h2><font color="#FF0000">This Request Requires A User Login</font></h2>
-			<br>
-			<!-- **** -->
-			<gsweb name="Form1">
-				<table border="1" cellPadding="2" cellSpacing="0" bgcolor="#f6ffff">
-					<table border="0" width="80%">
-						<TR align="CENTER">
-							<td>
-								User
-							</td>
-							<td>
-								<gsweb name="USERNAME"></gsweb>
-							</td>
-						</tr>
-						<TR align="CENTER">
-							<td>
-								Password
-							</td>
-							<td>
-								<gsweb name="PASSWORD"></gsweb>
-							</td>
-						</tr>
-						<tr>
-							<gsweb name="SUBMIT"></gsweb>
-						</tr>
-					</table>
-				</table>
-				<br>
-			</gsweb>
-			<!-- ********** -->
-		</center>
-	</gsweb><gsweb name="ALLOWED">
-	<gsweb name="Form4"><table border="0" width="100%">
-		<tr>
-			<td align="CENTER" COLSPAN="2">
-				<h2>Statistics For <font color="#FF0000">
-					<gsweb name="String2"></gsweb>
-					<gsweb name="Conditional2">
-						#<font color="#FF0000">
-						<gsweb name="String6"></gsweb> </font>
-					</gsweb> </font>On Host <font color="#FF0000">
-					<gsweb name="String11"></gsweb> </font>
-				</h2>
-			</td>
-		</tr>
-		<tr>
-			<td align="CENTER">
-				<gsweb name="REFRESH"></gsweb>
-			</td>
-		</tr> </table></gsweb>
-	<hr>
-	<br>
-	<center>
-		<table border="2" CELLPADDING="4" CELLSPACING="2" bgcolor="#d0d0d0">
-			<TR align="CENTER" bgcolor="#b0b0b0">
-				<TD COLSPAN="6"><font SIZE="+1"><b>Application Statistics</b></font>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					&nbsp
-				</td>
-				<td align="CENTER"><font SIZE="-1">Transactions</font></td>
-				<td align="CENTER"><font SIZE="-1">Average Transaction<br>
-					Time</font></td>
-				<td align="CENTER"><font SIZE="-1">Average Idle<br>
-					Time</font></td>
-				<td align="CENTER"><font SIZE="-1">Moving Average*<br>
-					Transaction Time</font></td>
-				<td align="CENTER"><font SIZE="-1">Moving Average*<br>
-					Idle Time</font></td>
-			</tr>
-			<tr>
-				<td>Overall</td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="Transactions"></gsweb></font></td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="AvgTransactionTime"></gsweb></font></td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="AvgIdleTime"></gsweb></font></td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="MovingAvgTransactionTime"></gsweb></font></td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="MovingAvgIdleTime"></gsweb></font></td>
-			</tr>
-			<tr>
-				<td>Component Actions</td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="ComponentActionTransactions"></gsweb></font></td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="AvgComponentActionTransactions"></gsweb></font></td>
-				<td align="CENTER"><font size="-1">NA</font></td>
-				<td align="CENTER">
-					&nbsp
-				</td>
-				<td align="CENTER"><font size="-1">NA</font></td>
-			</tr>
-			<tr>
-				<td>Direct Actions</td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="DirectActionTransactions"></gsweb></font></td>
-				<td align="CENTER"><font color="#0000FF"><gsweb name="AvgDirectActionTransactions"></gsweb></font></td>
-				<td align="CENTER"><font size="-1">NA</font></td>
-				<td align="CENTER">
-					&nbsp
-				</td>
-				<td align="CENTER"><font size="-1">NA</font></td>
-			</tr>
-			<tr>
-				<td>Started at</td>
-				<TD COLSPAN="5">
-					<font color="#0000FF"><gsweb name="String21"></gsweb></font>
-				</td>
-			</tr>
-			<tr>
-				<td>Running time</td>
-				<TD COLSPAN="5">
-					<font color="#0000FF"><gsweb name="RunningTime"></gsweb></font>
-				</td>
-			</tr>
-		</table>
-		<font SIZE="-1"> * The sample size for Moving Averages is <font color="#0000FF"><gsweb name="MovingAvgSampleSize"></gsweb></font> transactions. </font>
-	</center>
-	<hr>
-	<center>
-		<table border="2" CELLPADDING="4" CELLSPACING="2" bgcolor="#d0d0d0">
-			<TR align="CENTER" bgcolor="#b0b0b0">
-				<TD COLSPAN="2"><font SIZE="+1"><b>Sessions Statistics</b></font></td>
-			</tr>
-			<gsweb name="SessionsRepetition">
-				<tr>
-					<td>
-						<gsweb name="SessionsKeyCell"></gsweb>
-					</td>
-					<td>
-						<font color="#0000FF"><gsweb name="SessionsValueCell"></gsweb></font>
-					</td>
-				</tr>
-			</gsweb>
-			<gsweb name="ISMAXSESSIONS">
-				<tr>
-					<TD COLSPAN="2">Peak Concurrent Sessions at<br>
-						<font color="#0000FF"><gsweb name="MaxSessions"></gsweb></font>
-					</td>
-				</tr>
-			</gsweb>
-		</table>
-	</center>
-	<br>
-	<center>
-		<table border=0 width="100%">
-			<!-- spacer table - invisible -->
-			<tr><td align="CENTER">
-				<table border="2" CELLPADDING="4" CELLSPACING="2" bgcolor="#d0d0d0">
-					<TR align="CENTER" bgcolor="#b0b0b0">
-						<TD COLSPAN="2"><b>Memory Usage (bytes)</b>
-						</td>
-					</tr>
-					<gsweb name="MemoryRepetition">
-						<tr>
-							<td>
-								<gsweb name="MemoryKeyCell"></gsweb>
-							</td>
-							<td align="RIGHT">
-								<font color="#0000FF"><gsweb name="MemoryValueCell"></gsweb></font>
-							</td>
-						</tr>
-					</gsweb>
-				</table> </td><td align="CENTER">
-				<table border="2" CELLPADDING="4" CELLSPACING="2" bgcolor="#d0d0d0">
-					<TR align="CENTER" bgcolor="#b0b0b0">
-						<TD COLSPAN="2"><b>Avg. Memory Usage Per Session (bytes)</b>
-						</td>
-					</tr>
-					<gsweb name="SessionMemoryRepetition">
-						<tr>
-							<td>
-								<gsweb name="SessionMemoryKeyCell">
-								</gsweb>
-							</td>
-							<td align="RIGHT">
-								<font color="#0000FF"><gsweb name="SessionMemoryValueCell"></gsweb></font>
-							</td>
-						</tr>
-					</gsweb>
-				</table> </td></tr></table>
-	</center>
-	<br>
-	<gsweb name="ISLASTUSER">
-		Response Descriptions For Last User : <br>
-		<center>
-			<table border="2" cellpadding="4" cellspacing="2" bgcolor="#d0d0d0" width="80%">
-				<gsweb name="SessionStatsRepetition">
-					<tr>
-						<td>
-							<font color="#0000FF"><gsweb name="SessionStatsField"></gsweb></font>
-						</td>
-					</tr>
-				</gsweb>
-			</table>
-		</center>
-	</gsweb>
-	<hr>
-	<center>
-		<table border="2" cellpadding="4" cellspacing="2" width="80%" bgcolor="#d0d0d0">
-			<tr><TD COLSPAN="5" align="CENTER" BGcolor="#b0b0b0"> <font SIZE="+1"><b> Component Action Statistics </b></font> </td></tr>
-			<TR align="CENTER" bgcolor="#d6d8df">
-				<TD WIDTH = "20%">Name</td>
-				<TD WIDTH = "50%">Served</td>
-				<TD WIDTH = "10%">Min</td>
-				<TD WIDTH = "10%">Avg</td>
-				<TD WIDTH = "10%">Max</td>
-			</tr>
-			<gsweb name="PagesRepetition">
-				<tr>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="PageName"></gsweb></font></td>
-					<td align=left><gsweb name="PageCountBar"></gsweb></td>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="PageMin"></gsweb></font></td>
-					<td align="CENTER"><font color="#0000FF"><b><gsweb name="PageAvg"></gsweb></b></font></td>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="PageMax"></gsweb></font></td>
-				</tr>
-			</gsweb>
-		</table>
-	</center>
-	<hr>
-	<center>
-		<table border="2" cellpadding="4" cellspacing="2" width="80%" bgcolor="#d0d0d0">
-			<tr><TD COLSPAN="5" align="CENTER" BGcolor="#b0b0b0"> <font SIZE="+1"><b> Direct Action Statistics </b></font> </td></tr>
-			<TR align="CENTER" bgcolor="#d6d8df">
-				<TD width="20%">Name</td>
-				<TD width="50%">Served</td>
-				<TD width="10%">Min</td>
-				<TD width="10%">Avg</td>
-				<TD width="10%">Max</td>
-			</tr>
-			<gsweb name="ActionsRepetition">
-				<tr>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="ActionName"></gsweb></font></td>
-					<td align=left><gsweb name="ActionBar"></gsweb></td>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="ActionMin"></gsweb></font></td>
-					<td align="CENTER"><font color="#0000FF"><b><gsweb name="ActionAvg"></gsweb></b></font></td>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="ActionMax"></gsweb></font></td>
-				</tr>
-			</gsweb>
-		</table>
-	</center>
-	<hr>
-	<center>
-		<table border="2" cellPadding="4" cellspacing="2" width="80%" bgcolor="#d0d0d0">
-			<tr><TD COLSPAN="3" align="CENTER" BGcolor="#b0b0b0"> <font SIZE="+1"><b>Detailed Statistics</b></font> </td></tr>
-			<TR align="CENTER" bgcolor="#d6d8df">
-				<TD width="40%">Response Description</td>
-				<TD width="50%">Percent Of Total</td>
-				<TD width="10%">Served</td>
-			</tr>
-			<gsweb name="DetailsRepetition">
-				<tr>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="DetailName"></gsweb></font></td>
-					<td align=left><gsweb name="BAR_DETAILS"></gsweb></td>
-					<td align="CENTER"><font color="#0000FF"><gsweb name="DetailCount"></gsweb></font></td>
-				</tr>
-			</gsweb>
-		</table>
-		<br>
-		<gsweb name="ISLOGPATH">
-			<hr>
-			<br>
-			Statistics Details Saved In Common Log Format In File <font color="#0000FF"><gsweb name="LOGPATH"></gsweb></font></gsweb>
-		<hr>
-		<br>
-		<A HREF="http://www.gnustepweb.org"><gsweb name="PoweredByImage"></gsweb></A>
-	</center> </gsweb>
-</body> </html>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style type="text/css">
+      body {color: #111; font-family: "Helvetica Neue", Helvetica, sans-serif;
+        background: #f4f5f7; margin: 0; padding: 24px;}
+      .wrap {max-width: 960px; margin: 0 auto;}
+      .card {background: #fff; border: 1px solid #dcdfe3; border-radius: 4px;
+        padding: 20px; margin-bottom: 20px;}
+      .card h2 {margin: 0 0 12px; font-size: 18px; color: #111;}
+      .head {text-align: center;}
+      .head h1 {margin: 0 0 4px; font-size: 26px;}
+      .head p {margin: 0; color: #666; font-size: 14px;}
+      table {width: 100%; border-collapse: collapse; font-size: 14px;}
+      th, td {padding: 6px 10px; border-bottom: 1px solid #eceef0; text-align: left;}
+      th {color: #888; font-weight: normal; font-size: 12px;
+        text-transform: uppercase; letter-spacing: .04em;}
+      td.num, th.num {text-align: right;}
+      td.ctr, th.ctr {text-align: center;}
+      .val {color: #0092E8;}
+      .na {color: #bbb;}
+      .note {color: #888; font-size: 12px; margin-top: 10px;}
+      a {color: #0092E8; text-decoration: none;}
+      a:hover {color: #0071b3;}
+      .btn {display: inline-block; padding: 6px 16px; border: 1px solid #0092E8;
+        border-radius: 4px; color: #0092E8; background: #fff; cursor: pointer;
+        font-size: 14px;}
+      .btn:hover {background: #0092E8; color: #fff;}
+      .login {max-width: 360px; margin: 60px auto;}
+      .login table {margin-bottom: 12px;}
+      .login td {border: none; padding: 4px;}
+      .power {text-align: center; margin-top: 20px;}
+      .row {display: flex; gap: 20px; margin-bottom: 20px;}
+      .row .card {flex: 1; margin-bottom: 0;}
+      @media screen and (max-width: 600px) {
+        body {padding: 10px;}
+        .card {padding: 12px;}
+        table {font-size: 13px;}
+        .row {display: block;}
+        .row .card {margin-bottom: 20px;}
+      }
+    </style>
+    <title>Statistics</title>
+  </head>
+  <body>
+    <gsweb name="REFUSED">
+      <div class="login card">
+        <h2>This Request Requires A User Login</h2>
+        <gsweb name="Form1">
+          <table>
+            <tr>
+              <td>User</td>
+              <td><gsweb name="USERNAME"></gsweb></td>
+            </tr>
+            <tr>
+              <td>Password</td>
+              <td><gsweb name="PASSWORD"></gsweb></td>
+            </tr>
+          </table>
+          <gsweb name="SUBMIT"></gsweb>
+        </gsweb>
+      </div>
+    </gsweb>
+    <gsweb name="ALLOWED">
+      <div class="wrap">
+        <div class="card head">
+          <h1>Statistics</h1>
+          <p>
+            <gsweb name="String2"></gsweb><gsweb name="Conditional2"> #<gsweb name="String6"></gsweb></gsweb>
+            on host <gsweb name="String11"></gsweb>
+          </p>
+          <p style="margin-top: 12px;"><gsweb name="Form4"><gsweb name="REFRESH"></gsweb></gsweb></p>
+        </div>
+
+        <div class="card">
+          <h2>Application Statistics</h2>
+          <table>
+            <tr>
+              <th></th>
+              <th class="num">Transactions</th>
+              <th class="num">Average Transaction Time</th>
+              <th class="num">Average Idle Time</th>
+              <th class="num">Moving Average* Transaction Time</th>
+              <th class="num">Moving Average* Idle Time</th>
+            </tr>
+            <tr>
+              <td>Overall</td>
+              <td class="num val"><gsweb name="Transactions"></gsweb></td>
+              <td class="num val"><gsweb name="AvgTransactionTime"></gsweb></td>
+              <td class="num val"><gsweb name="AvgIdleTime"></gsweb></td>
+              <td class="num val"><gsweb name="MovingAvgTransactionTime"></gsweb></td>
+              <td class="num val"><gsweb name="MovingAvgIdleTime"></gsweb></td>
+            </tr>
+            <tr>
+              <td>Component Actions</td>
+              <td class="num val"><gsweb name="ComponentActionTransactions"></gsweb></td>
+              <td class="num val"><gsweb name="AvgComponentActionTransactions"></gsweb></td>
+              <td class="num na ctr">NA</td>
+              <td class="num na ctr">&nbsp;</td>
+              <td class="num na ctr">NA</td>
+            </tr>
+            <tr>
+              <td>Direct Actions</td>
+              <td class="num val"><gsweb name="DirectActionTransactions"></gsweb></td>
+              <td class="num val"><gsweb name="AvgDirectActionTransactions"></gsweb></td>
+              <td class="num na ctr">NA</td>
+              <td class="num na ctr">&nbsp;</td>
+              <td class="num na ctr">NA</td>
+            </tr>
+            <tr>
+              <td>Started at</td>
+              <td colspan="5" class="val"><gsweb name="String21"></gsweb></td>
+            </tr>
+            <tr>
+              <td>Running time</td>
+              <td colspan="5" class="val"><gsweb name="RunningTime"></gsweb></td>
+            </tr>
+          </table>
+          <p class="note">* The sample size for Moving Averages is
+            <span class="val"><gsweb name="MovingAvgSampleSize"></gsweb></span> transactions.</p>
+        </div>
+
+        <div class="card">
+          <h2>Sessions Statistics</h2>
+          <table>
+            <gsweb name="SessionsRepetition">
+              <tr>
+                <td><gsweb name="SessionsKeyCell"></gsweb></td>
+                <td class="num val"><gsweb name="SessionsValueCell"></gsweb></td>
+              </tr>
+            </gsweb>
+            <gsweb name="ISMAXSESSIONS">
+              <tr>
+                <td colspan="2">Peak Concurrent Sessions at
+                  <span class="val"><gsweb name="MaxSessions"></gsweb></span></td>
+              </tr>
+            </gsweb>
+          </table>
+        </div>
+
+        <div class="row">
+          <div class="card">
+            <h2>Memory Usage</h2>
+            <table>
+              <tr>
+                <th>Resident Memory</th>
+                <th class="num">Bytes</th>
+              </tr>
+              <gsweb name="MemoryRepetition">
+                <tr>
+                  <td><gsweb name="MemoryKeyCell"></gsweb></td>
+                  <td class="num val"><gsweb name="MemoryValueCell"></gsweb></td>
+                </tr>
+              </gsweb>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Avg. Memory Usage Per Session</h2>
+            <table>
+              <tr>
+                <th>Resident Memory</th>
+                <th class="num">Bytes</th>
+              </tr>
+              <gsweb name="SessionMemoryRepetition">
+                <tr>
+                  <td><gsweb name="SessionMemoryKeyCell"></gsweb></td>
+                  <td class="num val"><gsweb name="SessionMemoryValueCell"></gsweb></td>
+                </tr>
+              </gsweb>
+            </table>
+          </div>
+        </div>
+
+        <gsweb name="ISLASTUSER">
+          <div class="card">
+            <h2>Response Descriptions For Last User</h2>
+            <table>
+              <gsweb name="SessionStatsRepetition">
+                <tr>
+                  <td class="val"><gsweb name="SessionStatsField"></gsweb></td>
+                </tr>
+              </gsweb>
+            </table>
+          </div>
+        </gsweb>
+
+        <div class="card">
+          <h2>Component Action Statistics</h2>
+          <table>
+            <tr>
+              <th>Name</th>
+              <th>Served</th>
+              <th class="num">Min</th>
+              <th class="num">Avg</th>
+              <th class="num">Max</th>
+            </tr>
+            <gsweb name="PagesRepetition">
+              <tr>
+                <td class="val"><gsweb name="PageName"></gsweb></td>
+                <td><gsweb name="PageCountBar"></gsweb></td>
+                <td class="num val"><gsweb name="PageMin"></gsweb></td>
+                <td class="num val"><b><gsweb name="PageAvg"></gsweb></b></td>
+                <td class="num val"><gsweb name="PageMax"></gsweb></td>
+              </tr>
+            </gsweb>
+          </table>
+          <p class="note">Min, Avg and Max are transaction times in seconds.</p>
+        </div>
+
+        <div class="card">
+          <h2>Direct Action Statistics</h2>
+          <table>
+            <tr>
+              <th>Name</th>
+              <th>Served</th>
+              <th class="num">Min</th>
+              <th class="num">Avg</th>
+              <th class="num">Max</th>
+            </tr>
+            <gsweb name="ActionsRepetition">
+              <tr>
+                <td class="val"><gsweb name="ActionName"></gsweb></td>
+                <td><gsweb name="ActionBar"></gsweb></td>
+                <td class="num val"><gsweb name="ActionMin"></gsweb></td>
+                <td class="num val"><b><gsweb name="ActionAvg"></gsweb></b></td>
+                <td class="num val"><gsweb name="ActionMax"></gsweb></td>
+              </tr>
+            </gsweb>
+          </table>
+          <p class="note">Min, Avg and Max are transaction times in seconds.</p>
+        </div>
+
+        <div class="card">
+          <h2>Detailed Statistics</h2>
+          <table>
+            <tr>
+              <th>Response Description</th>
+              <th>Percent Of Total</th>
+              <th class="num">Served</th>
+            </tr>
+            <gsweb name="DetailsRepetition">
+              <tr>
+                <td class="val"><gsweb name="DetailName"></gsweb></td>
+                <td><gsweb name="BAR_DETAILS"></gsweb></td>
+                <td class="num val"><gsweb name="DetailCount"></gsweb></td>
+              </tr>
+            </gsweb>
+          </table>
+          <gsweb name="ISLOGPATH">
+            <p class="note">Statistics details saved in common log format in file
+              <span class="val"><gsweb name="LOGPATH"></gsweb></span></p>
+          </gsweb>
+        </div>
+
+        <div class="power">
+          <a href="http://www.gnustepweb.org"><gsweb name="PoweredByImage"></gsweb></a>
+        </div>
+      </div>
+    </gsweb>
+  </body>
+</html>

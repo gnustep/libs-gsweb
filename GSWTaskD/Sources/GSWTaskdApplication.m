@@ -34,9 +34,9 @@
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSLock.h>
 #import <sys/socket.h>
-#import <netinet/in.h>   // provides sockaddr_in6 / IN6_IS_ADDR_V4MAPPED /
-                         // IPV6_V6ONLY on Linux directly and on FreeBSD via
-                         // its transitive <netinet6/in6.h> include
+#import <netinet/in.h> // provides sockaddr_in6 / IN6_IS_ADDR_V4MAPPED /
+                       // IPV6_V6ONLY on Linux directly and on FreeBSD via
+                       // its transitive <netinet6/in6.h> include
 #import <arpa/inet.h>
 #import <ifaddrs.h>
 
@@ -134,9 +134,9 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 
           if (ifa->ifa_addr->sa_family == AF_INET)
             {
-              char buf[INET_ADDRSTRLEN];
-              struct sockaddr_in *sin =
-                (struct sockaddr_in *)(void *)ifa->ifa_addr;
+              char                buf[INET_ADDRSTRLEN];
+              struct sockaddr_in *sin
+                = (struct sockaddr_in *) (void *) ifa->ifa_addr;
               if (inet_ntop(AF_INET, &sin->sin_addr, buf, sizeof(buf)))
                 {
                   [_allowedAddresses
@@ -146,9 +146,9 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 #ifdef AF_INET6
           else if (ifa->ifa_addr->sa_family == AF_INET6)
             {
-              char buf[INET6_ADDRSTRLEN];
-              struct sockaddr_in6 *sin6 =
-                (struct sockaddr_in6 *)(void *)ifa->ifa_addr;
+              char                 buf[INET6_ADDRSTRLEN];
+              struct sockaddr_in6 *sin6
+                = (struct sockaddr_in6 *) (void *) ifa->ifa_addr;
               if (inet_ntop(AF_INET6, &sin6->sin6_addr, buf, sizeof(buf)))
                 {
                   [_allowedAddresses
@@ -202,9 +202,9 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
     }
 
   struct sockaddr_storage addr;
-  socklen_t len = sizeof(addr);
+  socklen_t               len = sizeof(addr);
 
-  if (getpeername(fd, (struct sockaddr *)&addr, &len) != 0)
+  if (getpeername(fd, (struct sockaddr *) &addr, &len) != 0)
     {
       return nil;
     }
@@ -213,7 +213,7 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 
   if (addr.ss_family == AF_INET)
     {
-      struct sockaddr_in *sin = (struct sockaddr_in *)(void *)&addr;
+      struct sockaddr_in *sin = (struct sockaddr_in *) (void *) &addr;
       if (inet_ntop(AF_INET, &sin->sin_addr, buf, sizeof(buf)) == NULL)
         {
           return nil;
@@ -223,7 +223,7 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
 #ifdef AF_INET6
   else if (addr.ss_family == AF_INET6)
     {
-      struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *)(void *)&addr;
+      struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *) (void *) &addr;
 
       /* An IPv4-mapped IPv6 address (::ffff:a.b.c.d) is really an IPv4
          peer; normalise it to its dotted-quad form so it matches the
@@ -308,8 +308,8 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
   if (serverHandle == nil)
     {
       [self logError:[NSString stringWithFormat:
-                                  @"Could not bind to server socket on port %d",
-                                  defaultPort]];
+                                 @"Could not bind to server socket on port %d",
+                                 defaultPort]];
       [_selfLock unlock];
       return;
     }
@@ -321,7 +321,8 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
   [_selfLock unlock];
 
   NSLog(@"GSWeb Task Daemon started on all interfaces (IPv4 and IPv6), "
-        @"port %d", defaultPort);
+        @"port %d",
+        defaultPort);
 }
 
 /* Create a listening server socket for one address family, register it for
@@ -346,8 +347,8 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
   if (address != nil)
     {
       int on = 1;
-      setsockopt([handle fileDescriptor], IPPROTO_IPV6, IPV6_V6ONLY,
-                 &on, sizeof(on));
+      setsockopt([handle fileDescriptor], IPPROTO_IPV6, IPV6_V6ONLY, &on,
+                 sizeof(on));
     }
 #endif
 
@@ -577,20 +578,14 @@ static const unsigned long maxRequestSize = 1048576; // 1 MB
   NSString *requestString =
     [[[NSString alloc] initWithData:requestData
                            encoding:NSASCIIStringEncoding] autorelease];
-  NSLog(@"GSWTaskD: -processRequestData: from %@: %@",
-        [self peerAddressOfHandle:connection] ?: @"<unknown>", requestString);
   NSArray *lines = [requestString componentsSeparatedByString:@"\r\n"];
   if ([lines count] > 0)
     {
       NSString *requestLine = [lines objectAtIndex:0];
-      NSLog(@"GSWTaskD: -processRequestData: request line: %@", requestLine);
-      NSArray *components = [requestLine componentsSeparatedByString:@" "];
+      NSArray  *components = [requestLine componentsSeparatedByString:@" "];
       if ([components count] >= 2)
         {
-          NSString *method = [components objectAtIndex:0];
           NSString *path = [components objectAtIndex:1];
-          NSLog(@"GSWTaskD: -processRequestData: method: %@", method);
-          NSLog(@"GSWTaskD: -processRequestData: path: %@", path);
 
           // Check if this is a REST API request or WOMP protocol request
           if ([path hasPrefix:@"/list"] || [path hasPrefix:@"/details/"] ||

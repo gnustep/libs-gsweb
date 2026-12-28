@@ -300,7 +300,7 @@ Default implementation stops automatic refresh and returns self.
                                        inContext:(GSWContext*)aContext
 {
   //??
-  GSWElement *element=nil;
+  id element=nil;
 
   if ([[aContext senderID] isEqualToString:@"GSWMetaRefresh"])//GSWMetaRefreshSenderId])//senderID ret: GSWMetaRefresh // Seems OK
     {

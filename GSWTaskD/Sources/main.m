@@ -40,7 +40,7 @@ main(int argc, const char *argv[])
   // Parse command-line arguments
   int       statisticsInterval = 60; // Default 60 seconds
   NSString *logDirectory = nil;
-  NSString *monitorHost  = nil;
+  NSString *monitorHost = nil;
 
   int i = 1;
   while (i < argc)

@@ -37,6 +37,7 @@
 #include "GSWExtWOCompatibility.h"
 
 #include "GSWCollapsibleComponentContent.h"
+#include "GSWCompletionBar.h"
 #include "GSWDictionaryRepetition.h"
 #include "GSWExceptionPage.h"
 #include "GSWIFrame.h"

@@ -1,0 +1,124 @@
+OpenMode: WOConditional {
+    condition = isOpenMode;
+}
+
+LoggedIn: WOConditional {
+    condition = isOpenMode;
+    negate = YES;
+}
+
+StyleSheetURL: WOResourceURL {
+    filename = "gswmonitor.css";
+}
+
+HasError: WOConditional {
+    condition = hasError;
+}
+
+ErrorText: WOString {
+    value = errorMessage;
+}
+
+HasNotice: WOConditional {
+    condition = hasNotice;
+}
+
+NoticeText: WOString {
+    value = noticeMessage;
+}
+
+NavPage: NavigationPage {
+}
+
+FirstUserForm: WOForm {
+}
+
+FirstUsernameField: WOTextField {
+    value = firstUsername;
+    name = "firstUsername";
+    size = 20;
+    autocomplete = "off";
+    autocapitalize = "none";
+    spellcheck = "false";
+}
+
+CreateFirstUserButton: WOSubmitButton {
+    value = "Create User";
+    action = createFirstUser;
+}
+
+IsAdmin: WOConditional {
+    condition = isAdminUser;
+}
+
+IsNormalUser: WOConditional {
+    condition = isAdminUser;
+    negate = YES;
+}
+
+UsersRepetition: WORepetition {
+    list = users;
+    item = currentUser;
+}
+
+UsernameText: WOString {
+    value = currentUser.username;
+}
+
+IsUserAdmin: WOConditional {
+    condition = currentUser.isAdmin;
+}
+
+IsUserNormal: WOConditional {
+    condition = currentUser.isAdmin;
+    negate = YES;
+}
+
+RowPasswordForm: WOForm {
+}
+
+RowPasswordButton: WOSubmitButton {
+    value = "Set Password";
+    action = setUserPassword;
+}
+
+ToggleAdminForm: WOForm {
+}
+
+ToggleAdminButton: WOSubmitButton {
+    value = "Toggle Admin";
+    action = toggleAdmin;
+}
+
+DeleteUserForm: WOForm {
+}
+
+DeleteUserButton: WOSubmitButton {
+    value = "Delete";
+    action = deleteUser;
+}
+
+AddUserForm: WOForm {
+}
+
+NewUsernameField: WOTextField {
+    value = newUsername;
+    name = "newUsername";
+    size = 20;
+    autocomplete = "off";
+    autocapitalize = "none";
+    spellcheck = "false";
+}
+
+AddUserButton: WOSubmitButton {
+    value = "Add User";
+    action = addUser;
+}
+
+OwnPasswordForm: WOForm {
+}
+
+ChangeOwnPasswordButton: WOSubmitButton {
+    value = "Change Password";
+    action = changeOwnPassword;
+}

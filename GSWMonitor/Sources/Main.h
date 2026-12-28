@@ -31,14 +31,16 @@
 /**
  * Main is the default page name. It no longer renders the login form itself;
  * instead it redirects to the sessionless login direct action so that no
- * session is created just by viewing the (old) main page.
+ * session is created just by viewing the (old) main page. In open mode (no
+ * users configured) it redirects to the users page instead, where the first
+ * (admin) user is created.
  */
 @interface Main : WOComponent
 {}
 
 /**
- * The login direct-action URL (.../wa/login) that Main redirects to. This URL
- * carries no session ID.
+ * The URL Main redirects to: the login direct-action URL (.../wa/login) when
+ * users are configured, or the users page URL in open mode.
  */
 - (NSString *)loginURL;
 

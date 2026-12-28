@@ -87,9 +87,6 @@
   NSTimeInterval _lastSessionTransactionTime;
   NSTimeInterval _lastSessionComponentTime;
   NSTimeInterval _lastSessionServiceTime;
-  
-  // Date formatter for statistics
-  NSDateFormatter* _dateFormatter;
 }
 
 -(id)init;
@@ -114,7 +111,8 @@
 -(void)applicationWillHandleComponentActionRequest;
 
 -(void)applicationDidHandleComponentActionRequestWithPageNamed:(NSString*)pageName;
--(void)applicationDidHandleDirectActionRequestWithActionNamed:(NSString*)actionName;
+-(void)applicationDidHandleDirectActionRequestWithActionNamed:(NSString*)actionName
+                                        fromActionClassNamed:(NSString*)actionClassName;
 -(void)applicationDidHandleWebServiceRequestWithActionNamed:(NSString*)actionName;
 
 -(NSString*)descriptionForResponse:(GSWResponse*)aResponse

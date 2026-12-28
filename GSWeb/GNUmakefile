@@ -203,6 +203,7 @@ NSData+SHA1.m \
 NSObject+XML.m \
 WOKeyValueUnarchiver.m \
 GSWAdminAction.m \
+ThreadSafeDictionary.m \
 
 WebObjects_OBJC_FILES = $(GSWeb_OBJC_FILES)
 
@@ -337,6 +338,7 @@ NSData+SHA1.h \
 NSObject+XML.h \
 WOKeyValueUnarchiver.h \
 GSWAdminAction.h \
+ThreadSafeDictionary.h \
 
 WO_HEADER_FILES = \
 	WOAdaptor.h \

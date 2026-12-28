@@ -107,9 +107,10 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
           else
             {
               [_instancesLock unlock];
-              [self logError:[NSString stringWithFormat:
-                                         @"Instance already running: %@ on %@:%d",
-                                         appName, host, port]];
+              [self
+                logError:[NSString stringWithFormat:
+                                     @"Instance already running: %@ on %@:%d",
+                                     appName, host, port]];
               return NO;
             }
           break;
@@ -119,9 +120,10 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   if (staleIndex != NSNotFound)
     {
       [_instances removeObjectAtIndex:staleIndex];
-      [self logMessage:[NSString stringWithFormat:
-                                 @"Replacing not-running instance: %@ on %@:%d",
-                                 appName, host, port]];
+      [self
+        logMessage:[NSString stringWithFormat:
+                               @"Replacing not-running instance: %@ on %@:%d",
+                               appName, host, port]];
     }
 
   // A restart of an instance that registered through a lifebeat has no
@@ -131,8 +133,8 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
     {
       appPath = [NSString
         stringWithFormat:@"/usr/local/GNUstep/Local/Library/WebApplications/"
-                       @"%@.gswa/%@",
-                       appName, appName];
+                         @"%@.gswa/%@",
+                         appName, appName];
     }
 
   // Build command line for GSWeb instance
@@ -177,8 +179,8 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   [task launch];
 
   // Create instance record
-  AppInstance *instance =
-    AUTORELEASE([[AppInstance alloc] initWithName:appName atPath:appPath]);
+  AppInstance *instance
+    = AUTORELEASE([[AppInstance alloc] initWithName:appName atPath:appPath]);
   [instance setHost:host];
   [instance setPort:port];
   // Store the task on the instance so stop/kill can terminate it. The
@@ -193,8 +195,8 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   // a live task object even after the instance leaves the registry.
   [task retain];
   [NSThread detachNewThreadSelector:@selector(reapTask:)
-                          toTarget:self
-                        withObject:task];
+                           toTarget:self
+                         withObject:task];
 
   RELEASE(task);
 
@@ -241,13 +243,11 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
     {
       [instance setState:@"not running"];
       [instance addDeath];
-      [self
-        logMessage:[NSString
-                     stringWithFormat:
-                       @"Instance exited unexpectedly: %@ on %@:%d "
-                       @"(termination status %d)",
-                       [instance appName], [instance host], [instance port],
-                       [task terminationStatus]]];
+      [self logMessage:[NSString stringWithFormat:
+                                   @"Instance exited unexpectedly: %@ on %@:%d "
+                                   @"(termination status %d)",
+                                   [instance appName], [instance host],
+                                   [instance port], [task terminationStatus]]];
     }
 
   [_instancesLock unlock];
@@ -262,9 +262,6 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
                 host:(NSString *)host
                 port:(NSString *)port
 {
-  NSLog(@"GSWLocalMonitor: stopInstance: entering method for %@ on %@:%@",
-        appName, host, port);
-
   [_instancesLock lock];
 
   // An instance is identified by (host, appName, port).
@@ -287,8 +284,10 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
 
   if (!instance)
     {
-      NSLog(@"GSWLocalMonitor: stopInstance: no instance found for %@ on %@:%@",
-            appName, host, port);
+      [self logMessage:[NSString
+                         stringWithFormat:@"No instance found to stop: %@ on "
+                                          @"%@:%@",
+                                          appName, host, port]];
       return NO;
     }
 
@@ -303,14 +302,11 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
 
   if (success)
     {
-      [self
-        logMessage:[NSString
-                     stringWithFormat:@"Sent graceful terminate to %@ on "
-                                      @"%@:%@",
-                                      appName, host, port]];
+      [self logMessage:[NSString
+                         stringWithFormat:@"Sent graceful terminate to %@ on "
+                                          @"%@:%@",
+                                          appName, host, port]];
     }
-
-  NSLog(@"GSWLocalMonitor: stopInstance: done, success=%d", success);
 
   [instance release];
   return success;
@@ -334,29 +330,28 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
       host = @"localhost";
     }
 
-  NSString *urlString
-    = [NSString stringWithFormat:@"http://%@:%d/womp/instanceRequest?command=%@",
-                                 host, port, command];
+  NSString *urlString =
+    [NSString stringWithFormat:@"http://%@:%d/womp/instanceRequest?command=%@",
+                               host, port, command];
 
-  NSMutableURLRequest *request
-    = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:urlString]
-                              cachePolicy:NSURLRequestUseProtocolCachePolicy
-                          timeoutInterval:5.0];
+  NSMutableURLRequest *request =
+    [NSMutableURLRequest requestWithURL:[NSURL URLWithString:urlString]
+                            cachePolicy:NSURLRequestUseProtocolCachePolicy
+                        timeoutInterval:5.0];
   [request setHTTPMethod:@"GET"];
 
   NSHTTPURLResponse *response = nil;
   NSError           *error = nil;
   NSData *responseData = [NSURLConnection sendSynchronousRequest:request
-                                              returningResponse:&response
-                                                          error:&error];
+                                               returningResponse:&response
+                                                           error:&error];
 
   if (error || !responseData)
     {
-      [self
-        logError:[NSString
-                   stringWithFormat:@"Failed to send '%@' command to %@ on "
-                                    @"%@:%d - %@",
-                                    command, appName, host, port, error]];
+      [self logError:[NSString
+                       stringWithFormat:@"Failed to send '%@' command to %@ on "
+                                        @"%@:%d - %@",
+                                        command, appName, host, port, error]];
       return NO;
     }
 
@@ -447,11 +442,10 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   if (success)
     {
       [instance setRefuseNewSessions:NO];
-      [self
-        logMessage:[NSString
-                     stringWithFormat:@"%@ on %@:%@ accepts new sessions "
-                                      @"again",
-                                      appName, host, port]];
+      [self logMessage:[NSString
+                         stringWithFormat:@"%@ on %@:%@ accepts new sessions "
+                                          @"again",
+                                          appName, host, port]];
     }
 
   [instance release];
@@ -486,9 +480,8 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   // Retain the instance so it doesn't get deallocated when removed from array
   [instance retain];
 
-  // Capture the task and path before removing from registry
-  NSTask   *task = [[instance task] retain];
-  NSString *appPath = [[[instance appPath] copy] autorelease];
+  // Capture the task before removing from registry
+  NSTask *task = [[instance task] retain];
 
   // Remove from registry
   NSUInteger index = [_instances indexOfObject:instance];
@@ -500,10 +493,6 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   [_instancesLock unlock];
 
   // Now force terminate the task
-  [self
-    logMessage:[NSString stringWithFormat:@"Sending kill request to %@",
-                                          appPath ? appPath : @"unknown path"]];
-
   if (task)
     {
       [task interrupt];
@@ -560,15 +549,7 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
 
   [_instancesLock unlock];
 
-  // Stop the instance
-  [self logMessage:[NSString stringWithFormat:
-                               @"Attempting to terminate instance: %@ on %@:%@",
-                               appName, host, port]];
-
-  // Restart the instance
-  [self logMessage:[NSString stringWithFormat:
-                               @"Attempting to restart instance: %@ on %@:%@",
-                               appName, host, port]];
+  // Restart the instance (startInstance: logs the result)
   BOOL result = [self startInstance:appName
                              atPath:appPath
                              onHost:host
@@ -586,25 +567,15 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
 {
   [_instancesLock lock];
 
-  NSLog(@"GSWLocalMonitor: updateInstance: called with appName='%@' host='%@' "
-        @"port='%@'",
-        appName, host, port);
-  NSLog(@"GSWLocalMonitor: updateInstance: current instance count: %lu",
-        (unsigned long) [_instances count]);
-
   // Find existing instance by host and port (the unique identifier)
   // This allows multiple instances of the same app on different ports
   // and different apps on the same port if they're on different hosts
   AppInstance *instance = nil;
   for (AppInstance *inst in _instances)
     {
-      NSLog(@"GSWLocalMonitor: updateInstance: checking instance: host='%@' "
-            @"port=%d",
-            [inst host], [inst port]);
       if ([[inst host] isEqualToString:host] && [inst port] == [port intValue])
         {
           instance = inst;
-          NSLog(@"GSWLocalMonitor: updateInstance: found matching instance");
           break;
         }
     }
@@ -613,17 +584,15 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
     {
       // Create new instance record. The host is the bind address the app
       // registered with; the app path is not known from a lifebeat.
-      NSLog(@"GSWLocalMonitor: updateInstance: creating new instance for "
-            @"host='%@' port='%@' appName='%@'",
-            host, port, appName);
       instance = [[[AppInstance alloc] initWithName:appName
                                              atPath:nil] autorelease];
       [instance setHost:host];
       [instance setPort:[port intValue]];
       [_instances addObject:instance];
-      NSLog(@"GSWLocalMonitor: updateInstance: new instance created with "
-            @"appName='%@' host='%@' port=%d",
-            [instance appName], [instance host], [instance port]);
+      [self
+        logMessage:[NSString stringWithFormat:@"New instance registered: %@ on "
+                                              @"%@:%@",
+                                              appName, host, port]];
     }
 
   // A "hasStarted" message means the instance is freshly starting up. A
@@ -769,7 +738,7 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
       return;
     }
 
-  NSDate   *lastActivity = [instance lastActivity];
+  NSDate        *lastActivity = [instance lastActivity];
   NSTimeInterval elapsed = [lastActivity timeIntervalSinceNow];
 
   if (elapsed < -GSWLifebeatTimeout)
@@ -779,13 +748,11 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
       [instance addDeath];
       [_instancesLock unlock];
 
-      [self
-        logMessage:[NSString
-                     stringWithFormat:
-                       @"Instance marked not running: %@ on %@:%d "
-                       @"(no lifebeat for %.0f seconds)",
-                       [instance appName], [instance host], [instance port],
-                       -elapsed]];
+      [self logMessage:[NSString stringWithFormat:
+                                   @"Instance marked not running: %@ on %@:%d "
+                                   @"(no lifebeat for %.0f seconds)",
+                                   [instance appName], [instance host],
+                                   [instance port], -elapsed]];
     }
 }
 
@@ -800,10 +767,6 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
     {
       host = @"localhost";
     }
-
-  [self
-    logMessage:[NSString stringWithFormat:@"Polling statistics for %@:%@:%d",
-                                          appName, host, port]];
 
   // Build URL for statistics endpoint using the registered host
   NSString *urlString = [NSString
@@ -855,9 +818,6 @@ static const NSTimeInterval GSWLifebeatTimeout = 90.0;
   if (statsDict)
     {
       [instance setStatistics:statsDict];
-      [self
-        logMessage:[NSString stringWithFormat:@"Updated statistics for %@:%d",
-                                              appName, port]];
     }
   else
     {

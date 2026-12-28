@@ -302,6 +302,37 @@ GSWResponse * _dispatchWithPreparedApplication(GSWApplication *app, GSWContext *
   return YES;
 }
 
+/*
+ Check if a URI is a browser icon probe (favicon, apple-touch-icon, etc.).
+ These should be rejected with 404 without creating a session.
+ */
+static BOOL _isIconProbeURI(NSString *uri)
+{
+  if (uri == nil) return NO;
+  
+  // Check for favicon.ico (with or without leading/trailing slashes)
+  if ([uri isEqualToString:@"/favicon.ico"] ||
+      [uri isEqualToString:@"favicon.ico"] ||
+      [uri isEqualToString:@"favicon.ico/"] ||
+      [uri isEqualToString:@"/favicon.ico/"]) {
+    return YES;
+  }
+  
+  // Check for apple-touch-icon variants
+  if ([uri isEqualToString:@"/apple-touch-icon.png"] ||
+      [uri isEqualToString:@"apple-touch-icon.png"] ||
+      [uri isEqualToString:@"apple-touch-icon.png/"] ||
+      [uri isEqualToString:@"/apple-touch-icon.png/"] ||
+      [uri isEqualToString:@"/apple-touch-icon-precomposed.png"] ||
+      [uri isEqualToString:@"apple-touch-icon-precomposed.png"] ||
+      [uri isEqualToString:@"apple-touch-icon-precomposed.png/"] ||
+      [uri isEqualToString:@"/apple-touch-icon-precomposed.png/"]) {
+    return YES;
+  }
+  
+  return NO;
+}
+
 - (GSWResponse*) _handleRequest:(GSWRequest*) aRequest
 {
   GSWContext          * aContext = nil;
@@ -317,7 +348,7 @@ GSWResponse * _dispatchWithPreparedApplication(GSWApplication *app, GSWContext *
   
   uri = [aRequest uri];
   if ([self rejectFavicon] && uri != nil) {
-    if ([@"/favicon.ico" isEqualToString:uri]) {
+    if (_isIconProbeURI(uri)) {
       aResponse = [app createResponseInContext:nil];
       [aResponse setStatus:404]; // sorry kids
       return aResponse;

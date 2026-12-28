@@ -1062,9 +1062,12 @@ Call this method before using a component which was cached in a variable.
 }
 
 //--------------------------------------------------------------------
+// Delegates to the context's session, like Apple's WOComponent.hasSession.
+// The component's own _session ivar is never populated by GSWeb (the session
+// lives on the context), so checking it here would always return NO.
 -(BOOL)hasSession
 {
-  return (_session!=nil);
+  return [[self context] hasSession];
 }
 
 //--------------------------------------------------------------------

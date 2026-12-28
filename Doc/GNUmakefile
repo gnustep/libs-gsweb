@@ -57,6 +57,11 @@ GNUstepWeb_AGSDOC_FLAGS = \
 # Only build the doc if doc=yes was passed on the command line
 ifeq ($(doc),yes)
 include $(GNUSTEP_MAKEFILES)/documentation.make
+else
+# Without doc=yes there is nothing to build, but still provide the
+# standard targets (clean in particular) so that this directory can be
+# cleaned from the top level; see CLEAN_SUBPROJECTS in ../GNUmakefile.
+include $(GNUSTEP_MAKEFILES)/rules.make
 endif
 
 -include Makefile.postamble

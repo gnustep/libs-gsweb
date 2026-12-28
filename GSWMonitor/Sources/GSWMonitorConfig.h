@@ -34,6 +34,7 @@ extern NSString *const GSWMonitorConfigEmailReturnAddrKey;
 extern NSString *const GSWMonitorConfigPasswordRequiredKey;
 extern NSString *const GSWMonitorConfigHostsKey;
 extern NSString *const GSWMonitorConfigApplicationsKey;
+extern NSString *const GSWMonitorConfigUsersKey;
 
 /**
  * GSWMonitorConfig is a lightweight configuration manager for GSWeb monitoring.
@@ -47,6 +48,7 @@ extern NSString *const GSWMonitorConfigApplicationsKey;
   NSMutableArray      *_hostArray;
   NSMutableArray      *_applicationArray;
   NSMutableArray      *_instanceArray;
+  NSMutableArray      *_userArray;
   id                   _localHost;
   BOOL                 _hasChanges;
   NSMutableDictionary *_globalErrorDictionary;
@@ -69,6 +71,43 @@ extern NSString *const GSWMonitorConfigApplicationsKey;
 
 /** Whether password authentication is required */
 @property (nonatomic, assign) BOOL isPasswordRequired;
+
+//--------------------------------------------------------------------
+// Users (authentication)
+
+/** Array of user dictionaries; each has the keys username, passwordHash and
+    isAdmin. The password hash is never the plaintext password. */
+@property (nonatomic, readonly) NSArray *users;
+
+/** Whether any users are configured. Login is required once the first user
+    exists; before that the application is open and unauthenticated. */
+- (BOOL)hasUsers;
+
+/** Return the user dictionary with the given username, or nil */
+- (id)userWithName:(NSString *)username;
+
+/** Whether the named user exists and carries the admin flag */
+- (BOOL)isAdmin:(NSString *)username;
+
+/** Validate a username/password pair against the stored password hashes */
+- (BOOL)validateUser:(NSString *)username password:(NSString *)password;
+
+/** Add a user with a hashed password. Returns NO if the username is already
+    taken or the password cannot be hashed. */
+- (BOOL)addUserWithName:(NSString *)username
+               password:(NSString *)password
+                isAdmin:(BOOL)isAdmin;
+
+/** Replace the password of the named user. Returns NO if the user does not
+    exist or the password cannot be hashed. */
+- (BOOL)setPassword:(NSString *)password forUser:(NSString *)username;
+
+/** Set the admin flag of the named user. Returns NO if the user does not
+    exist. */
+- (BOOL)setAdminFlag:(BOOL)isAdmin forUser:(NSString *)username;
+
+/** Remove the named user. Returns NO if the user does not exist. */
+- (BOOL)removeUserWithName:(NSString *)username;
 
 //--------------------------------------------------------------------
 // Object graph accessors
@@ -163,8 +202,8 @@ extern NSString *const GSWMonitorConfigApplicationsKey;
     located by the OLD entry's identity, so the new entry may carry a
     different host (e.g. the discovery sync correcting a stale bind host). */
 - (void)replaceInstance:(NSDictionary *)oldInstance
-         withInstance:(NSDictionary *)newInstance
-        inApplication:(NSString *)appName;
+           withInstance:(NSDictionary *)newInstance
+          inApplication:(NSString *)appName;
 
 /** Add multiple instances for an application on a host */
 - (void)addInstances:(NSInteger)number

@@ -100,31 +100,43 @@ GSWWOReplaceScript.sed: ../GSWeb/GSWWOCompatibility.h
 # The script is copied instead of referenced as the relative path
 # from the $@ directory is unknown.  Keep this rule in sync with
 # GSWExtensions/Makefile.postamble
-$(WOExtensionsGSW_COMPONENTS): GSWWOReplaceScript.sed
-	$(ECHO_NOTHING)cp -r $(subst .wo,.gswc,$(subst WO,GSW, $@)) $@ && \
-	cp GSWWOReplaceScript.sed $@ && \
-	cd $@ && ( \
+#
+# Each WO component depends on the individual files of its GSW source
+# bundle, so editing any .gswd/.html/.gswi file regenerates the
+# corresponding .wo directory.  Depending on the .gswc directory itself
+# does not work: editing a file inside it does not change the directory's
+# mtime, so make would consider the .wo up to date.  The rules are
+# generated per component with eval so that the wildcard over the bundle's
+# contents is expanded once the component name is known.
+define WO_component_rule
+$(1): $$(wildcard $(patsubst WO%.wo,GSW%.gswc/*,$(1))) GSWWOReplaceScript.sed
+	$(ECHO_NOTHING)rm -rf $$@ && \
+	mkdir -p $$@ && \
+	cp -R $(patsubst WO%.wo,GSW%.gswc,$(1))/. $$@/ && \
+	cp GSWWOReplaceScript.sed $$@ && \
+	cd $$@ && ( \
 	  for I in *.gswd __done ; do \
-	    if [ $$I != __done ] ; then \
-	      sed -f GSWWOReplaceScript.sed $$I > \
-	        `echo $$I | sed "s/gswd$$/wod/"` \
-	        && rm -f $$I ; \
+	    if [ $$$$I != __done ] ; then \
+	      sed -f GSWWOReplaceScript.sed $$$$I > \
+	        `echo $$$$I | sed "s/gswd$$$$/wod/"` \
+	        && rm -f $$$$I ; \
 	    fi ; \
 	  done ; \
 	  rm -rf CVS GSWWOReplaceScript.sed ; \
-	  for I in *.gswi __done ; do \
-	    if [ $$I != __done ] ; then \
-	      mv $$I `echo $$I | sed "s/gswi$$/woo/"` ; \
-	    fi ; \
-	  done ; \
 	  for I in GSW* __done ; do \
-	    if [ $$I != __done ] ; then \
-	      mv $$I `echo $$I | sed "s/^GSW/WO/"` ; \
+	    if [ $$$$I != __done ] ; then \
+	      mv $$$$I `echo $$$$I | sed "s/^GSW/WO/"` ; \
 	    fi ; \
 	  done ) ;$(END_ECHO)
+endef
 
+$(foreach component,$(WOExtensionsGSW_COMPONENTS),\
+  $(eval $(call WO_component_rule,$(component))))
+
+# GSWWOReplaceScript.sed is kept: it is needed to (re)generate the WO
+# components and is regenerated from ../GSWeb/GSWWOCompatibility.h
+# whenever that header changes.
 WO-components-clean:
 	$(ECHO_NOTHING) \
 	rm -rf $(WOExtensionsGSW_COMPONENTS) ; \
-	rm -f GSWWOReplaceScript.sed ; \
 	$(END_ECHO)

@@ -46,8 +46,8 @@
   if (_justCreated)
     {
       _justCreated = NO;
-      NSLog(@"Session created: %@ caused by request: %@",
-            self, [[aContext request] uri]);
+      NSLog(@"Session created: %@ caused by request: %@", self,
+            [[aContext request] uri]);
     }
   [super awakeInContext:aContext];
 }
@@ -61,6 +61,7 @@
 - (void)logOut
 {
   DESTROY(_username);
+  _isAdmin = NO;
   [self setTimeOut:60 * 2];
 }
 
@@ -78,6 +79,16 @@
 {
   ASSIGN(_username, username);
   [self setTimeOut:60 * 30];
+}
+
+- (BOOL)isAdmin
+{
+  return _isAdmin;
+}
+
+- (void)setIsAdmin:(BOOL)isAdmin
+{
+  _isAdmin = isAdmin;
 }
 
 @end

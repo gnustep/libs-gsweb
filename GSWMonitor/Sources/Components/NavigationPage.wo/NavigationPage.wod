@@ -26,6 +26,10 @@ PreferencesLink: WOHyperlink {
     pageName = "PreferencesPage";
 }
 
+UsersLink: WOHyperlink {
+    pageName = "UsersPage";
+}
+
 HelpLink: WOHyperlink {
     pageName = "HelpPage";
 }

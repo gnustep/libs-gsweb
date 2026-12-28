@@ -34,9 +34,6 @@
 
 - (void)handleWOMPRequest:(NSString *)path
 {
-  [self
-    logMessage:[NSString stringWithFormat:@"Handling WOMP request: %@", path]];
-
   // Path format: /gswtaskd.gswa/<command>/<parameters>
   // Example:
   // /gswtaskd.gswa/lb/applicationName=DynamicElements&applicationHost=localhost&applicationPort=8081&message=lifebeat
@@ -82,10 +79,6 @@
       command = remaining;
       parameterString = @"";
     }
-
-  [self logMessage:[NSString stringWithFormat:@"Command: '%@'", command]];
-  [self logMessage:[NSString stringWithFormat:@"Parameter string: '%@'",
-                                              parameterString]];
 
   // Parse parameters
   [self parseQueryString:parameterString];
@@ -150,11 +143,7 @@
 
 - (NSString *)appNameFromParams
 {
-  NSString *appName = [_params objectForKey:@"applicationName"];
-  [self
-    logMessage:[NSString stringWithFormat:@"appNameFromParams: returning '%@'",
-                                          appName]];
-  return appName;
+  return [_params objectForKey:@"applicationName"];
 }
 
 - (NSString *)appHostFromParams
@@ -189,13 +178,6 @@
   NSString *appHost = [self appHostFromParams];
   NSString *appPort = [self appPortFromParams];
   NSString *appName = [self appNameFromParams];
-
-  [self logMessage:[NSString stringWithFormat:@"Lifebeat from %@:%@", appHost,
-                                              appPort]];
-  [self logMessage:[NSString
-                     stringWithFormat:
-                       @"Lifebeat parameters: appName='%@' host='%@' port='%@'",
-                       appName, appHost, appPort]];
 
   // Update instance tracking - this will create the instance if it doesn't
   // exist

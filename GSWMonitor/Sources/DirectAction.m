@@ -27,6 +27,7 @@
   */
 
 #import "DirectAction.h"
+#import "GSWMonitorConfig.h"
 #import "LoginPage.h"
 #import "Session.h"
 
@@ -62,6 +63,15 @@
  */
 - (id<WOActionResults>)loginAction
 {
+  GSWMonitorConfig *config = [GSWMonitorConfig sharedConfig];
+
+  // Open mode: no users are configured, so no login is required. Send the
+  // user to the users page (first-run setup) instead of the login form.
+  if (![config hasUsers])
+    {
+      return [self pageWithName:@"UsersPage"];
+    }
+
   WORequest *request = [self request];
   NSString  *username = [request formValueForKey:@"username"];
   NSString  *password = [request formValueForKey:@"password"];
@@ -69,13 +79,14 @@
   if ([[[request method] uppercaseString] isEqualToString:@"POST"])
     {
       if ([self isValidUser:username password:password])
-	{
-	  // Asking for the session creates one; up to this point the request
-	  // has been sessionless.
-	  Session *session = (Session *) [self session];
-	  [session setUserName:username];
-	  return [self pageWithName:@"ApplicationsPage"];
-	}
+        {
+          // Asking for the session creates one; up to this point the request
+          // has been sessionless.
+          Session *session = (Session *) [self session];
+          [session setUserName:username];
+          [session setIsAdmin:[config isAdmin:username]];
+          return [self pageWithName:@"ApplicationsPage"];
+        }
 
       LoginPage *page = (LoginPage *) [self pageWithName:@"LoginPage"];
       [page setUsername:username];
@@ -89,13 +100,12 @@
 }
 
 /**
- * Validate user credentials
+ * Validate user credentials against the configured users.
  */
 - (BOOL)isValidUser:(NSString *)username password:(NSString *)password
 {
-  // TODO: Implement actual user validation
-  // For now, accept any non-empty username/password
-  return ([username length] > 0 && [password length] > 0);
+  return [[GSWMonitorConfig sharedConfig] validateUser:username
+                                              password:password];
 }
 
 @end

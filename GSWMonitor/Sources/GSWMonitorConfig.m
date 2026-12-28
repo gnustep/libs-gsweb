@@ -28,6 +28,7 @@
 
 #include <GNUstepBase/NSObject+GNUstepBase.h>
 #import "GSWMonitorConfig.h"
+#import "GSWMonitorAuth.h"
 
 #include <netdb.h>
 #include <netinet/in.h>
@@ -40,6 +41,7 @@ NSString *const GSWMonitorConfigEmailReturnAddrKey = @"emailReturnAddr";
 NSString *const GSWMonitorConfigPasswordRequiredKey = @"isPasswordRequired";
 NSString *const GSWMonitorConfigHostsKey = @"hosts";
 NSString *const GSWMonitorConfigApplicationsKey = @"applications";
+NSString *const GSWMonitorConfigUsersKey = @"users";
 
 // Comparison function for sorting application dictionaries by name,
 // case-insensitive ascending. Dictionaries without a name sort last.
@@ -98,6 +100,7 @@ static GSWMonitorConfig *_sharedConfig = nil;
       _hostArray = [[NSMutableArray alloc] init];
       _applicationArray = [[NSMutableArray alloc] init];
       _instanceArray = [[NSMutableArray alloc] init];
+      _userArray = [[NSMutableArray alloc] init];
       _globalErrorDictionary = [[NSMutableDictionary alloc] init];
       _hasChanges = NO;
 
@@ -121,6 +124,7 @@ static GSWMonitorConfig *_sharedConfig = nil;
   RELEASE(_hostArray);
   RELEASE(_applicationArray);
   RELEASE(_instanceArray);
+  RELEASE(_userArray);
   RELEASE(_globalErrorDictionary);
   [super dealloc];
 }
@@ -152,9 +156,10 @@ static GSWMonitorConfig *_sharedConfig = nil;
 
 - (BOOL)isPasswordRequired
 {
-  NSNumber *value =
-    [_siteConfig objectForKey:GSWMonitorConfigPasswordRequiredKey];
-  return value ? [value boolValue] : NO;
+  // Login is required as soon as at least one user exists. The stored
+  // isPasswordRequired key is kept for backward compatibility with older
+  // site.json files, but the value is now derived from the user list.
+  return [self hasUsers];
 }
 
 - (void)setIsPasswordRequired:(BOOL)flag
@@ -162,6 +167,180 @@ static GSWMonitorConfig *_sharedConfig = nil;
   [_siteConfig setObject:[NSNumber numberWithBool:flag]
                   forKey:GSWMonitorConfigPasswordRequiredKey];
   [self dataHasChanged];
+}
+
+//--------------------------------------------------------------------
+// Users (authentication)
+
+- (NSArray *)users
+{
+  return _userArray;
+}
+
+- (BOOL)hasUsers
+{
+  return [_userArray count] > 0;
+}
+
+- (id)userWithName:(NSString *)username
+{
+  if (username == nil)
+    {
+      return nil;
+    }
+
+  NSUInteger i;
+  for (i = 0; i < [_userArray count]; i++)
+    {
+      id user = [_userArray objectAtIndex:i];
+
+      if ([user isKindOfClass:[NSDictionary class]] &&
+          [[user objectForKey:@"username"] isEqual:username])
+        {
+          return user;
+        }
+    }
+
+  return nil;
+}
+
+- (BOOL)isAdmin:(NSString *)username
+{
+  id user = [self userWithName:username];
+
+  if (user == nil)
+    {
+      return NO;
+    }
+
+  return [[user objectForKey:@"isAdmin"] boolValue];
+}
+
+- (BOOL)validateUser:(NSString *)username password:(NSString *)password
+{
+  id user = [self userWithName:username];
+
+  if (user == nil || password == nil)
+    {
+      return NO;
+    }
+
+  NSString *hash = [user objectForKey:@"passwordHash"];
+  return [GSWMonitorAuth verifyPassword:password againstHash:hash];
+}
+
+- (BOOL)addUserWithName:(NSString *)username
+               password:(NSString *)password
+                isAdmin:(BOOL)isAdmin
+{
+  if (username == nil || [username length] == 0)
+    {
+      return NO;
+    }
+
+  if ([self userWithName:username] != nil)
+    {
+      // Username already taken
+      return NO;
+    }
+
+  NSString *hash = [GSWMonitorAuth hashPassword:password];
+  if (hash == nil)
+    {
+      return NO;
+    }
+
+  NSMutableDictionary *user = [NSMutableDictionary
+    dictionaryWithObjectsAndKeys:username, @"username", hash, @"passwordHash",
+                                 [NSNumber numberWithBool:isAdmin], @"isAdmin",
+                                 nil];
+
+  [_userArray addObject:user];
+  [self dataHasChanged];
+
+  return YES;
+}
+
+- (BOOL)setPassword:(NSString *)password forUser:(NSString *)username
+{
+  id user = [self userWithName:username];
+
+  if (user == nil)
+    {
+      return NO;
+    }
+
+  NSString *hash = [GSWMonitorAuth hashPassword:password];
+  if (hash == nil)
+    {
+      return NO;
+    }
+
+  // The stored user dictionaries are immutable (they come from JSON); replace
+  // the entry with a mutable copy carrying the new hash.
+  NSUInteger i;
+  for (i = 0; i < [_userArray count]; i++)
+    {
+      id candidate = [_userArray objectAtIndex:i];
+
+      if (candidate == user)
+        {
+          NSMutableDictionary *mutableUser = [user mutableCopy];
+          [mutableUser setObject:hash forKey:@"passwordHash"];
+          [_userArray replaceObjectAtIndex:i withObject:mutableUser];
+          [mutableUser release];
+          [self dataHasChanged];
+          return YES;
+        }
+    }
+
+  return NO;
+}
+
+- (BOOL)setAdminFlag:(BOOL)isAdmin forUser:(NSString *)username
+{
+  id user = [self userWithName:username];
+
+  if (user == nil)
+    {
+      return NO;
+    }
+
+  // The stored user dictionaries are immutable (they come from JSON); replace
+  // the entry with a mutable copy carrying the new flag.
+  NSUInteger i;
+  for (i = 0; i < [_userArray count]; i++)
+    {
+      id candidate = [_userArray objectAtIndex:i];
+
+      if (candidate == user)
+        {
+          NSMutableDictionary *mutableUser = [user mutableCopy];
+          [mutableUser setObject:[NSNumber numberWithBool:isAdmin]
+                          forKey:@"isAdmin"];
+          [_userArray replaceObjectAtIndex:i withObject:mutableUser];
+          [mutableUser release];
+          [self dataHasChanged];
+          return YES;
+        }
+    }
+
+  return NO;
+}
+
+- (BOOL)removeUserWithName:(NSString *)username
+{
+  id user = [self userWithName:username];
+
+  if (user == nil)
+    {
+      return NO;
+    }
+
+  [_userArray removeObjectIdenticalTo:user];
+  [self dataHasChanged];
+
+  return YES;
 }
 
 //--------------------------------------------------------------------
@@ -690,6 +869,9 @@ static GSWMonitorConfig *_sharedConfig = nil;
   [dict setObject:[_applicationArray copy]
            forKey:GSWMonitorConfigApplicationsKey];
 
+  // Add the users array (username, passwordHash, isAdmin per entry)
+  [dict setObject:[_userArray copy] forKey:GSWMonitorConfigUsersKey];
+
   NSData *jsonData =
     [NSJSONSerialization dataWithJSONObject:dict
                                     options:NSJSONWritingPrettyPrinted
@@ -776,6 +958,25 @@ static GSWMonitorConfig *_sharedConfig = nil;
 
       [_applicationArray addObject:mutableApp];
       [mutableApp release];
+    }
+
+  // Read the users array. User dictionaries are only read (never mutated in
+  // place), so the immutable dictionaries from JSON are stored as-is;
+  // setPassword:forUser: replaces an entry with a mutable copy when needed.
+  [_userArray removeAllObjects];
+  NSArray *users = [dict objectForKey:GSWMonitorConfigUsersKey];
+  if (users)
+    {
+      NSUInteger j;
+      for (j = 0; j < [users count]; j++)
+        {
+          id user = [users objectAtIndex:j];
+
+          if ([user isKindOfClass:[NSDictionary class]])
+            {
+              [_userArray addObject:user];
+            }
+        }
     }
 }
 

@@ -30,29 +30,6 @@
 #import "SecurePage.h"
 
 @interface PreferencesPage : SecurePage
-{
-  NSString *adminPassword1;
-  NSString *adminPassword2;
-}
-
-/**
- * Get the first admin password field
- */
-- (NSString *)adminPassword1;
-
-/**
- * Set the first admin password field
- */
-- (void)setAdminPassword1:(NSString *)value;
-
-/**
- * Get the second admin password field
- */
-- (NSString *)adminPassword2;
-
-/**
- * Set the second admin password field
- */
-- (void)setAdminPassword2:(NSString *)value;
+{}
 
 @end

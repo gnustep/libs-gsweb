@@ -88,8 +88,8 @@
       NSString     *state = @"not running";
       NSDictionary *statistics = [NSDictionary dictionary];
 
-      NSDictionary *live =
-        [controller liveInstanceForAppName:appName port:port];
+      NSDictionary *live = [controller liveInstanceForAppName:appName
+                                                         port:port];
 
       if (live != nil)
         {
@@ -1153,76 +1153,116 @@
 - (NSString *)woStatsURL
 {
   // Construct the URL to the WOStats direct action for the current instance.
-  // 
-  // If using a web server, use the same host/port as the GSWMonitor app itself,
-  // just replace the app name with the monitored app's name. The instance
-  // number comes from the Apache2 adaptor's status endpoint - the adaptor is
-  // the authority on it, since it is configured with the URL prefix of every
-  // published app.
-  // If in direct connect mode, use the host/port from the instance
-  // configuration; there is no adaptor involved, so the instance number
-  // defaults to 0.
-  
+  //
+  // The URL is built from the incoming request so it works no matter how the
+  // apps are published: the adaptor prefix (e.g. /WebObjects or /wo) is taken
+  // from the request's own URL, and the host/port from the request (web server
+  // mode) or from the instance configuration (direct connect mode).
+
   NSString *appName = [currentInstance objectForKey:@"appName"];
   if (appName == nil)
     {
+      NSLog(@"woStatsURL: no appName in currentInstance");
       return @"";
     }
-  
+
   WORequest *request = [[self context] request];
-  
+
+  NSLog(@"woStatsURL: request=%@ usingWebServer=%d protocol=%@ host=%@ port=%@ "
+        @"adaptorPrefix=%@ appName=%@",
+        request, [request isUsingWebServer], [request urlProtocol],
+        [request urlHost], [request urlPortString], [request adaptorPrefix],
+        appName);
+
+  // The prefix the apps are served under, e.g. "/WebObjects" or "/wo".
+  NSString *prefix = [request adaptorPrefix];
+  if (prefix == nil)
+    {
+      prefix = @"";
+    }
+
   if ([request isUsingWebServer])
     {
-      // Using web server: use the same host/port as GSWMonitor, replace app name
+      // Using web server: use the same host/port as GSWMonitor, replace app
+      // name.
+      //
+      // publicHost falls back to the plain Host header, which is what the
+      // Apache2 adaptor sends; urlHost only looks at the x-webobjects-*
+      // headers and returns nil for a path-only URI.
       NSString *protocol = [request urlProtocol];
-      NSString *host = [request urlHost];
+      NSString *host = [request publicHost];
       NSString *port = [request urlPortString];
-      
+
+      // The adaptor sends the port in a plain server_port header; urlPortString
+      // only reads the URI and the x-webobjects-* headers, so it reports 0
+      // here. Pick up the plain header as a fallback.
+      if (port == nil || [port intValue] == 0)
+        {
+          port = [request headerForKey:@"server_port"];
+        }
+
       if (protocol == nil || host == nil)
         {
+          NSLog(@"woStatsURL: protocol or host is nil, returning empty");
           return @"";
         }
-      
+
       // Ask the adaptor for the app's instance number; fall back to 0 when
       // the status endpoint is unavailable or does not list the app.
       int instanceNumber = 0;
       if ([port length] > 0)
         {
-          NSDictionary *numbers =
-            [[GSWMonitorController sharedController]
-              apache2InstanceNumbersOnHost:host port:[port intValue]];
-          NSNumber *number = [numbers objectForKey:appName];
+          NSDictionary *numbers = [[GSWMonitorController sharedController]
+            apache2InstanceNumbersOnHost:host
+                                    port:[port intValue]];
+          NSNumber     *number = [numbers objectForKey:appName];
           if (number != nil)
             {
               instanceNumber = [number intValue];
             }
         }
-      
-      // Build URL: protocol://host:port/WebObjects/AppName.woa/<instance>/wa/WOStats
+
+      // Build URL:
+      // protocol://host:port<prefix>/AppName.woa/<instance>/wa/WOStats
       if (port != nil && [port length] > 0)
         {
-          return [NSString stringWithFormat:@"%@://%@:%@/WebObjects/%@.woa/%d/wa/WOStats",
-                  protocol, host, port, appName, instanceNumber];
+          NSString *url = [NSString
+            stringWithFormat:@"%@://%@:%@%@/%@.woa/%d/wa/WOStats", protocol,
+                             host, port, prefix, appName, instanceNumber];
+          NSLog(@"woStatsURL: returning %@", url);
+          return url;
         }
       else
         {
-          return [NSString stringWithFormat:@"%@://%@/WebObjects/%@.woa/%d/wa/WOStats",
-                  protocol, host, appName, instanceNumber];
+          NSString *url = [NSString
+            stringWithFormat:@"%@://%@%@/%@.woa/%d/wa/WOStats", protocol, host,
+                             prefix, appName, instanceNumber];
+          NSLog(@"woStatsURL: returning %@", url);
+          return url;
         }
     }
   else
     {
-      // Direct connect: use the instance's host and port
+      // Direct connect: use the instance's host and port, and the protocol
+      // and prefix of the request that reached GSWMonitor.
       NSString *host = [currentInstance objectForKey:@"host"];
       NSString *port = [currentInstance objectForKey:@"port"];
-      
+
       if (host == nil || port == nil)
         {
+          NSLog(@"woStatsURL: direct connect but instance host/port is nil "
+                @"(host=%@ port=%@)",
+                host, port);
           return @"";
         }
-      
-      return [NSString stringWithFormat:@"http://%@:%@/WebObjects/%@.woa/0/wa/WOStats",
-              host, port, appName];
+
+      NSString *protocol = [request urlProtocol];
+
+      NSString *url =
+        [NSString stringWithFormat:@"%@://%@:%@%@/%@.woa/0/wa/WOStats",
+                                   protocol, host, port, prefix, appName];
+      NSLog(@"woStatsURL: returning %@", url);
+      return url;
     }
 }
 
@@ -1290,7 +1330,7 @@
 {
   NSDictionary *stats = [self statisticsForInstance:currentInstance];
   NSInteger     count = [self integerForStatistic:@"TotalTransactions"
-                                     inDictionary:stats];
+                                 inDictionary:stats];
 
   return [NSString stringWithFormat:@"%ld", (long) count];
 }
@@ -1299,7 +1339,7 @@
 {
   NSDictionary *stats = [self statisticsForInstance:currentInstance];
   NSInteger     count = [self integerForStatistic:@"ActiveSessions"
-                                     inDictionary:stats];
+                                 inDictionary:stats];
 
   return [NSString stringWithFormat:@"%ld", (long) count];
 }

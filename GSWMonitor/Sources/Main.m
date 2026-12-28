@@ -28,14 +28,32 @@
 
 #import <WebObjects/WebObjects.h>
 #import "Main.h"
+#import "GSWMonitorConfig.h"
 
 @implementation Main
 
-// The login direct-action URL (.../wa/login) carries no session ID, so
-// redirecting here does not create a session. The login form itself is
-// rendered by the sessionless DirectAction.
+// With users configured, the login direct-action URL (.../wa/login) carries
+// no session ID, so redirecting here does not create a session. The login
+// form itself is rendered by the sessionless DirectAction.
+//
+// In open mode (no users configured yet) there is nothing to log in to, so
+// Main redirects straight to the users page, where the first (admin) user is
+// created. The component request creates a session for the page, so its
+// forms can act on it.
 - (NSString *)loginURL
 {
+  if (![[GSWMonitorConfig sharedConfig] hasUsers])
+    {
+      GSWDynamicURLString *url = [[self context]
+        urlWithRequestHandlerKey:GSWOPTValue_ComponentRequestHandlerKey
+                                   [GSWebNamingConv]
+                            path:GSWJoinedStrings(
+                                   2, @"UsersPage",
+                                   GSWPagePSuffix[GSWebNamingConv])
+                     queryString:nil];
+      return url;
+    }
+
   return [[self context] directActionURLForActionNamed:@"login"
                                        queryDictionary:nil];
 }
