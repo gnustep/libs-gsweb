@@ -149,7 +149,9 @@
 
   /* Close all remaining connections */
   {
+    [_registryLock lock];
     NSArray* conns=[[_connections allValues] copy];
+    [_registryLock unlock];
     {
       NSUInteger i;
       for (i=0; i<[conns count]; i++) {

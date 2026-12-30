@@ -1,4 +1,10 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWWebSocketManager.m
+      guard the connection registry read in -stop with _registryLock,
+      like every other access to _connections; stop() normally runs
+      during teardown, but a worker thread accepting a connection
+      concurrently would race the allValues read
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWSessionTimeOutManager.h, GSWeb/GSWSessionTimeOutManager.m
       replace the _sessionTimeOuts dictionary with a
       ThreadSafeDictionary: it was touched under three different locks
