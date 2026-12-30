@@ -33,6 +33,8 @@
 #ifndef _GSWApplication_h__
 	#define _GSWApplication_h__
 
+#import "ThreadSafeDictionary.h"
+
 GSWEB_EXPORT void
 GSWApplicationSetDebugSetOption(NSString* opt);
 
@@ -99,7 +101,7 @@ GSWEB_EXPORT BOOL WOStrictFlag;
   NSDistantObject* _remoteMonitor;
   NSConnection* _remoteMonitorConnection;
   NSString* _instanceNumber;
-  NSMutableDictionary* _requestHandlers;
+  ThreadSafeDictionary* _requestHandlers;
   GSWRequestHandler* _defaultRequestHandler;
   NSString*          _hostAddress;
 @public //TODO-NOW REMOVE

@@ -1,4 +1,12 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWApplication.h, GSWeb/GSWApplication.m
+      replace _requestHandlers with a ThreadSafeDictionary created in
+      init: requestHandlerForKey: and registeredRequestHandlerKeys read
+      the dictionary unlocked on every worker thread while handlers can
+      be registered concurrently (e.g. the womp ping handler). The
+      register/remove paths keep the application lock; the lazy
+      create-then-set becomes a plain setObject:.
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWStatisticsStore.h, GSWeb/GSWStatisticsStore.m
       replace the four statistics dictionaries (pages, paths, direct
       actions, web services) with ThreadSafeDictionary: writers locked

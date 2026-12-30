@@ -31,6 +31,7 @@
 #include "config.h"
 
 #include "GSWeb.h"
+#include "ThreadSafeDictionary.h"
 #include "GSWPrivate.h"
 #include "GSWLifebeatThread.h"
 #include "GSWRecording.h"
@@ -340,6 +341,7 @@ GSWApplicationMain(NSString *applicationClassName, int argc, const char *argv[])
       _activeSessionsCountLock = [NSLock new];
 
       _componentDefinitionCache = [[GSWDictionary alloc] init];
+      _requestHandlers = [ThreadSafeDictionary new];
 
       [self setResourceManager:[self createResourceManager]];
       [self setStatisticsStore:[self createStatisticsStore]];
@@ -3043,8 +3045,6 @@ to another instance **/
   [self lock];
   NS_DURING
   {
-    if (!_requestHandlers)
-      _requestHandlers = [NSMutableDictionary new];
     [_requestHandlers setObject:handler forKey:aKey];
   }
   NS_HANDLER
