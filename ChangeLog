@@ -1,4 +1,13 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWStatisticsStore.h, GSWeb/GSWStatisticsStore.m
+      replace the four statistics dictionaries (pages, paths, direct
+      actions, web services) with ThreadSafeDictionary: writers locked
+      _selfLock but readers (-statistics, the _pathsStatistics and
+      _pagesStatistics accessors) read the live dictionaries unlocked
+      while worker threads mutated them. Readers now take snapshots;
+      per-key read-modify-writes keep working, the lost-increment race
+      is noted in comments. _selfLock still guards the scalar counters.
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWDeclarationParser.m
       replace the declarations cache with a ThreadSafeDictionary: worker
       threads parse declaration files concurrently and the static cache

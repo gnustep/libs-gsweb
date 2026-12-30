@@ -30,6 +30,7 @@
 #include "config.h"
 
 #include "GSWeb.h"
+#include "ThreadSafeDictionary.h"
 
 #include <sys/resource.h>
 #include <unistd.h>
@@ -59,10 +60,10 @@ static const int DefaultSessionMovingAverageCount = 10;
       _selfLock = [NSRecursiveLock new];
 
       // Initialize statistics dictionaries
-      _pagesStatistics = [[NSMutableDictionary alloc] init];
-      _pathsStatistics = [[NSMutableDictionary alloc] init];
-      _directActionStatistics = [[NSMutableDictionary alloc] init];
-      _webServiceStatistics = [[NSMutableDictionary alloc] init];
+      _pagesStatistics = [[ThreadSafeDictionary alloc] init];
+      _pathsStatistics = [[ThreadSafeDictionary alloc] init];
+      _directActionStatistics = [[ThreadSafeDictionary alloc] init];
+      _webServiceStatistics = [[ThreadSafeDictionary alloc] init];
     };
   return self;
 };
@@ -117,19 +118,19 @@ static const int DefaultSessionMovingAverageCount = 10;
   // Pages
   if (_pagesStatistics)
     {
-      [statDict setObject:_pagesStatistics forKey:GSWStatisticsKeyPages];
+      [statDict setObject:[_pagesStatistics snapshot] forKey:GSWStatisticsKeyPages];
     }
 
   // Direct actions
   if (_directActionStatistics)
     {
-      [statDict setObject:_directActionStatistics forKey:GSWStatisticsKeyDirectActions];
+      [statDict setObject:[_directActionStatistics snapshot] forKey:GSWStatisticsKeyDirectActions];
     }
 
   // Details (per-path statistics)
   if (_pathsStatistics)
     {
-      [statDict setObject:_pathsStatistics forKey:GSWStatisticsKeyDetails];
+      [statDict setObject:[_pathsStatistics snapshot] forKey:GSWStatisticsKeyDetails];
     }
 
   // Transactions
@@ -360,7 +361,7 @@ static const int DefaultSessionMovingAverageCount = 10;
 
     for (;[_pathsStatistics count] > 100; n++)
       {
-        NSEnumerator   *pathsEnum = [_pathsStatistics keyEnumerator];
+        NSEnumerator   *pathsEnum = [[_pathsStatistics allKeys] objectEnumerator];
         NSEnumerator   *pathsToRemoveEnum = nil;
         NSMutableArray *pathsToRemove = [NSMutableArray array];
         NSString       *path = nil;
@@ -396,6 +397,9 @@ static const int DefaultSessionMovingAverageCount = 10;
 
   while ((path = [pathsEnum nextObject]))
     {
+      // Per-key read-modify-write: two threads may read the same count
+      // before both write +1, losing an increment. Acceptable for
+      // statistics; an incrementKey:-style helper would make it exact.
       NSNumber *count = [_pathsStatistics objectForKey:path];
 
       if (count)
@@ -628,7 +632,7 @@ static const int DefaultSessionMovingAverageCount = 10;
   [self unlock];
 };
 
-- (void)_updateHandlerStatistics:(NSMutableDictionary *)statistics
+- (void)_updateHandlerStatistics:(ThreadSafeDictionary *)statistics
                          withKey:(NSString *)aKey
             handlingTimeInterval:(NSTimeInterval)handlingTimeInterval
 {
@@ -642,6 +646,8 @@ static const int DefaultSessionMovingAverageCount = 10;
       double               MinRespTimeValue = 0;
       double               MaxRespTimeValue = 0;
       int                  ServedValue = 0;
+      // Per-key read-modify-write: concurrent updates of the same key may
+      // lose an update. Acceptable for statistics; writers hold _selfLock.
       NSMutableDictionary *statsForKey = [statistics objectForKey:aKey];
 
       if (statsForKey)
@@ -969,13 +975,13 @@ static const int DefaultSessionMovingAverageCount = 10;
 //--------------------------------------------------------------------
 - (NSDictionary *)_pathsStatistics
 {
-  return _pathsStatistics;
+  return [_pathsStatistics snapshot];
 };
 
 //--------------------------------------------------------------------
 - (NSDictionary *)_pagesStatistics
 {
-  return _pagesStatistics;
+  return [_pagesStatistics snapshot];
 };
 
 //--------------------------------------------------------------------

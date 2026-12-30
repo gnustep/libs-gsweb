@@ -30,6 +30,8 @@
 #ifndef _GSWStatisticsStore_h__
 	#define _GSWStatisticsStore_h__
 
+#import "ThreadSafeDictionary.h"
+
 
 @interface GSWStatisticsStore : NSObject <NSLocking>
 {
@@ -67,15 +69,15 @@
   NSTimeInterval _movingTransactionTimeInterval;
   int _movingAverageTransactionsCount;
   NSDictionary* _initializationMemory;
-  NSMutableDictionary* _pagesStatistics;
+  ThreadSafeDictionary* _pagesStatistics;
   NSString* _currentPage;
-  NSMutableDictionary* _pathsStatistics;
+  ThreadSafeDictionary* _pathsStatistics;
   NSString* _logPath;
   NSTimeInterval _logRotation;
   NSDate* _logCreationDate;
   NSString* _password;
-  NSMutableDictionary* _directActionStatistics;
-  NSMutableDictionary* _webServiceStatistics;
+  ThreadSafeDictionary* _directActionStatistics;
+  ThreadSafeDictionary* _webServiceStatistics;
   
   // Last session tracking
   NSDate* _lastSessionStatisticsDate;
