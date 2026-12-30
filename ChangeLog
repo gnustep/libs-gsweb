@@ -1,4 +1,8 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWComponent.m
+      remove TheTemplateNameDictionary and TheTemplateNameDictionaryLock:
+      created in +initialize but never used anywhere
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWWebSocketManager.m
       guard the connection registry read in -stop with _registryLock,
       like every other access to _connections; stop() normally runs

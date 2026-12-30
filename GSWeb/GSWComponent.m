@@ -39,8 +39,6 @@
 
 /* Static variables */
 
-static NSMutableDictionary * TheTemplateNameDictionary = nil;
-static NSLock * TheTemplateNameDictionaryLock = nil;
 static Class GSWHTMLBareStringClass = Nil;
 
 #define NO_ELEMENT_ID @"noid"
@@ -50,8 +48,6 @@ static Class GSWHTMLBareStringClass = Nil;
 {
   if (self == [GSWComponent class])
     {
-      TheTemplateNameDictionary = [NSMutableDictionary new];
-      TheTemplateNameDictionaryLock = [[NSLock alloc] init];
       GSWHTMLBareStringClass = [GSWHTMLBareString class];
     }
 }
