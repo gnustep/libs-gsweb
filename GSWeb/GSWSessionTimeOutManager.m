@@ -49,7 +49,7 @@
       NSDebugMLLog(@"sessions",@"INIT self=%p",self);
       NSDebugMLLog(@"sessions",@"self=%p _sessionOrderedTimeOuts %p=%@",
                    self,_sessionOrderedTimeOuts,_sessionOrderedTimeOuts);
-      _sessionTimeOuts=[NSMutableDictionary new];
+      _sessionTimeOuts=[ThreadSafeDictionary new];
       //	  selfLock=[NSRecursiveLock new];
       _selfLock=[NSLock new];
       _target=nil;

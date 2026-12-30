@@ -32,12 +32,17 @@
 #ifndef _GSWSessionTimeOutManager_h__
 	#define _GSWSessionTimeOutManager_h__
 
+#import "ThreadSafeDictionary.h"
+
 
 //====================================================================
 @interface GSWSessionTimeOutManager : NSObject <NSLocking>
 {
+  // TODO: _sessionOrderedTimeOuts (and the mixed locking scheme
+  // around both collections) still need attention; only the dictionary
+  // races are fixed here.
   NSMutableArray* _sessionOrderedTimeOuts;
-  NSMutableDictionary* _sessionTimeOuts;
+  ThreadSafeDictionary* _sessionTimeOuts;
   id _target;
   SEL _callback;
   NSTimer* _timer;

@@ -1,4 +1,12 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWSessionTimeOutManager.h, GSWeb/GSWSessionTimeOutManager.m
+      replace the _sessionTimeOuts dictionary with a
+      ThreadSafeDictionary: it was touched under three different locks
+      depending on the path ([self lock], SYNCHRONIZED(self),
+      SYNCHRONIZED(GSWApp)) plus _selfLock. Only the dictionary races
+      are fixed here; _sessionOrderedTimeOuts and the mixed-lock scheme
+      are noted as still needing attention.
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWServerSessionStore.h, GSWeb/GSWServerSessionStore.m
       replace the _sessions dictionary with a ThreadSafeDictionary so
       the info methods (containsSessionID:, allSessionIDs) are safe
