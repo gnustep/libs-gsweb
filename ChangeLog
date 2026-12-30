@@ -1,3 +1,9 @@
+2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWDeclarationParser.m
+      replace the declarations cache with a ThreadSafeDictionary: worker
+      threads parse declaration files concurrently and the static cache
+      was read and mutated without any lock
+
 2026-12-28  David Wetzel <dave@turbocat.de>
     * GNUmakefile
       build only the libraries by default, add a 'tests' target and an

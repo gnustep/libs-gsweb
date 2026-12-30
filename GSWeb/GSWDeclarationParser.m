@@ -35,6 +35,7 @@
 #include "GSWeb.h"
 
 #include "GSWDeclarationParser.h"
+#include "ThreadSafeDictionary.h"
 #include <GNUstepBase/Unicode.h>
 #include <GNUstepBase/GSObjCRuntime.h>
 #include <GNUstepBase/NSString+GNUstepBase.h>
@@ -91,7 +92,9 @@ NSString* const GSWDFEUnexpectedCharacter = @"GSWDFEUnexpectedCharacter";
 NSString* const GSWDFEMissingAliasedDeclaration = @"GSWDFEMissingAliasedDeclaration";
 
 static NSSet* delayedDeclarationFormatExceptionNames = nil;
-static NSMutableDictionary* declarationsCache=nil;
+// Thread-safe: worker threads parse declaration files concurrently and may
+// hit the cache at the same time.
+static ThreadSafeDictionary* declarationsCache=nil;
 
 
 //====================================================================
@@ -165,7 +168,7 @@ accumulated instead of blocking on first error) **/
 {
   if (self == [GSWDeclarationParser class])
     {
-      declarationsCache=[NSMutableDictionary new];
+      declarationsCache=[ThreadSafeDictionary new];
     };
 };
 
