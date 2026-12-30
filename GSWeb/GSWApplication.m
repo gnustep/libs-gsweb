@@ -109,7 +109,9 @@ GSWeb_DestroyGlobalAppDefaultOptions(void);
 //====================================================================
 GSWApplication      *GSWApp = nil;
 NSString            *globalApplicationClassName = nil;
-NSMutableDictionary *localDynCreateClassNames = nil;
+// Thread-safe: declaration/template processing on one thread can add
+// class names while worker threads create unknown component classes.
+ThreadSafeDictionary *localDynCreateClassNames = nil;
 int                  GSWebNamingConv = GSWNAMES_INDEX;
 NSString            *GSWPageNotFoundException = @"GSWPageNotFoundException";
 
@@ -130,7 +132,7 @@ GSWApplicationMainReal(NSString *applicationClassName, int argc,
   GSWeb_AdjustVolatileNSArgumentDomain();
 
   if (!localDynCreateClassNames)
-    localDynCreateClassNames = [NSMutableDictionary new];
+    localDynCreateClassNames = [ThreadSafeDictionary new];
 
   GSWeb_InitializeGlobalAppDefaultOptions();
   GSWeb_InitializeDebugOptions();

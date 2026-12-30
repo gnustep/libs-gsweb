@@ -1,4 +1,12 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWApplication.m
+      replace the localDynCreateClassNames global with a
+      ThreadSafeDictionary: +addDynCreateClassName:superClassName: can
+      be called from declaration/template processing on one thread
+      while worker threads read it in
+      +createUnknownComponentClasses:superClassName: during component
+      instantiation
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWApplication.h, GSWeb/GSWApplication.m
       replace _requestHandlers with a ThreadSafeDictionary created in
       init: requestHandlerForKey: and registeredRequestHandlerKeys read
