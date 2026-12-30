@@ -38,7 +38,7 @@
   //OK
   if ((self=[super init]))
     {
-      _sessions=[NSMutableDictionary new];
+      _sessions=[ThreadSafeDictionary new];
     };
 
   return self;
@@ -57,7 +57,7 @@
   return [NSString stringWithFormat:@"<%s: %p sessions=%@ manager=%@>",
                    object_getClassName(self),
                    (void*)self,
-                   _sessions,
+                   [_sessions snapshot],
                    _timeOutManager];
 };
 

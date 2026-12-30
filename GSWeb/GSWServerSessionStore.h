@@ -30,11 +30,13 @@
 #ifndef _GSWServerSessionStore_h__
 	#define _GSWServerSessionStore_h__
 
+#import "ThreadSafeDictionary.h"
+
 
 //====================================================================
 @interface GSWServerSessionStore : GSWSessionStore
 {
-  NSMutableDictionary* _sessions;
+  ThreadSafeDictionary* _sessions;
 };
 
 -(void)saveSessionForContext:(GSWContext*)aContext;

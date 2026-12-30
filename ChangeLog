@@ -1,4 +1,12 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWServerSessionStore.h, GSWeb/GSWServerSessionStore.m
+      replace the _sessions dictionary with a ThreadSafeDictionary so
+      the info methods (containsSessionID:, allSessionIDs) are safe
+      standalone — they had no locking at all while the timeout
+      manager's timer thread reaches removeSessionWithID: via the
+      store's callback. The GSWSessionStore _lock still guards the
+      compound check-out logic.
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWApplication.m
       replace the localDynCreateClassNames global with a
       ThreadSafeDictionary: +addDynCreateClassName:superClassName: can
