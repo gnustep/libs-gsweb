@@ -1,4 +1,7 @@
 2026-12-30  David Wetzel <dave@turbocat.de>
+    * GSWeb/GSWApplication.m.bak
+      remove stale backup file from version control
+2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWComponent.m
       remove TheTemplateNameDictionary and TheTemplateNameDictionaryLock:
       created in +initialize but never used anywhere
