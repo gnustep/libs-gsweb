@@ -255,9 +255,17 @@
 
 /**
  * Get the number of running instances of an application, across all hosts
- * (instances whose live state is "Running" in the per-host cache)
+ * (instances whose live state is "running" in the per-host cache)
  */
 - (NSUInteger)runningInstanceCountForApplication:(NSString *)appName;
+
+/**
+ * Get the total number of running instances the monitor knows about,
+ * computed directly from the per-host caches across all configured hosts
+ * and deduped by instance identity. Independent of the configured
+ * application list.
+ */
+- (NSUInteger)runningInstanceCount;
 
 /**
  * Returns YES if any instance of the application is running, per the

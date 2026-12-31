@@ -104,20 +104,12 @@
 
 - (NSString *)totalInstancesRunning
 {
-  NSUInteger total = 0;
-  NSArray   *apps = [self applications];
-
-  NSUInteger i;
-  for (i = 0; i < [apps count]; i++)
-    {
-      id        app = [apps objectAtIndex:i];
-      NSString *name = [app objectForKey:@"name"];
-      if (name)
-        {
-          total += [[GSWMonitorController sharedController]
-            runningInstanceCountForApplication:name];
-        }
-    }
+  // The total is computed by the monitor from the live instance data
+  // (all running instances across all hosts, deduped by identity), not
+  // by summing the per-app counts above: an instance whose application
+  // is not in the configured list still counts.
+  NSUInteger total =
+    [[GSWMonitorController sharedController] runningInstanceCount];
 
   return [NSString stringWithFormat:@"%lu", (unsigned long) total];
 }

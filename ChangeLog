@@ -1,3 +1,25 @@
+2026-12-31  David Wetzel <dave@turbocat.de>
+    * GSWMonitor/Sources/GSWMonitorController.h, GSWMonitor/Sources/GSWMonitorController.m,
+      GSWMonitor/Sources/ApplicationsPage.m
+      GSWTaskD reports instance state in lowercase ("running"), but the
+      monitor compared against "Running" exactly, so running instances
+      were never counted — compare case-insensitively instead. Instances
+      were collected per host without dedup, but two configured hosts
+      can reach the same GSWTaskD (e.g. "localhost" and the machine's
+      own address), so the same instance could show up more than once:
+      collect instances across hosts deduped by identity (bindHost,
+      appName, port), normalizing the port to a number since older
+      taskd builds report it as a JSON number while the config holds
+      it as a string. The applications page summed the per-app running
+      counts for its total, which missed instances whose application
+      is not in the configured list; add -runningInstanceCount,
+      computed directly from the per-host caches across all configured
+      hosts, and use it for the total.
+2026-12-31  David Wetzel <dave@turbocat.de>
+    * GSWMonitor/COMPILATION_FIXES.md, GSWMonitor/DEVELOPMENT.md,
+      GSWMonitor/FINAL_COMPILATION_FIXES.md, GSWMonitor/PHASE1_COMPLETE.md
+      remove stale phase-1 development notes that no longer describe
+      the current state
 2026-12-30  David Wetzel <dave@turbocat.de>
     * GSWeb/GSWApplication.m.bak
       remove stale backup file from version control

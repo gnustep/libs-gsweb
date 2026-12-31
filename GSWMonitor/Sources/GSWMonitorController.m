@@ -252,6 +252,15 @@ static GSWMonitorController *_sharedController = nil;
 //--------------------------------------------------------------------
 // Instance access
 
+// GSWTaskD reports the instance state in lowercase (e.g. "running",
+// "not running"); compare case-insensitively so the monitor matches the
+// taskd's vocabulary.
+- (BOOL)isRunningState:(id)state
+{
+  return ([state isKindOfClass:[NSString class]] &&
+          [state caseInsensitiveCompare:@"running"] == NSOrderedSame);
+}
+
 - (NSArray *)availableInstancesForHost:(NSString *)host
 {
   NSArray *instances = [[self statusForHost:host] objectForKey:@"instances"];
@@ -264,8 +273,7 @@ static GSWMonitorController *_sharedController = nil;
 
   for (NSDictionary *instance in [self availableInstancesForHost:host])
     {
-      if ([instance objectForKey:@"state"] &&
-          [[instance objectForKey:@"state"] isEqualToString:@"Running"])
+      if ([self isRunningState:[instance objectForKey:@"state"]])
         {
           [running addObject:instance];
         }
@@ -709,18 +717,37 @@ static GSWMonitorController *_sharedController = nil;
   return [config applicationArray];
 }
 
-- (NSArray *)allInstancesForApplication:(NSString *)appName
+// Identity key for an instance reported by a taskd: (bindHost, appName,
+// port), the instance identity of the REST contract. The port is
+// normalized to a number: the config holds it as a string while older
+// taskd builds may report it as a JSON number.
+- (NSString *)instanceIdentityKeyForInstance:(NSDictionary *)instance
 {
-  if (appName == nil)
+  id host = [instance objectForKey:@"host"];
+  id appName = [instance objectForKey:@"appName"];
+  id port = [instance objectForKey:@"port"];
+
+  if (host == nil || appName == nil || port == nil)
     {
-      return [NSArray array];
+      return nil;
     }
 
+  return [NSString
+    stringWithFormat:@"%@|%@|%lld", host, appName, [port longLongValue]];
+}
+
+// Collect instances from every configured host's cache, deduped by
+// instance identity (bindHost, appName, port). Two configured hosts can
+// reach the same GSWTaskD (e.g. "localhost" and the machine's own
+// address), so the same instance may show up in more than one host's
+// cache; each identity is collected only once. When appName is non-nil,
+// only instances of that application are collected.
+- (NSArray *)uniqueInstancesAcrossHostsForApplication:(NSString *)appName
+{
   NSMutableArray *result = [NSMutableArray array];
 
-  // Walk every host in the configuration and collect the instances of
-  // this app from each host's cached instance list.
-  NSArray *hosts = [[GSWMonitorConfig sharedConfig] hostArray];
+  NSArray      *hosts = [[GSWMonitorConfig sharedConfig] hostArray];
+  NSMutableSet *seenIdentities = [NSMutableSet set];
 
   NSUInteger i;
   for (i = 0; i < [hosts count]; i++)
@@ -739,15 +766,41 @@ static GSWMonitorController *_sharedController = nil;
         {
           NSDictionary *instance = [instances objectAtIndex:j];
 
-          if ([instance isKindOfClass:[NSDictionary class]] &&
-              [[instance objectForKey:@"appName"] isEqual:appName])
+          if (![instance isKindOfClass:[NSDictionary class]])
             {
+              continue;
+            }
+
+          if (appName != nil
+              && ![[instance objectForKey:@"appName"] isEqual:appName])
+            {
+              continue;
+            }
+
+          NSString *identity = [self instanceIdentityKeyForInstance:instance];
+
+          if (identity == nil || ![seenIdentities containsObject:identity])
+            {
+              if (identity != nil)
+                {
+                  [seenIdentities addObject:identity];
+                }
               [result addObject:instance];
             }
         }
     }
 
   return result;
+}
+
+- (NSArray *)allInstancesForApplication:(NSString *)appName
+{
+  if (appName == nil)
+    {
+      return [NSArray array];
+    }
+
+  return [self uniqueInstancesAcrossHostsForApplication:appName];
 }
 
 - (NSDictionary *)liveInstanceForAppName:(NSString *)appName
@@ -811,7 +864,7 @@ static GSWMonitorController *_sharedController = nil;
       NSDictionary *instance = [instances objectAtIndex:i];
 
       if ([instance isKindOfClass:[NSDictionary class]] &&
-          [[instance objectForKey:@"state"] isEqual:@"Running"])
+          [self isRunningState:[instance objectForKey:@"state"]])
         {
           count++;
         }
@@ -823,6 +876,31 @@ static GSWMonitorController *_sharedController = nil;
 - (BOOL)isApplicationRunning:(NSString *)appName
 {
   return ([self runningInstanceCountForApplication:appName] > 0);
+}
+
+// Total number of running instances the monitor knows about, computed
+// directly from the per-host caches: every instance in "running" state
+// across all configured hosts, deduped by identity. This is independent
+// of the configured application list, so an instance whose application
+// is not (or no longer) in the list still counts.
+- (NSUInteger)runningInstanceCount
+{
+  NSUInteger count = 0;
+
+  NSArray *instances = [self uniqueInstancesAcrossHostsForApplication:nil];
+
+  NSUInteger i;
+  for (i = 0; i < [instances count]; i++)
+    {
+      NSDictionary *instance = [instances objectAtIndex:i];
+
+      if ([self isRunningState:[instance objectForKey:@"state"]])
+        {
+          count++;
+        }
+    }
+
+  return count;
 }
 
 //--------------------------------------------------------------------
