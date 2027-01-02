@@ -1,2 +1,4 @@
-WO*.h
-
+# Copied umbrella header and compatibility links from Makefile.postamble
+/WebObjects.h
+/WO*.h
+!/WOKeyValueUnarchiver.h
